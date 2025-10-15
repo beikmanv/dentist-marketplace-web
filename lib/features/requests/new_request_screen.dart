@@ -119,9 +119,10 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
                       onSelected: (_) => setState(() => step = 0),
                     ),
                     const SizedBox(width: 8),
-                    const FilterChip(
-                      label: Text('2) Sepet / Onay (Cart / Confirm)'),
-                      selected: false, // UI-only; actual selection via `step`
+                    FilterChip( // 👈 remove const, add onSelected
+                      label: const Text('2) Sepet / Onay (Cart / Confirm)'),
+                      selected: step == 1,
+                      onSelected: selected.isNotEmpty ? (_) => setState(() => step = 1) : null,
                     ),
                     const Spacer(),
                     if (step == 0)

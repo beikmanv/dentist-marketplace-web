@@ -1,10 +1,11 @@
+import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
+
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
@@ -21,15 +22,17 @@ class _AuthScreenState extends State<AuthScreen> {
         await FirebaseAuth.instance.signInWithPopup(provider);
       } else {
         final gUser = await GoogleSignIn().signIn();
-        if (gUser == null) throw Exception('cancelled');
+        if (gUser == null) return;
         final gAuth = await gUser.authentication;
-        final cred = GoogleAuthProvider.credential(idToken: gAuth.idToken, accessToken: gAuth.accessToken);
+        final cred = GoogleAuthProvider.credential(
+          idToken: gAuth.idToken, accessToken: gAuth.accessToken,
+        );
         await FirebaseAuth.instance.signInWithCredential(cred);
       }
     } on FirebaseAuthException catch (e) {
-      err = e.message;
+      setState(() => err = e.message);
     } catch (e) {
-      err = e.toString();
+      setState(() => err = e.toString());
     } finally {
       if (mounted) setState(() => busy = false);
     }

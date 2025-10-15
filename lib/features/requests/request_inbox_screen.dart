@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-
 import '../../core/providers.dart';
 import '../../data/models.dart';
 import '../../data/mock_repo.dart';
+import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 
-class RequestInboxScreen extends ConsumerWidget {
-  const RequestInboxScreen({super.key});
+class RequestsInboxScreen extends ConsumerWidget {
+  const RequestsInboxScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -20,20 +19,14 @@ class RequestInboxScreen extends ConsumerWidget {
     if (user.role == Role.dentist) {
       visible = requests.where((r) => r.dentistId == user.id).toList();
     } else {
-      // supplier/lab sees all open requests within 200 km for demo
-      visible = requests.where((r) => r.status == RequestStatus.requested).toList();
+      // Supplier/lab sees open requests
+      visible = requests
+          .where((r) => r.status == RequestStatus.requested)
+          .toList();
     }
 
-    String statusLabel(RequestStatus s) => switch (s) {
-      RequestStatus.requested => 'Requested',
-      RequestStatus.accepted => 'Accepted',
-      RequestStatus.completed => 'Completed',
-    };
-
-    User findUser(String id) => repo.users.firstWhere((u) => u.id == id);
-
     return Scaffold(
-      appBar: AppBar(title: const Text('Requests')),
+      appBar: AppBar(title: const Text('Requests Inbox')),
       floatingActionButton: user.role == Role.dentist
           ? FloatingActionButton.extended(
         onPressed: () => context.push('/request/new'),
@@ -48,11 +41,14 @@ class RequestInboxScreen extends ConsumerWidget {
         itemBuilder: (context, i) {
           final r = visible[i];
           final created = DateFormat('MMM d, HH:mm').format(r.createdAt);
-          final dentist = findUser(r.dentistId);
+          final dentist =
+              repo.users.firstWhere((u) => u.id == r.dentistId).name;
           return Card(
             child: ListTile(
-              title: Text('Materials: ${r.items.map((e) => e.name).join(', ')}'),
-              subtitle: Text('By ${dentist.name} • ${statusLabel(r.status)} • ${created} • ${r.maxDistanceKm.toStringAsFixed(0)} km radius'),
+              title:
+              Text('Materials: ${r.items.map((e) => e.name).join(', ')}'),
+              subtitle: Text(
+                  'By $dentist • ${r.status.name.toUpperCase()} • $created'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/request/${r.id}'),
             ),
