@@ -25,6 +25,13 @@ dependencies:
   google_fonts: 6.2.1
   flutter_animate: 4.5.0
 
+  # Auth
+  firebase_core: 3.9.0
+  cloud_firestore: 5.6.0
+  firebase_auth: 5.3.4
+  google_sign_in: 6.2.1
+
+
   # Web-friendly map (OSM/Leaflet). Keep Mapbox in your mobile app if you want;
   # this is the browser fallback for the demo.
   flutter_map: 7.0.2

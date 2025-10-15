@@ -6,6 +6,11 @@ import 'package:uuid/uuid.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:intl/intl.dart';
+import 'i18n.dart'; // our bilingual labels
+import 'package:flutter_animate/flutter_animate.dart'; // animations
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 
 // ====== MODELS ======
 enum Role { dentist, supplier, lab }
@@ -381,7 +386,9 @@ GoRouter buildRouter(WidgetRef ref) {
 }
 
 // ====== UI ======
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const ProviderScope(child: DentalApp()));
 }
 
@@ -444,6 +451,9 @@ class LoginScreen extends ConsumerWidget {
   }
 }
 
+// =========================
+// HomeScreen + helpers (dentist: only two buttons)
+// =========================
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -451,9 +461,57 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final isDentist = user!.role == Role.dentist;
+
+    final actions = <Widget>[
+      // Dentist sees only two actions
+      if (isDentist)
+        _ActionCard(
+          title: t('home.action.materialOrder.title'),
+          icon: Icons.shopping_cart_checkout,
+          onTap: () => context.push('/request/new'),
+          subtitle: t('home.action.materialOrder.sub'),
+        ),
+      if (isDentist)
+        _ActionCard(
+          title: t('home.action.labRequest.title'),
+          icon: Icons.biotech,
+          onTap: () => context.push('/request/new'),
+          subtitle: t('home.action.labRequest.sub'),
+        ),
+
+      // Non-dentist roles (supplier/lab) keep “Browse” + “My Requests”
+      if (!isDentist)
+        _ActionCard(
+          title: t('home.action.browse.title'),
+          icon: Icons.list_alt,
+          onTap: () => context.push('/requests'),
+          subtitle: t('home.action.browse.sub'),
+        ),
+      if (!isDentist)
+        _ActionCard(
+          title: t('home.action.myRequests.title'),
+          icon: Icons.inbox,
+          onTap: () => context.push('/requests'),
+          subtitle: t('home.action.myRequests.sub'),
+        ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Hello, ${user.name}'),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.medical_services, size: 22),
+            const SizedBox(width: 8),
+            Text(
+              t('app.title'),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge!
+                  .copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -461,44 +519,143 @@ class HomeScreen extends ConsumerWidget {
               ref.read(currentUserProvider.notifier).state = null;
               context.go('/');
             },
-            tooltip: 'Sign out',
-          )
+            tooltip: t('action.logout'),
+          ),
         ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 820),
-          child: Wrap(
-            spacing: 16,
-            runSpacing: 16,
-            alignment: WrapAlignment.center,
-            children: [
-              if (isDentist) _ActionCard(
-                title: 'Material Order',
-                icon: Icons.shopping_cart_checkout,
-                onTap: () => context.push('/request/new'),
-                subtitle: 'Select materials, set distance, post request',
-              ),
-              if (isDentist) _ActionCard(
-                title: 'Laboratory Request',
-                icon: Icons.biotech,
-                onTap: () => context.push('/request/new'),
-                subtitle: 'Send impression / lab work',
-              ),
-              if (!isDentist) _ActionCard(
-                title: 'Browse Requests',
-                icon: Icons.list_alt,
-                onTap: () => context.push('/requests'),
-                subtitle: 'View and respond with a bid',
-              ),
-              _ActionCard(
-                title: 'My Requests',
-                icon: Icons.inbox,
-                onTap: () => context.push('/requests'),
-                subtitle: 'Track status, chat, map',
-              ),
-            ],
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFFF8FBFF), Color(0xFFEFF6FF)],
           ),
+        ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Hero
+                    Animate(
+                      effects: const [FadeEffect(duration: Duration(milliseconds: 300))],
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [BoxShadow(color: Colors.black.withOpacity(.04), blurRadius: 24, offset: const Offset(0, 10))],
+                        ),
+                        child: LayoutBuilder(
+                          builder: (context, c) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        t('home.headline'),
+                                        style: Theme.of(context).textTheme.headlineSmall!.copyWith(fontWeight: FontWeight.w800),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Text(
+                                        t('home.subhead'),
+                                        style: Theme.of(context).textTheme.bodyLarge!.copyWith(color: Colors.black54),
+                                      ),
+                                      const SizedBox(height: 16),
+                                      Wrap(
+                                        spacing: 10,
+                                        runSpacing: 10,
+                                        children: [
+                                          FilledButton.icon(
+                                            onPressed: () => context.push(isDentist ? '/request/new' : '/requests'),
+                                            icon: const Icon(Icons.flash_on),
+                                            label: Text(t('home.getStarted')),
+                                          ),
+                                          FilledButton.tonalIcon(
+                                            onPressed: () => context.push('/requests'),
+                                            icon: const Icon(Icons.visibility),
+                                            label: Text(t('home.viewRequests')),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (c.maxWidth > 800)
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(left: 24),
+                                      child: Animate(
+                                        effects: const [
+                                          FadeEffect(duration: Duration(milliseconds: 400)),
+                                          SlideEffect(begin: Offset(0, .1), end: Offset.zero, duration: Duration(milliseconds: 400)),
+                                        ],
+                                        child: const _HeroGraphic(),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // Actions
+                    LayoutBuilder(
+                      builder: (context, c) {
+                        final crossAxisCount = c.maxWidth > 1000 ? 3 : c.maxWidth > 700 ? 2 : 1;
+                        return Animate(
+                          effects: const [FadeEffect(duration: Duration(milliseconds: 350))],
+                          child: GridView.count(
+                            crossAxisCount: crossAxisCount,
+                            childAspectRatio: 1.9,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            children: actions,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HeroGraphic extends StatelessWidget {
+  const _HeroGraphic();
+
+  @override
+  Widget build(BuildContext context) {
+    return AspectRatio(
+      aspectRatio: 4 / 3,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: const LinearGradient(colors: [Color(0xFF2563EB), Color(0xFF60A5FA)]),
+        ),
+        child: const Stack(
+          children: [
+            Positioned.fill(child: Icon(Icons.map, size: 160, color: Colors.white24)),
+            Align(alignment: Alignment.center, child: Icon(Icons.local_shipping, size: 80, color: Colors.white)),
+          ],
         ),
       ),
     );
@@ -516,36 +673,48 @@ class _ActionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
       child: Card(
-        elevation: 1,
-        child: SizedBox(
-          width: 360,
-          height: 140,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Icon(icon, size: 48),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 4),
-                      Text(subtitle, style: const TextStyle(color: Colors.black54)),
-                    ],
-                  ),
-                )
-              ],
-            ),
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white, Color(0xFFF6FAFF)]),
+          ),
+          padding: const EdgeInsets.all(18),
+          child: Row(
+            children: [
+              Container(
+                width: 54,
+                height: 54,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary.withOpacity(.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, size: 28, color: Theme.of(context).colorScheme.primary),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text(title, style: Theme.of(context).textTheme.titleMedium!.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  Text(subtitle, style: Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.black54)),
+                ]),
+              ),
+              const Icon(Icons.chevron_right),
+            ],
           ),
         ),
       ),
     );
   }
 }
+
+
+
+
+// =========================
+// NewRequestScreen with Cart + Scope presets
+// =========================
+enum SearchScopeType { radius, city, country }
 
 class NewRequestScreen extends ConsumerStatefulWidget {
   const NewRequestScreen({super.key});
@@ -555,80 +724,125 @@ class NewRequestScreen extends ConsumerStatefulWidget {
 }
 
 class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
+  // Stepper: 0 = select, 1 = cart/confirm
+  int step = 0;
+
+  // Material selection & quantities
   final List<MaterialItem> selected = [];
+  final Map<String, int> quantities = {}; // materialId -> qty
+
+  // Distance + scope
   double radius = 20;
+  SearchScopeType scope = SearchScopeType.radius;
+
+  void _toggleItem(MaterialItem m, bool isSelected) {
+    setState(() {
+      if (isSelected) {
+        selected.add(m);
+        quantities[m.id] = (quantities[m.id] ?? 0) == 0 ? 1 : quantities[m.id]!;
+      } else {
+        selected.remove(m);
+        quantities.remove(m.id);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final repo = ref.watch(repoProvider);
+
     return Scaffold(
-      appBar: AppBar(title: const Text('New Request')),
+      appBar: AppBar(title: Text(t('newRequest.title'))),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 800),
+          constraints: const BoxConstraints(maxWidth: 900),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Select materials', style: TextStyle(fontWeight: FontWeight.w600)),
+                // Scope presets
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(t('newRequest.maxDistance'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ChoiceChip(
+                        label: const Text('20 km'),
+                        selected: scope == SearchScopeType.radius && radius == 20,
+                        onSelected: (_) => setState(() { scope = SearchScopeType.radius; radius = 20; }),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Aynı şehir (Same city)'),
+                        selected: scope == SearchScopeType.city,
+                        onSelected: (_) => setState(() { scope = SearchScopeType.city; }),
+                      ),
+                      ChoiceChip(
+                        label: const Text('Tüm ülke (Nationwide)'),
+                        selected: scope == SearchScopeType.country,
+                        onSelected: (_) => setState(() { scope = SearchScopeType.country; }),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final m in repo.catalog)
-                      FilterChip(
-                        label: Text(m.name),
-                        selected: selected.contains(m),
-                        onSelected: (v) {
-                          setState(() {
-                            v ? selected.add(m) : selected.remove(m);
-                          });
-                        },
+                if (scope == SearchScopeType.radius)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Slider(
+                          min: 1,
+                          max: 200,
+                          divisions: 199,
+                          value: radius,
+                          label: radius.toStringAsFixed(0),
+                          onChanged: (v) => setState(() => radius = v),
+                        ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+                      SizedBox(width: 80, child: Text('${radius.toStringAsFixed(0)} km')),
+                    ],
+                  ),
+
+                const SizedBox(height: 12),
+
+                // Step controls
                 Row(
                   children: [
-                    const Text('Max distance (km)'),
-                    Expanded(
-                      child: Slider(
-                        min: 1,
-                        max: 200,
-                        divisions: 199,
-                        value: radius,
-                        label: radius.toStringAsFixed(0),
-                        onChanged: (v) => setState(() => radius = v),
-                      ),
+                    FilterChip(
+                      label: Text(step == 0 ? '1) ${t('newRequest.selectMaterials')}' : '1) ${t('newRequest.selectMaterials')}'),
+                      selected: step == 0,
+                      onSelected: (_) => setState(() => step = 0),
                     ),
-                    SizedBox(width: 60, child: Text('${radius.toStringAsFixed(0)} km')),
-                  ],
-                ),
-                const Spacer(),
-                Row(
-                  children: [
+                    const SizedBox(width: 8),
+                    FilterChip(
+                      label: const Text('2) Sepet / Onay (Cart / Confirm)'),
+                      selected: step == 1,
+                      onSelected: selected.isNotEmpty ? (_) => setState(() => step = 1) : null,
+                    ),
                     const Spacer(),
-                    FilledButton.icon(
-                      icon: const Icon(Icons.send),
-                      label: const Text('Post Request'),
-                      onPressed: selected.isEmpty
-                          ? null
-                          : () {
-                        final dentistId = ref.read(currentUserProvider)!.id;
-                        final id = ref.read(repoProvider).createRequest(
-                          dentistId: dentistId,
-                          items: List.of(selected),
-                          maxDistanceKm: radius,
-                        );
-                        ref.invalidate(requestsProvider);
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request posted')));
-                        context.go('/request/$id');
-                      },
-                    ),
+                    if (step == 0)
+                      FilledButton.icon(
+                        icon: const Icon(Icons.arrow_forward),
+                        onPressed: selected.isEmpty ? null : () => setState(() => step = 1),
+                        label: const Text('Sepete Git (Go to Cart)'),
+                      ),
+                    if (step == 1)
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.arrow_back),
+                        onPressed: () => setState(() => step = 0),
+                        label: const Text('Geri (Back)'),
+                      ),
                   ],
-                )
+                ),
+
+                const SizedBox(height: 12),
+                const Divider(),
+
+                // Step content
+                Expanded(
+                  child: step == 0 ? _buildSelect(repo) : _buildCart(repo),
+                ),
               ],
             ),
           ),
@@ -636,7 +850,103 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
       ),
     );
   }
+
+  Widget _buildSelect(MockRepo repo) {
+    return ListView(
+      children: [
+        Text(t('newRequest.selectMaterials'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final m in repo.catalog)
+              FilterChip(
+                label: Text(m.name),
+                selected: selected.contains(m),
+                onSelected: (v) => _toggleItem(m, v),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCart(MockRepo repo) {
+    final cartItems = selected;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text('Sepet (Cart)', style: TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Expanded(
+          child: ListView.separated(
+            itemCount: cartItems.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 6),
+            itemBuilder: (_, i) {
+              final m = cartItems[i];
+              return Card(
+                child: ListTile(
+                  title: Text(m.name),
+                  subtitle: Text('ID: ${m.id}'),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.remove_circle_outline),
+                        onPressed: () {
+                          final q = (quantities[m.id] ?? 1);
+                          if (q > 1) {
+                            setState(() => quantities[m.id] = q - 1);
+                          } else {
+                            setState(() {
+                              selected.remove(m);
+                              quantities.remove(m.id);
+                            });
+                          }
+                        },
+                      ),
+                      Text('${quantities[m.id] ?? 1}'),
+                      IconButton(
+                        icon: const Icon(Icons.add_circle_outline),
+                        onPressed: () => setState(() => quantities[m.id] = (quantities[m.id] ?? 1) + 1),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            const Spacer(),
+            FilledButton.icon(
+              icon: const Icon(Icons.send),
+              label: Text(t('newRequest.post')),
+              onPressed: cartItems.isEmpty
+                  ? null
+                  : () {
+                final dentistId = ref.read(currentUserProvider)!.id;
+                // For the mock: we ignore qty in data model but keep it user-facing.
+                final id = ref.read(repoProvider).createRequest(
+                  dentistId: dentistId,
+                  items: List.of(cartItems),
+                  maxDistanceKm: scope == SearchScopeType.radius ? radius : (scope == SearchScopeType.city ? 9999 : 999999),
+                );
+                ref.invalidate(requestsProvider);
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('snack.requestPosted'))));
+                context.go('/request/$id');
+              },
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
+
 
 class RequestsInboxScreen extends ConsumerWidget {
   const RequestsInboxScreen({super.key});
@@ -694,9 +1004,34 @@ class RequestsInboxScreen extends ConsumerWidget {
   }
 }
 
+// =========================
+// RequestDetailScreen with Tabs (Details / Bids / Files) + Min-Price validation
+// =========================
 class RequestDetailScreen extends ConsumerWidget {
   final String requestId;
   const RequestDetailScreen({super.key, required this.requestId});
+
+  // Simple mock min price table by material name (can move to repo later)
+  double _minPriceForItems(List<MaterialItem> items) {
+    final table = <String, double>{
+      'Composite Resin A2': 30,
+      'Alginate Powder': 10,
+      'Impression Trays': 15,
+      'Zirconia Block 98mm': 80,
+      'Etching Gel 37%': 8,
+    };
+    double sum = 0;
+    for (final m in items) {
+      sum += table[m.name] ?? 0;
+    }
+    return sum;
+  }
+
+  String _statusLabel(RequestStatus s) => switch (s) {
+    RequestStatus.requested => t('status.requested'),
+    RequestStatus.accepted => t('status.accepted'),
+    RequestStatus.completed => t('status.completed'),
+  };
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -705,104 +1040,166 @@ class RequestDetailScreen extends ConsumerWidget {
     final r = repo.requests.firstWhere((e) => e.id == requestId);
     final bids = repo.bidsFor(requestId)..sort((a, b) => a.price.compareTo(b.price));
 
-    String statusLabel(RequestStatus s) => switch (s) {
-      RequestStatus.requested => 'Requested',
-      RequestStatus.accepted => 'Accepted',
-      RequestStatus.completed => 'Completed',
-    };
-
     final isDentist = user.role == Role.dentist;
     final accepted = r.acceptedSupplierId;
     final acceptedBid = accepted == null ? null : bids.where((b) => b.supplierId == accepted).toList();
 
-    return Scaffold(
-      appBar: AppBar(title: Text('Request #${r.id.substring(0, 6)}')),
-      bottomNavigationBar: BottomAppBar(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Row(children: [
-            FilledButton.tonal(
-              onPressed: () => context.push('/map/${r.id}'),
-              child: const Text('Map'),
-            ),
-            const SizedBox(width: 8),
-            FilledButton.tonal(
-              onPressed: () => showDialog(context: context, builder: (_) => ChatDialog(requestId: r.id)),
-              child: const Text('Chat'),
-            ),
-            const Spacer(),
-            if (isDentist && r.status == RequestStatus.accepted)
-              FilledButton(
-                onPressed: () {
-                  repo.completeRequest(r.id);
-                  (ref as dynamic).invalidate(requestsProvider);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marked as completed')));
-                },
-                child: const Text('Mark Completed'),
-              ),
+    final minPrice = _minPriceForItems(r.items);
+
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text('${t('detail.title.prefix')}${r.id.substring(0, 6)}'),
+          bottom: const TabBar(tabs: [
+            Tab(text: 'Detaylar (Details)'),
+            Tab(text: 'Teklifler (Bids)'),
+            Tab(text: 'Dosyalar (Files)'),
           ]),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Wrap(spacing: 12, runSpacing: 12, children: [
-            _InfoChip(icon: Icons.person, label: 'Dentist', value: repo.users.firstWhere((u) => u.id == r.dentistId).name),
-            _InfoChip(icon: Icons.flag, label: 'Status', value: statusLabel(r.status)),
-            _InfoChip(icon: Icons.place, label: 'Radius', value: '${r.maxDistanceKm.toStringAsFixed(0)} km'),
-          ]),
-          const SizedBox(height: 12),
-          const Text('Materials', style: TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 8, children: r.items.map((e) => Chip(label: Text(e.name))).toList()),
-          const Divider(height: 32),
-          Row(children: [
-            const Text('Bids', style: TextStyle(fontWeight: FontWeight.w700)),
-            const SizedBox(width: 8),
-            if (accepted != null) Chip(label: Text('Accepted: ${repo.users.firstWhere((u) => u.id == accepted).name}')),
-          ]),
-          const SizedBox(height: 8),
-          if (bids.isEmpty) const Text('No bids yet. Suppliers/Labs can respond.'),
-          for (final b in bids)
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.local_shipping),
-                title: Text(repo.users.firstWhere((u) => u.id == b.supplierId).name),
-                subtitle: Text('£${b.price.toStringAsFixed(2)} • ETA ${b.eta} • ${DateFormat('HH:mm').format(b.createdAt)}'),
-                trailing: isDentist && r.acceptedSupplierId == null
-                    ? FilledButton(
-                  onPressed: () {
-                    repo.acceptBid(r.id, b.supplierId);
-                    (ref as dynamic).invalidate(requestsProvider);
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bid accepted')));
-                  },
-                  child: const Text('Accept'),
-                )
-                    : (r.acceptedSupplierId == b.supplierId
-                    ? const Icon(Icons.verified, color: Colors.green)
-                    : const SizedBox.shrink()),
+        bottomNavigationBar: BottomAppBar(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(children: [
+              FilledButton.tonal(
+                onPressed: () => context.push('/map/${r.id}'),
+                child: Text(t('action.map')),
               ),
+              const SizedBox(width: 8),
+              FilledButton.tonal(
+                onPressed: () => showDialog(context: context, builder: (_) => ChatDialog(requestId: r.id)),
+                child: Text(t('action.chat')),
+              ),
+              const Spacer(),
+              if (isDentist && r.status == RequestStatus.accepted)
+                FilledButton(
+                  onPressed: () {
+                    repo.completeRequest(r.id);
+                    (ref as dynamic).invalidate(requestsProvider);
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('action.completed'))));
+                  },
+                  child: Text(t('action.markCompleted')),
+                ),
+            ]),
+          ),
+        ),
+        body: TabBarView(
+          children: [
+            // ---------- TAB 1: DETAILS ----------
+            ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Wrap(spacing: 12, runSpacing: 12, children: <Widget>[
+                  _InfoBadge(icon: Icons.person, label: t('detail.dentist'), value: repo.users.firstWhere((u) => u.id == r.dentistId).name),
+                  _InfoBadge(icon: Icons.flag, label: 'Durum (Status)', value: _statusLabel(r.status)),
+                  _InfoBadge(icon: Icons.place, label: t('detail.radius'), value: '${r.maxDistanceKm.toStringAsFixed(0)} km'),
+                ]),
+                const SizedBox(height: 12),
+                Text(t('detail.materials'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, children: r.items.map((e) => Chip(label: Text(e.name))).toList()),
+              ],
             ),
-          if (!isDentist && r.status == RequestStatus.requested)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: _BidComposer(requestId: r.id, supplierId: ref.read(currentUserProvider)!.id),
+
+            // ---------- TAB 2: BIDS ----------
+            ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Row(children: [
+                  Text(t('detail.bids'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(width: 8),
+                  if (accepted != null) Chip(label: Text('${t('detail.accepted')}: ${repo.users.firstWhere((u) => u.id == accepted).name}')),
+                ]),
+                const SizedBox(height: 8),
+                if (bids.isEmpty) const Text('Henüz teklif yok. (No bids yet.)'),
+                for (final b in bids)
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.local_shipping),
+                      title: Text(repo.users.firstWhere((u) => u.id == b.supplierId).name),
+                      subtitle: Text('£${b.price.toStringAsFixed(2)} • ETA ${b.eta} • ${DateFormat('HH:mm').format(b.createdAt)}'),
+                      trailing: isDentist && r.acceptedSupplierId == null
+                          ? FilledButton(
+                        onPressed: () {
+                          repo.acceptBid(r.id, b.supplierId);
+                          (ref as dynamic).invalidate(requestsProvider);
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Teklif kabul edildi. (Bid accepted.)')));
+                        },
+                        child: Text(t('action.accept')),
+                      )
+                          : (r.acceptedSupplierId == b.supplierId ? const Icon(Icons.verified, color: Colors.green) : const SizedBox.shrink()),
+                    ),
+                  ),
+                if (!isDentist && r.status == RequestStatus.requested)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: _BidComposer(
+                      requestId: r.id,
+                      supplierId: ref.read(currentUserProvider)!.id,
+                      minPrice: minPrice,
+                    ),
+                  ),
+                if (acceptedBid != null && acceptedBid.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: Text('Kabul edilen teklif: £${acceptedBid.first.price.toStringAsFixed(2)} (ETA ${acceptedBid.first.eta})'
+                        ' (Accepted bid)'),
+                  ),
+                const SizedBox(height: 12),
+                if (minPrice > 0)
+                  Text('Asgari toplam fiyat: £${minPrice.toStringAsFixed(2)} (Minimum total price)', style: const TextStyle(color: Colors.black54)),
+              ],
             ),
-          if (acceptedBid != null && acceptedBid.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 12),
-              child: Text('Accepted bid: £${acceptedBid.first.price.toStringAsFixed(2)} (ETA ${acceptedBid.first.eta})'),
+
+            // ---------- TAB 3: FILES (placeholder) ----------
+            ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                const Text('Dosyalar (Files)', style: TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.upload_file),
+                    title: const Text('Dosya yükleme (Upload) — Demo'),
+                    subtitle: const Text('Gerçek sürümde: STL/PLY/DICOM yükleme, önizleme, sürümleme. (In full version: upload & preview)'),
+                    trailing: FilledButton.tonal(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Demo: Yükleme kapalı. (Upload disabled in demo.)')),
+                        );
+                      },
+                      child: const Text('Yükle (Upload)'),
+                    ),
+                  ),
+                ),
+              ],
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
+// Reusable info badge (chip)
+class _InfoBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  const _InfoBadge({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Chip(avatar: Icon(icon, size: 18), label: Text('$label: $value'));
+  }
+}
+
+// Bid composer with min-price validation
 class _BidComposer extends ConsumerStatefulWidget {
   final String requestId;
   final String supplierId;
-  const _BidComposer({required this.requestId, required this.supplierId});
+  final double minPrice;
+  const _BidComposer({required this.requestId, required this.supplierId, required this.minPrice});
 
   @override
   ConsumerState<_BidComposer> createState() => _BidComposerState();
@@ -814,43 +1211,61 @@ class _BidComposerState extends ConsumerState<_BidComposer> {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      SizedBox(
-        width: 140,
-        child: TextField(
-          controller: priceCtrl,
-          decoration: const InputDecoration(prefixText: '£', labelText: 'Price'),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-      ),
-      const SizedBox(width: 8),
-      SizedBox(
-        width: 120,
-        child: TextField(
-          controller: etaCtrl,
-          decoration: const InputDecoration(labelText: 'ETA'),
-        ),
-      ),
-      const SizedBox(width: 8),
-      FilledButton(
-        onPressed: () {
-          final price = double.tryParse(priceCtrl.text);
-          if (price == null) return;
-          ref.read(repoProvider).addBid(
-            requestId: widget.requestId,
-            supplierId: widget.supplierId,
-            price: price,
-            eta: etaCtrl.text,
-          );
-          priceCtrl.clear();
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Bid sent')));
-          setState(() {});
-        },
-        child: const Text('Send'),
-      )
-    ]);
+    final minPrice = widget.minPrice;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (minPrice > 0)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text('Asgari toplam fiyat: £${minPrice.toStringAsFixed(2)} (Minimum total price)', style: const TextStyle(color: Colors.black54)),
+          ),
+        Row(children: [
+          SizedBox(
+            width: 160,
+            child: TextField(
+              controller: priceCtrl,
+              decoration: InputDecoration(prefixText: '£', labelText: t('bid.price')),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: 140,
+            child: TextField(
+              controller: etaCtrl,
+              decoration: InputDecoration(labelText: t('bid.eta')),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: () {
+              final price = double.tryParse(priceCtrl.text);
+              if (price == null) return;
+              if (price < minPrice) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text('Asgari fiyat £${minPrice.toStringAsFixed(2)}. (Minimum price)'),
+                ));
+                return;
+              }
+              ref.read(repoProvider).addBid(
+                requestId: widget.requestId,
+                supplierId: widget.supplierId,
+                price: price,
+                eta: etaCtrl.text,
+              );
+              priceCtrl.clear();
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('snack.bidSent'))));
+              setState(() {});
+            },
+            child: Text(t('action.send')),
+          )
+        ]),
+      ],
+    );
   }
 }
+
 
 class ChatDialog extends ConsumerStatefulWidget {
   final String requestId;

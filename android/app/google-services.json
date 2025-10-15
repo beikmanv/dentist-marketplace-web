@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "98947318961",
+    "project_id": "mehmet-dental-marketplace",
+    "storage_bucket": "mehmet-dental-marketplace.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:98947318961:android:049fb56f32090cbcfe0e90",
+        "android_client_info": {
+          "package_name": "com.example.dental_marketplace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAHoX0V7wmmzMHna6NQjowD3Yo8e7z0gRc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,17 @@
+// Minimal MVP storage rules
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function authed() { return request.auth != null; }
+
+    match /avatars/{uid}/{file} {
+      allow read: if true; // avatars public
+      allow write: if authed() && request.auth.uid == uid;
+    }
+
+    match /taxdocs/{uid}/{file} {
+      allow read: if false; // private
+      allow write: if authed() && request.auth.uid == uid;
+    }
+  }
+}
