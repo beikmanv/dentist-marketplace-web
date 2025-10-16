@@ -1,17 +1,63 @@
+// lib/data/mock_repo.dart
 import 'package:uuid/uuid.dart';
 import 'package:latlong2/latlong.dart';
 import 'models.dart';
 
 class MockRepo {
+  // ---------------- Core state ----------------
   final _uuid = const Uuid();
 
-  // ---------- Users ----------
+  /// Public read-only catalog (fixes: "getter 'catalog' isn't defined")
+  List<MaterialItem> get catalog => List.unmodifiable(_catalog);
+  final List<MaterialItem> _catalog = const [
+    MaterialItem('m1', 'Composite Resin A2'),
+    MaterialItem('m2', 'Alginate Powder'),
+    MaterialItem('m3', 'Impression Trays'),
+    MaterialItem('m4', 'Zirconia Block 98mm'),
+    MaterialItem('m5', 'Etching Gel 37%'),
+  ];
+
+  /// Labs’ services and portfolio (keyed by lab user id)
+  final Map<String, List<LabService>> labServices = {
+    'u3': const [
+      LabService(id: 's1', name: 'Zirconium Crown', price: 180),
+      LabService(id: 's2', name: 'Porcelain Veneer', price: 350),
+    ],
+    'u5': const [
+      LabService(id: 's1', name: 'Zirconium Crown', price: 170),
+      LabService(id: 's3', name: 'E-max Crown', price: 420),
+    ],
+  };
+
+  final Map<String, List<PortfolioCase>> labPortfolio = {
+    'u3': const [
+      PortfolioCase(
+        id: 'p1',
+        title: 'Anterior zirconium',
+        photos: ['https://picsum.photos/seed/lab1/640/360'],
+      ),
+      PortfolioCase(
+        id: 'p2',
+        title: 'Porcelain veneer case',
+        photos: ['https://picsum.photos/seed/lab2/640/360'],
+      ),
+    ],
+    'u5': const [
+      PortfolioCase(
+        id: 'p1',
+        title: 'E-max single unit',
+        photos: ['https://picsum.photos/seed/lab3/640/360'],
+      ),
+    ],
+  };
+
+  /// Users (dentist, suppliers, labs)
   final List<AppUser> users = [
     const AppUser(
       id: 'u1',
       name: 'Dr. Ada Tooth',
       role: Role.dentist,
-      location: LatLng(41.0082, 28.9784),
+      location: LatLng(41.0082, 28.9784), // Istanbul
     ),
     const AppUser(
       id: 'u2',
@@ -47,22 +93,26 @@ class MockRepo {
     ),
   ];
 
-  // ---------- Mock collections ----------
+  // Collections
   final List<RequestItem> _requests = [];
   final List<Bid> _bids = [];
   final List<ChatMessage> _messages = [];
 
+  // Read APIs
   List<RequestItem> get requests => List.unmodifiable(_requests);
   List<Bid> bidsFor(String requestId) =>
       _bids.where((b) => b.requestId == requestId).toList();
   List<ChatMessage> chatFor(String requestId) =>
-      _messages.where((m) => m.requestId == requestId).toList();
+      (_messages.where((m) => m.requestId == requestId).toList()
+        ..sort((a, b) => a.sentAt.compareTo(b.sentAt)));
 
   MockRepo() {
     _seedDemoData();
   }
 
-  // ---------- Materials ----------
+  // ---------------- Materials flow (Dentist ↔ Suppliers) ----------------
+
+  /// Dentist creates a materials RFQ. Suppliers will bid on it.
   String createMaterialsRequest({
     required String dentistId,
     required List<MaterialItem> items,
@@ -73,7 +123,7 @@ class MockRepo {
       id: id,
       type: RequestType.materials,
       dentistId: dentistId,
-      status: RequestStatus.requested,
+      status: RequestStatus.requested, // waiting for supplier offers
       items: items,
       maxDistanceKm: maxDistanceKm,
       createdAt: DateTime.now(),
@@ -81,6 +131,7 @@ class MockRepo {
     return id;
   }
 
+  /// Supplier submits an offer for a materials request.
   void addBid({
     required String requestId,
     required String supplierId,
@@ -97,6 +148,7 @@ class MockRepo {
     ));
   }
 
+  /// Dentist accepts one supplier’s offer for the RFQ.
   void acceptBid(String requestId, String supplierId) {
     final idx = _requests.indexWhere((r) => r.id == requestId);
     if (idx == -1) return;
@@ -106,7 +158,10 @@ class MockRepo {
     );
   }
 
-  // ---------- Labwork ----------
+  // ---------------- Lab flow (Dentist selects Lab directly) ----------------
+
+  /// Dentist selects a specific lab; request starts as "requested".
+  /// The lab can later accept (see `acceptLabRequest`).
   String createDirectLabRequest({
     required String dentistId,
     required String labId,
@@ -117,9 +172,9 @@ class MockRepo {
       id: id,
       type: RequestType.labwork,
       dentistId: dentistId,
-      targetId: labId,
-      acceptedSupplierId: labId,
-      status: RequestStatus.accepted, // direct accept
+      targetId: labId,                 // chosen lab
+      acceptedSupplierId: null,        // not accepted yet
+      status: RequestStatus.requested, // lab will accept/decline
       items: const [],
       maxDistanceKm: maxDistanceKm,
       createdAt: DateTime.now(),
@@ -127,7 +182,29 @@ class MockRepo {
     return id;
   }
 
-  // ---------- Chat ----------
+  /// Lab accepts a labwork request that targets it.
+  void acceptLabRequest(String requestId) {
+    final i = _requests.indexWhere(
+          (r) => r.id == requestId && r.type == RequestType.labwork,
+    );
+    if (i == -1) return;
+    final labId = _requests[i].targetId;
+    _requests[i] = _requests[i].copyWith(
+      acceptedSupplierId: labId,
+      status: RequestStatus.accepted,
+    );
+  }
+
+  // ---------------- Common helpers ----------------
+
+  /// Mark any request (materials or labwork) as completed.
+  void completeRequest(String requestId) {
+    final i = _requests.indexWhere((r) => r.id == requestId);
+    if (i == -1) return;
+    _requests[i] = _requests[i].copyWith(status: RequestStatus.completed);
+  }
+
+  /// Append a chat message to a request.
   void addMessage({
     required String requestId,
     required String userId,
@@ -142,36 +219,60 @@ class MockRepo {
     ));
   }
 
-  // ---------- Seed some data ----------
+  /// Backward-compat alias (lets old code keep using `createRequest(...)`).
+  String createRequest({
+    required String dentistId,
+    required RequestType type,
+    List<MaterialItem> items = const [],
+    String? labId,
+    double maxDistanceKm = 20,
+  }) {
+    if (type == RequestType.materials) {
+      return createMaterialsRequest(
+        dentistId: dentistId,
+        items: items,
+        maxDistanceKm: maxDistanceKm,
+      );
+    } else {
+      return createDirectLabRequest(
+        dentistId: dentistId,
+        labId: labId!,
+        maxDistanceKm: maxDistanceKm,
+      );
+    }
+  }
+
+  // ---------------- Demo seed ----------------
   void _seedDemoData() {
     final dentist = users.firstWhere((u) => u.role == Role.dentist);
     final supplier = users.firstWhere((u) => u.role == Role.supplier);
     final lab = users.firstWhere((u) => u.role == Role.lab);
 
-    final materialReq = RequestItem(
-      id: _uuid.v4(),
-      type: RequestType.materials,
+    // 1) Materials request with one supplier bid
+    final materialsId = createMaterialsRequest(
       dentistId: dentist.id,
-      status: RequestStatus.requested,
-      items: const [
-        MaterialItem('m1', 'Composite Resin A2'),
-        MaterialItem('m2', 'Etching Gel 37%'),
-      ],
+      items: [_catalog[0], _catalog[4]],
       maxDistanceKm: 20,
-      createdAt: DateTime.now().subtract(const Duration(hours: 3)),
     );
-    _requests.add(materialReq);
     addBid(
-      requestId: materialReq.id,
+      requestId: materialsId,
       supplierId: supplier.id,
       price: 42.5,
       eta: '2h',
     );
 
+    // 2) Lab request (dentist chooses lab; lab can accept later)
     createDirectLabRequest(
       dentistId: dentist.id,
       labId: lab.id,
       maxDistanceKm: 30,
     );
   }
+
+  // ---------------- Optional mock filters ----------------
+  List<AppUser> labsWithin(double km) =>
+      users.where((u) => u.role == Role.lab).toList();
+
+  List<AppUser> suppliersWithin(double km) =>
+      users.where((u) => u.role == Role.supplier).toList();
 }

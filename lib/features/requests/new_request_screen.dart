@@ -247,7 +247,9 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
                 final id = ref.read(repoProvider).createMaterialsRequest(
                   dentistId: dentistId,
                   items: List.of(cartItems),
-                  maxDistanceKm: scope == SearchScopeType.radius ? radius : (scope == SearchScopeType.city ? 9999 : 999999),
+                  maxDistanceKm: scope == SearchScopeType.radius
+                      ? radius
+                      : (scope == SearchScopeType.city ? 9999 : 999999),
                 );
 
                 ref.invalidate(requestsProvider);

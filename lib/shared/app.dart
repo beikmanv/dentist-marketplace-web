@@ -60,18 +60,13 @@ class RootApp extends ConsumerWidget {
 
 class DentalApp extends ConsumerWidget {
   const DentalApp({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = buildRouter(ref);
+    final router = ref.watch(routerProvider);
     return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      title: 'Dental Marketplace MVP',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2563EB)),
-      ),
       routerConfig: router,
+      title: 'Dental Marketplace',
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal),
     );
   }
 }
