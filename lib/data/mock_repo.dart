@@ -1,48 +1,53 @@
-import 'models.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
+import 'package:latlong2/latlong.dart';
+import 'models.dart';
 
-// ====== MOCK DATA / REPOSITORY (seeded) ======
 class MockRepo {
-  final _uuid = Uuid();
+  final _uuid = const Uuid();
 
-  // Demo users
-  final List<User> users = const [
-    User(
+  // ---------- Users ----------
+  final List<AppUser> users = [
+    const AppUser(
       id: 'u1',
       name: 'Dr. Ada Tooth',
       role: Role.dentist,
-      location: LatLng(51.5074, -0.1278), // London
+      location: LatLng(41.0082, 28.9784),
     ),
-    User(
+    const AppUser(
       id: 'u2',
       name: 'Smile Supplies Ltd',
       role: Role.supplier,
-      location: LatLng(51.515, -0.1),
+      location: LatLng(41.02, 28.95),
+      rating: 4.6,
+      about: 'Rapid delivery of everyday consumables.',
     ),
-    User(
+    const AppUser(
       id: 'u3',
       name: 'Precision Lab',
       role: Role.lab,
-      location: LatLng(51.52, -0.12),
+      location: LatLng(41.01, 28.99),
+      rating: 4.8,
+      about: 'Zirconium and porcelain specialists since 2009.',
     ),
-    User(
+    const AppUser(
       id: 'u4',
       name: 'FastDent Supplier',
       role: Role.supplier,
-      location: LatLng(51.50, -0.09),
+      location: LatLng(41.03, 28.97),
+      rating: 4.2,
+      about: 'Competitive pricing, Istanbul-wide.',
+    ),
+    const AppUser(
+      id: 'u5',
+      name: 'Anka Lab',
+      role: Role.lab,
+      location: LatLng(41.04, 28.93),
+      rating: 4.5,
+      about: 'Aesthetic porcelain with fast turnaround.',
     ),
   ];
 
-  // Demo catalog
-  final List<MaterialItem> catalog = const [
-    MaterialItem('m1', 'Composite Resin A2'),
-    MaterialItem('m2', 'Alginate Powder'),
-    MaterialItem('m3', 'Impression Trays'),
-    MaterialItem('m4', 'Zirconia Block 98mm'),
-    MaterialItem('m5', 'Etching Gel 37%'),
-  ];
-
+  // ---------- Mock collections ----------
   final List<RequestItem> _requests = [];
   final List<Bid> _bids = [];
   final List<ChatMessage> _messages = [];
@@ -51,15 +56,14 @@ class MockRepo {
   List<Bid> bidsFor(String requestId) =>
       _bids.where((b) => b.requestId == requestId).toList();
   List<ChatMessage> chatFor(String requestId) =>
-      (_messages.where((m) => m.requestId == requestId).toList()
-        ..sort((a, b) => a.sentAt.compareTo(b.sentAt)));
+      _messages.where((m) => m.requestId == requestId).toList();
 
   MockRepo() {
     _seedDemoData();
   }
 
-  // ---------- Core CRUD used by UI ----------
-  String createRequest({
+  // ---------- Materials ----------
+  String createMaterialsRequest({
     required String dentistId,
     required List<MaterialItem> items,
     required double maxDistanceKm,
@@ -67,6 +71,7 @@ class MockRepo {
     final id = _uuid.v4();
     _requests.add(RequestItem(
       id: id,
+      type: RequestType.materials,
       dentistId: dentistId,
       status: RequestStatus.requested,
       items: items,
@@ -101,13 +106,28 @@ class MockRepo {
     );
   }
 
-  void completeRequest(String requestId) {
-    final idx = _requests.indexWhere((r) => r.id == requestId);
-    if (idx == -1) return;
-    _requests[idx] =
-        _requests[idx].copyWith(status: RequestStatus.completed);
+  // ---------- Labwork ----------
+  String createDirectLabRequest({
+    required String dentistId,
+    required String labId,
+    required double maxDistanceKm,
+  }) {
+    final id = _uuid.v4();
+    _requests.add(RequestItem(
+      id: id,
+      type: RequestType.labwork,
+      dentistId: dentistId,
+      targetId: labId,
+      acceptedSupplierId: labId,
+      status: RequestStatus.accepted, // direct accept
+      items: const [],
+      maxDistanceKm: maxDistanceKm,
+      createdAt: DateTime.now(),
+    ));
+    return id;
   }
 
+  // ---------- Chat ----------
   void addMessage({
     required String requestId,
     required String userId,
@@ -122,124 +142,36 @@ class MockRepo {
     ));
   }
 
-  // ---------- Demo seeds ----------
+  // ---------- Seed some data ----------
   void _seedDemoData() {
     final dentist = users.firstWhere((u) => u.role == Role.dentist);
-    final supplierA = users.firstWhere((u) => u.name == 'Smile Supplies Ltd');
-    final supplierB = users.firstWhere((u) => u.name == 'FastDent Supplier');
+    final supplier = users.firstWhere((u) => u.role == Role.supplier);
     final lab = users.firstWhere((u) => u.role == Role.lab);
 
-    // 1) Open request (materials) – has multiple bids, none accepted yet
-    final r1 = RequestItem(
+    final materialReq = RequestItem(
       id: _uuid.v4(),
+      type: RequestType.materials,
       dentistId: dentist.id,
       status: RequestStatus.requested,
-      items: [catalog[0], catalog[1], catalog[4]],
+      items: const [
+        MaterialItem('m1', 'Composite Resin A2'),
+        MaterialItem('m2', 'Etching Gel 37%'),
+      ],
       maxDistanceKm: 20,
       createdAt: DateTime.now().subtract(const Duration(hours: 3)),
     );
-    _requests.add(r1);
-    _bids.addAll([
-      Bid(
-        id: _uuid.v4(),
-        requestId: r1.id,
-        supplierId: supplierA.id,
-        price: 42.50,
-        eta: '2h',
-        createdAt: DateTime.now().subtract(const Duration(hours: 2, minutes: 30)),
-      ),
-      Bid(
-        id: _uuid.v4(),
-        requestId: r1.id,
-        supplierId: supplierB.id,
-        price: 39.90,
-        eta: '1h 30m',
-        createdAt: DateTime.now().subtract(const Duration(hours: 2, minutes: 5)),
-      ),
-    ]);
-    _messages.addAll([
-      ChatMessage(
-        id: _uuid.v4(),
-        requestId: r1.id,
-        userId: dentist.id,
-        text: 'Need A2 shade ASAP, thanks!',
-        sentAt: DateTime.now().subtract(const Duration(hours: 2, minutes: 50)),
-      ),
-      ChatMessage(
-        id: _uuid.v4(),
-        requestId: r1.id,
-        userId: supplierB.id,
-        text: 'We can deliver in 90 minutes.',
-        sentAt: DateTime.now().subtract(const Duration(hours: 2)),
-      ),
-    ]);
+    _requests.add(materialReq);
+    addBid(
+      requestId: materialReq.id,
+      supplierId: supplier.id,
+      price: 42.5,
+      eta: '2h',
+    );
 
-    // 2) Accepted request (lab pickup) – one accepted bid
-    final r2 = RequestItem(
-      id: _uuid.v4(),
+    createDirectLabRequest(
       dentistId: dentist.id,
-      status: RequestStatus.requested,
-      items: [catalog[3], catalog[2]], // Zirconia block + trays
-      maxDistanceKm: 35,
-      createdAt: DateTime.now().subtract(const Duration(hours: 5)),
-    );
-    _requests.add(r2);
-    final b2 = Bid(
-      id: _uuid.v4(),
-      requestId: r2.id,
-      supplierId: lab.id,
-      price: 120.00,
-      eta: 'Today by 17:00',
-      createdAt: DateTime.now().subtract(const Duration(hours: 4, minutes: 40)),
-    );
-    _bids.add(b2);
-    acceptBid(r2.id, lab.id); // mark accepted
-    _messages.addAll([
-      ChatMessage(
-        id: _uuid.v4(),
-        requestId: r2.id,
-        userId: lab.id,
-        text: 'Courier can collect the impression in 45 minutes.',
-        sentAt: DateTime.now().subtract(const Duration(hours: 4, minutes: 35)),
-      ),
-      ChatMessage(
-        id: _uuid.v4(),
-        requestId: r2.id,
-        userId: dentist.id,
-        text: 'Great, we’ll have it ready at reception.',
-        sentAt: DateTime.now().subtract(const Duration(hours: 4, minutes: 30)),
-      ),
-    ]);
-
-    // 3) Completed request (materials) – shows Completed state
-    final r3 = RequestItem(
-      id: _uuid.v4(),
-      dentistId: dentist.id,
-      status: RequestStatus.requested,
-      items: [catalog[0], catalog[2]],
-      maxDistanceKm: 15,
-      createdAt: DateTime.now().subtract(const Duration(days: 1, hours: 2)),
-    );
-    _requests.add(r3);
-    final b3 = Bid(
-      id: _uuid.v4(),
-      requestId: r3.id,
-      supplierId: supplierA.id,
-      price: 55.00,
-      eta: 'Yesterday 15:00',
-      createdAt: DateTime.now().subtract(const Duration(days: 1, hours: 1, minutes: 40)),
-    );
-    _bids.add(b3);
-    acceptBid(r3.id, supplierA.id);
-    completeRequest(r3.id); // mark completed
-    _messages.add(
-      ChatMessage(
-        id: _uuid.v4(),
-        requestId: r3.id,
-        userId: supplierA.id,
-        text: 'Delivered to front desk, invoice emailed.',
-        sentAt: DateTime.now().subtract(const Duration(days: 1, hours: 1, minutes: 30)),
-      ),
+      labId: lab.id,
+      maxDistanceKm: 30,
     );
   }
 }

@@ -244,12 +244,10 @@ class _NewRequestScreenState extends ConsumerState<NewRequestScreen> {
                 final dentistId = ref.read(currentUserProvider)!.id;
 
                 // For the mock: we ignore qty in data model but keep it user-facing.
-                final id = ref.read(repoProvider).createRequest(
+                final id = ref.read(repoProvider).createMaterialsRequest(
                   dentistId: dentistId,
                   items: List.of(cartItems),
-                  maxDistanceKm: scope == SearchScopeType.radius
-                      ? radius
-                      : (scope == SearchScopeType.city ? 9999 : 999999),
+                  maxDistanceKm: scope == SearchScopeType.radius ? radius : (scope == SearchScopeType.city ? 9999 : 999999),
                 );
 
                 ref.invalidate(requestsProvider);

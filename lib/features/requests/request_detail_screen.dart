@@ -3,19 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/i18n.dart';        // <-- t('...') comes from here
+import '../../core/i18n.dart';        // t('...')
 import '../../core/providers.dart';   // repoProvider, currentUserProvider, requestsProvider
 import '../../data/models.dart';
-import '../../data/mock_repo.dart';
 import '../chat/chat_dialog.dart';
 import '../map/map_screen.dart';
-// if you open the live map here
 
 class RequestDetailScreen extends ConsumerWidget {
   final String requestId;
   const RequestDetailScreen({super.key, required this.requestId});
 
-  // Simple mock min price table by material name (can move to repo later)
+  // Simple mock min price table by material name
   double _minPriceForItems(List<MaterialItem> items) {
     final table = <String, double>{
       'Composite Resin A2': 30,
@@ -42,6 +40,7 @@ class RequestDetailScreen extends ConsumerWidget {
     final repo = ref.watch(repoProvider);
     final user = ref.watch(currentUserProvider)!;
     final r = repo.requests.firstWhere((e) => e.id == requestId);
+    final isMaterials = r.type == RequestType.materials;
     final bids = repo.bidsFor(requestId)..sort((a, b) => a.price.compareTo(b.price));
 
     final isDentist = user.role == Role.dentist;
@@ -79,7 +78,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 FilledButton(
                   onPressed: () {
                     repo.completeRequest(r.id);
-                    (ref as dynamic).invalidate(requestsProvider);
+                    ref.invalidate(requestsProvider); // ✅ no cast
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('action.completed'))));
                   },
                   child: Text(t('action.markCompleted')),
@@ -93,11 +92,19 @@ class RequestDetailScreen extends ConsumerWidget {
             ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Wrap(spacing: 12, runSpacing: 12, children: <Widget>[
-                  _InfoBadge(icon: Icons.person, label: t('detail.dentist'), value: repo.users.firstWhere((u) => u.id == r.dentistId).name),
-                  _InfoBadge(icon: Icons.flag, label: 'Durum (Status)', value: _statusLabel(r.status)),
-                  _InfoBadge(icon: Icons.place, label: t('detail.radius'), value: '${r.maxDistanceKm.toStringAsFixed(0)} km'),
-                ]),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: <Widget>[
+                    _InfoBadge(
+                      icon: Icons.person,
+                      label: t('detail.dentist'),
+                      value: repo.users.firstWhere((u) => u.id == r.dentistId).name,
+                    ),
+                    _InfoBadge(icon: Icons.flag, label: 'Durum (Status)', value: _statusLabel(r.status)),
+                    _InfoBadge(icon: Icons.place, label: t('detail.radius'), value: '${r.maxDistanceKm.toStringAsFixed(0)} km'),
+                  ],
+                ),
                 const SizedBox(height: 12),
                 Text(t('detail.materials'), style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 8),
@@ -109,49 +116,60 @@ class RequestDetailScreen extends ConsumerWidget {
             ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Row(children: [
-                  Text(t('detail.bids'), style: const TextStyle(fontWeight: FontWeight.w700)),
-                  const SizedBox(width: 8),
-                  if (accepted != null) Chip(label: Text('${t('detail.accepted')}: ${repo.users.firstWhere((u) => u.id == accepted).name}')),
-                ]),
-                const SizedBox(height: 8),
-                if (bids.isEmpty) const Text('Henüz teklif yok. (No bids yet.)'),
-                for (final b in bids)
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.local_shipping),
-                      title: Text(repo.users.firstWhere((u) => u.id == b.supplierId).name),
-                      subtitle: Text('£${b.price.toStringAsFixed(2)} • ETA ${b.eta} • ${DateFormat('HH:mm').format(b.createdAt)}'),
-                      trailing: isDentist && r.acceptedSupplierId == null
-                          ? FilledButton(
-                        onPressed: () {
-                          repo.acceptBid(r.id, b.supplierId);
-                          (ref as dynamic).invalidate(requestsProvider);
-                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Teklif kabul edildi. (Bid accepted.)')));
-                        },
-                        child: Text(t('action.accept')),
-                      )
-                          : (r.acceptedSupplierId == b.supplierId ? const Icon(Icons.verified, color: Colors.green) : const SizedBox.shrink()),
+                if (!isMaterials)
+                  const Text('Direct lab request. No bids for labwork.'),
+                if (isMaterials) ...[
+                  Row(children: [
+                    Text(t('detail.bids'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 8),
+                    if (accepted != null)
+                      Chip(label: Text('${t('detail.accepted')}: ${repo.users.firstWhere((u) => u.id == accepted).name}')),
+                  ]),
+                  const SizedBox(height: 8),
+                  if (bids.isEmpty) const Text('Henüz teklif yok. (No bids yet.)'),
+                  for (final b in bids)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.local_shipping),
+                        title: Text(repo.users.firstWhere((u) => u.id == b.supplierId).name),
+                        subtitle: Text('£${b.price.toStringAsFixed(2)} • ETA ${b.eta} • ${DateFormat('HH:mm').format(b.createdAt)}'),
+                        trailing: isDentist && r.acceptedSupplierId == null
+                            ? FilledButton(
+                          onPressed: () {
+                            repo.acceptBid(r.id, b.supplierId);
+                            ref.invalidate(requestsProvider); // ✅
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Teklif kabul edildi. (Bid accepted.)')),
+                            );
+                          },
+                          child: Text(t('action.accept')),
+                        )
+                            : (r.acceptedSupplierId == b.supplierId ? const Icon(Icons.verified, color: Colors.green) : const SizedBox.shrink()),
+                      ),
                     ),
-                  ),
-                if (!isDentist && r.status == RequestStatus.requested)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: _BidComposer(
-                      requestId: r.id,
-                      supplierId: ref.read(currentUserProvider)!.id,
-                      minPrice: minPrice,
+                  if (!isDentist && isMaterials && r.status == RequestStatus.requested) // ✅ guard by isMaterials
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: _BidComposer(
+                        requestId: r.id,
+                        supplierId: ref.read(currentUserProvider)!.id,
+                        minPrice: minPrice,
+                      ),
                     ),
-                  ),
-                if (acceptedBid != null && acceptedBid.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text('Kabul edilen teklif: £${acceptedBid.first.price.toStringAsFixed(2)} (ETA ${acceptedBid.first.eta})'
-                        ' (Accepted bid)'),
-                  ),
-                const SizedBox(height: 12),
-                if (minPrice > 0)
-                  Text('Asgari toplam fiyat: £${minPrice.toStringAsFixed(2)} (Minimum total price)', style: const TextStyle(color: Colors.black54)),
+                  if (acceptedBid != null && acceptedBid.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text(
+                        'Kabul edilen teklif: £${acceptedBid.first.price.toStringAsFixed(2)} (ETA ${acceptedBid.first.eta}) (Accepted bid)',
+                      ),
+                    ),
+                  const SizedBox(height: 12),
+                  if (minPrice > 0)
+                    Text(
+                      'Asgari toplam fiyat: £${minPrice.toStringAsFixed(2)} (Minimum total price)',
+                      style: const TextStyle(color: Colors.black54),
+                    ),
+                ],
               ],
             ),
 
@@ -247,9 +265,9 @@ class _BidComposerState extends ConsumerState<_BidComposer> {
               final price = double.tryParse(priceCtrl.text);
               if (price == null) return;
               if (price < minPrice) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text('Asgari fiyat £${minPrice.toStringAsFixed(2)}. (Minimum price)'),
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Asgari fiyat £${minPrice.toStringAsFixed(2)}. (Minimum price)')),
+                );
                 return;
               }
               ref.read(repoProvider).addBid(
@@ -263,7 +281,7 @@ class _BidComposerState extends ConsumerState<_BidComposer> {
               setState(() {});
             },
             child: Text(t('action.send')),
-          )
+          ),
         ]),
       ],
     );

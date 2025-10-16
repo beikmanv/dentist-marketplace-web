@@ -1,30 +1,58 @@
 import 'package:latlong2/latlong.dart';
 
-// ====== MODELS ======
+/// ---------- Enums ----------
 enum Role { dentist, supplier, lab }
-
 enum RequestStatus { requested, accepted, completed }
+enum RequestType { materials, labwork }
 
-class User {
+/// ---------- Core Users ----------
+class AppUser {
   final String id;
   final String name;
   final Role role;
-  final LatLng location; // simple mock location
-  const User({required this.id, required this.name, required this.role, required this.location});
+  final LatLng location;
+  final double rating;
+  final String? about;
+
+  const AppUser({
+    required this.id,
+    required this.name,
+    required this.role,
+    required this.location,
+    this.rating = 0,
+    this.about,
+  });
 }
 
+/// ---------- Materials ----------
 class MaterialItem {
   final String id;
   final String name;
   const MaterialItem(this.id, this.name);
 }
 
+/// ---------- Lab Services & Portfolio ----------
+class LabService {
+  final String id;
+  final String name;
+  final double price;
+  const LabService({required this.id, required this.name, required this.price});
+}
+
+class PortfolioCase {
+  final String id;
+  final String title;
+  final List<String> photos;
+  const PortfolioCase({required this.id, required this.title, required this.photos});
+}
+
+/// ---------- Bids (Supplier offers) ----------
 class Bid {
   final String id;
   final String requestId;
-  final String supplierId; // supplier or lab
+  final String supplierId;
   final double price;
-  final String eta; // text like "2h"
+  final String eta;
   final DateTime createdAt;
   const Bid({
     required this.id,
@@ -36,6 +64,7 @@ class Bid {
   });
 }
 
+/// ---------- Chat ----------
 class ChatMessage {
   final String id;
   final String requestId;
@@ -51,34 +80,44 @@ class ChatMessage {
   });
 }
 
+/// ---------- Requests (Materials & Labwork) ----------
 class RequestItem {
   final String id;
+  final RequestType type;
   final String dentistId;
-  final String? acceptedSupplierId; // null until accepted
+  final String? acceptedSupplierId; // supplier OR lab
   final RequestStatus status;
   final List<MaterialItem> items;
-  final double maxDistanceKm; // search radius
+  final double maxDistanceKm;
   final DateTime createdAt;
+  final String? targetId; // for labwork (chosen lab)
+
   const RequestItem({
     required this.id,
+    required this.type,
     required this.dentistId,
     this.acceptedSupplierId,
     required this.status,
     required this.items,
     required this.maxDistanceKm,
     required this.createdAt,
+    this.targetId,
   });
 
   RequestItem copyWith({
     String? acceptedSupplierId,
     RequestStatus? status,
-  }) => RequestItem(
-    id: id,
-    dentistId: dentistId,
-    acceptedSupplierId: acceptedSupplierId ?? this.acceptedSupplierId,
-    status: status ?? this.status,
-    items: items,
-    maxDistanceKm: maxDistanceKm,
-    createdAt: createdAt,
-  );
+  }) {
+    return RequestItem(
+      id: id,
+      type: type,
+      dentistId: dentistId,
+      acceptedSupplierId: acceptedSupplierId ?? this.acceptedSupplierId,
+      status: status ?? this.status,
+      items: items,
+      maxDistanceKm: maxDistanceKm,
+      createdAt: createdAt,
+      targetId: targetId,
+    );
+  }
 }

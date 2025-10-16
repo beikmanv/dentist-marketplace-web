@@ -25,19 +25,19 @@ const Map<String, String> _labels = {
   'login.rolesInfo': 'Bu demoda parola yok. Rol arayüzü belirler. (No passwords; role drives the UI.)',
 
   // Home (hero + actions)
-  'home.headline': 'Diş hekimi, tedarikçi ve laboratuvarı bağlayın (Connect dentists, suppliers, and labs)',
-  'home.subhead': 'Tek yerden talep gönderin, teklifler alın, sohbet edin, konum takibi yapın ve siparişi tamamlayın. (Post requests, receive bids, chat, track locations, and complete orders — all in one place.)',
-  'home.getStarted': 'Başla (Get Started)',
-  'home.viewRequests': 'Talepleri Görüntüle (View Requests)',
+  'dentist.headline': 'Diş hekimi, tedarikçi ve laboratuvarı bağlayın (Connect dentists, suppliers, and labs)',
+  'dentist.subhead': 'Tek yerden talep gönderin, teklifler alın, sohbet edin, konum takibi yapın ve siparişi tamamlayın. (Post requests, receive bids, chat, track locations, and complete orders — all in one place.)',
+  'dentist.getStarted': 'Başla (Get Started)',
+  'dentist.viewRequests': 'Talepleri Görüntüle (View Requests)',
 
-  'home.action.materialOrder.title': 'Malzeme Siparişi (Material Order)',
-  'home.action.materialOrder.sub': 'Malzeme seç, mesafe belirle, talep oluştur (Select materials, set distance, post request)',
-  'home.action.labRequest.title': 'Laboratuvar Talebi (Laboratory Request)',
-  'home.action.labRequest.sub': 'İzlenim gönder / laboratuvar işi (Send impression / lab work)',
-  'home.action.myRequests.title': 'Taleplerim (My Requests)',
-  'home.action.myRequests.sub': 'Durum takibi, sohbet, harita (Track status, chat, map)',
-  'home.action.browse.title': 'Taleplere Göz At (Browse Requests)',
-  'home.action.browse.sub': 'Teklif ver (Respond with a bid)',
+  'dentist.action.materialOrder.title': 'Malzeme Siparişi (Material Order)',
+  'dentist.action.materialOrder.sub': 'Malzeme seç, mesafe belirle, talep oluştur (Select materials, set distance, post request)',
+  'dentist.action.labRequest.title': 'Laboratuvar Talebi (Laboratory Request)',
+  'dentist.action.labRequest.sub': 'İzlenim gönder / laboratuvar işi (Send impression / lab work)',
+  'dentist.action.myRequests.title': 'Taleplerim (My Requests)',
+  'dentist.action.myRequests.sub': 'Durum takibi, sohbet, harita (Track status, chat, map)',
+  'dentist.action.browse.title': 'Taleplere Göz At (Browse Requests)',
+  'dentist.action.browse.sub': 'Teklif ver (Respond with a bid)',
 
   // New Request
   'newRequest.title': 'Yeni Talep (New Request)',

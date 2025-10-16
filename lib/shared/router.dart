@@ -3,44 +3,51 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/providers.dart';
-import '../features/home/home_screen.dart';
-import '../features/requests/new_request_screen.dart';
-import '../features/requests/request_inbox_screen.dart';
-import '../features/requests/request_detail_screen.dart';
-import '../features/map/map_screen.dart';
+import '../features/dentist/dentist_home_screen.dart';
 
-class RouterNotifier extends ChangeNotifier {
-  RouterNotifier(this.ref) {
-    // Rebuild router when the signed-in user changes
-    ref.listen(currentUserProvider, (_, __) => notifyListeners());
-  }
-  final Ref ref;
-}
+// Materials RFQ (dentist)
+import '../features/material_rfq/material_new_screen.dart';
+import '../features/material_rfq/material_offers_screen.dart';
 
-final routerNotifierProvider =
-Provider<RouterNotifier>((ref) => RouterNotifier(ref));
+// Lab case (dentist selects lab, no bidding)
+import '../features/dentist/lab_case/lab_list_screen.dart';
+import '../features/dentist/lab_case/lab_profile_screen.dart';
+import '../features/dentist/lab_case/lab_case_new_screen.dart';
 
-GoRouter buildRouter(WidgetRef ref) {
-  final notifier = ref.read(routerNotifierProvider);
+// Supplier (responds to materials RFQs)
+import '../features/supplier/supplier_home_screen.dart';
+import '../features/supplier/supplier_rfq_feed_screen.dart';
+import '../features/supplier/supplier_compose_offer_screen.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: '/home',
-    refreshListenable: notifier,
     routes: [
-      GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
-      GoRoute(path: '/request/new', builder: (_, __) => const NewRequestScreen()),
-      GoRoute(path: '/requests', builder: (_, __) => const RequestsInboxScreen()),
+      // Start wherever you want (keep your Google login landing if you have it)
+      GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
+
+      // Dentist routes
+      GoRoute(path: '/material/new', builder: (_, __) => const MaterialNewScreen()),
       GoRoute(
-        path: '/request/:id',
-        builder: (_, s) => RequestDetailScreen(requestId: s.pathParameters['id']!),
+        path: '/material/:id/offers',
+        builder: (_, s) => MaterialOffersScreen(rfqId: s.pathParameters['id']!),
+      ),
+      GoRoute(path: '/lab/list', builder: (_, __) => const LabListScreen()),
+      GoRoute(
+        path: '/lab/:labId/profile',
+        builder: (_, s) => LabProfileScreen(labId: s.pathParameters['labId']!),
       ),
       GoRoute(
-        path: '/map/:id',
-        builder: (_, s) => MapScreen(requestId: s.pathParameters['id']!),
+        path: '/lab/new/:labId',
+        builder: (_, s) => LabCaseNewScreen(labId: s.pathParameters['labId']!),
+      ),
+
+      // Supplier routes
+      GoRoute(path: '/supplier', builder: (_, __) => const SupplierHomeScreen()),
+      GoRoute(path: '/supplier/rfqs', builder: (_, __) => const SupplierRfqFeedScreen()),
+      GoRoute(
+        path: '/supplier/rfq/:id',
+        builder: (_, s) => SupplierComposeOfferScreen(rfqId: s.pathParameters['id']!),
       ),
     ],
-    redirect: (context, state) {
-      // Keep simple for now; RootApp handles signed-in vs auth screen
-      return null;
-    },
   );
-}
+});

@@ -3,9 +3,43 @@ import '../data/mock_repo.dart';
 import '../data/models.dart';
 
 final repoProvider = Provider<MockRepo>((ref) => MockRepo());
-final currentUserProvider = StateProvider<User?>((ref) => null);
 
-final requestsProvider = StateProvider<List<RequestItem>>((ref) => ref.read(repoProvider).requests);
+// Signed-in app user
+final currentUserProvider = StateProvider<AppUser?>((ref) => null);
 
-final bidsForProvider = Provider.family<List<Bid>, String>((ref, requestId) => ref.read(repoProvider).bidsFor(requestId));
-final chatForProvider = Provider.family<List<ChatMessage>, String>((ref, requestId) => ref.read(repoProvider).chatFor(requestId));
+// All requests (materials + labwork)
+final requestsProvider = StateProvider<List<RequestItem>>(
+      (ref) => ref.read(repoProvider).requests,
+);
+
+// Bids & Chat (for materials flow)
+final bidsForProvider = Provider.family<List<Bid>, String>(
+      (ref, requestId) => ref.read(repoProvider).bidsFor(requestId),
+);
+final chatForProvider = Provider.family<List<ChatMessage>, String>(
+      (ref, requestId) => ref.read(repoProvider).chatFor(requestId),
+);
+
+// Labs list (users with role == lab)
+final labsProvider = Provider<List<AppUser>>(
+      (ref) => ref.read(repoProvider).users.where((u) => u.role == Role.lab).toList(),
+);
+
+// Lab by ID
+final labByIdProvider = Provider.family<AppUser, String>(
+      (ref, id) => ref
+      .read(repoProvider)
+      .users
+      .firstWhere((u) => u.id == id && u.role == Role.lab),
+);
+
+// Dentist’s labwork requests
+final labRequestsForDentistProvider =
+Provider.family<List<RequestItem>, String>(
+      (ref, dentistId) => ref
+      .read(repoProvider)
+      .requests
+      .where((r) =>
+  r.type == RequestType.labwork && r.dentistId == dentistId)
+      .toList(),
+);
