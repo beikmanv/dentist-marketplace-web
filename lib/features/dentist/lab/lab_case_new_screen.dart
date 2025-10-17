@@ -49,7 +49,7 @@ class _LabCaseNewScreenState extends ConsumerState<LabCaseNewScreen> {
                     );
                     Navigator.of(context).popUntil((r) => r.isFirst);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Lab case created (accepted by chosen lab)')),
+                      const SnackBar(content: Text('Lab case created (accepted by chosen laboratory)')),
                     );
                   },
                   child: const Text('Send to Lab'),

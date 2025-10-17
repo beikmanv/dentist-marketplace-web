@@ -85,12 +85,12 @@ class RequestItem {
   final String id;
   final RequestType type;
   final String dentistId;
-  final String? acceptedSupplierId; // supplier OR lab
+  final String? acceptedSupplierId; // supplier OR laboratory
   final RequestStatus status;
   final List<MaterialItem> items;
   final double maxDistanceKm;
   final DateTime createdAt;
-  final String? targetId; // for labwork (chosen lab)
+  final String? targetId; // for labwork (chosen laboratory)
 
   const RequestItem({
     required this.id,

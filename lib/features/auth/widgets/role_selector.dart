@@ -41,7 +41,7 @@ class RoleSelector {
               onTap: () {
                 _applyRole(ref, Role.lab);
                 Navigator.pop(context);
-                context.go('/lab/home');
+                context.go('/laboratory/home');
               },
             ),
             const SizedBox(height: 8),

@@ -20,7 +20,7 @@ final chatForProvider = Provider.family<List<ChatMessage>, String>(
       (ref, requestId) => ref.read(repoProvider).chatFor(requestId),
 );
 
-// Labs list (users with role == lab)
+// Labs list (users with role == laboratory)
 final labsProvider = Provider<List<AppUser>>(
       (ref) => ref.read(repoProvider).users.where((u) => u.role == Role.lab).toList(),
 );

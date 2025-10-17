@@ -1,12 +1,39 @@
 {
-  "app.title": "Dental Marketplace",
-  "home.materialOrder": "Material Order",
-  "home.requestLab": "Request Laboratory",
-  "home.map": "Map (Hatay)",
-  "home.activeRequests": "Active Requests",
-  "action.viewRequests": "View Requests",
-  "action.getStarted": "Get Started",
-  "chat.title": "Chat",
-  "map.title": "Map — Hatay",
-  "home.dentistTitle": "Dentist Home"
+  "home": {
+    "title": "Dental Marketplace",
+    "hero": {
+      "title": "Connect dentists, suppliers, and labs",
+      "subtitle": "Post requests, receive bids, chat, track locations, and complete orders — all in one place."
+    },
+    "cta": {
+      "getStarted": "Get Started",
+      "viewRequests": "View Requests"
+    },
+    "card": {
+      "material": { "title": "Material Order", "subtitle": "Select materials, set distance, post request" },
+      "lab":      { "title": "Laboratory Request", "subtitle": "Send impression / lab work" },
+      "requests": { "title": "My Requests", "subtitle": "Track status, chat, map" }
+    }
+  },
+  "newRequest": {
+    "title": "New Request",
+    "selectMaterials": "Select materials",
+    "maxDistance": "Max distance (km)",
+    "post": "Post Request"
+  },
+  "snack": {
+    "requestPosted": "Request posted."
+  },
+
+  "materials": {
+    "selectTitle": "Material Order",
+    "goToCart": "Go to Cart / Confirm",
+    "loadError": "Could not load catalog: {0}",
+    "confirmTitle": "Confirm Request",
+    "distance": "Max distance (km)",
+    "city": "Same city",
+    "nationwide": "Nationwide",
+    "post": "Post Request"
+  }
+
 }

@@ -23,7 +23,7 @@ class LabProfileScreen extends ConsumerWidget {
           ElevatedButton.icon(
             icon: const Icon(Icons.send),
             label: const Text('Create Case'),
-            onPressed: () => context.push('/lab/new/${lab.id}'),
+            onPressed: () => context.push('/laboratory/new/${lab.id}'),
           ),
         ],
       ),

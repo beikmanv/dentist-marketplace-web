@@ -12,7 +12,7 @@ class DentalApp extends ConsumerWidget {
     return MaterialApp.router(
       routerConfig: router,
       title: 'Dental Marketplace',
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: const Color(0xFF1976D2)),
       locale: context.locale,
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,

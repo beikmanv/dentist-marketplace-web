@@ -17,6 +17,7 @@ Future<void> main() async {
       path: 'assets/translations',
       fallbackLocale: const Locale('tr'),
       useOnlyLangCode: true, // TODO: important line Chat GPT forgets about
+      saveLocale: true,
       child: const ProviderScope(child: DentalApp()),
     ),
   );

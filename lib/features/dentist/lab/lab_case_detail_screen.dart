@@ -1,4 +1,4 @@
-// lib/features/lab_case/lab_case_detail_screen.dart
+// lib/features/lab/lab_case_detail_screen.dart
 import 'package:flutter/material.dart';
 class LabCaseDetailScreen extends StatelessWidget {
   final String caseId;

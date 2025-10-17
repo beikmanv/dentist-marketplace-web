@@ -22,7 +22,7 @@ class LabListScreen extends ConsumerWidget {
             title: Text(lab.name),
             subtitle: Text('Rating: ${lab.rating.toStringAsFixed(1)}'),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/lab/${lab.id}/profile'),
+            onTap: () => context.push('/laboratory/${lab.id}/profile'),
           );
         },
       ),

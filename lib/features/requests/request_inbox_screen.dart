@@ -19,7 +19,7 @@ class RequestsInboxScreen extends ConsumerWidget {
     if (user.role == Role.dentist) {
       visible = requests.where((r) => r.dentistId == user.id).toList();
     } else {
-      // Supplier/lab sees open requests
+      // Supplier/laboratory sees open requests
       visible = requests
           .where((r) => r.status == RequestStatus.requested)
           .toList();

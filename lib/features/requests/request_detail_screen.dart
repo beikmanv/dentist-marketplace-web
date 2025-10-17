@@ -129,7 +129,7 @@ class RequestDetailScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               children: [
                 if (!isMaterials)
-                  const Text('Direct lab request. No bids for labwork.'),
+                  const Text('Direct laboratory request. No bids for labwork.'),
                 if (isMaterials) ...[
                   Row(children: [
                     Text(t('detail.bids'), style: const TextStyle(fontWeight: FontWeight.w700)),

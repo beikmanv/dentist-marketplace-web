@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../core/providers.dart';
 
 // Auth & role
@@ -10,11 +11,8 @@ import '../features/auth/widgets/role_selector.dart';
 
 // Dentist
 import '../features/dentist/dentist_home_screen.dart';
-import '../features/dentist/lab_case/lab_list_screen.dart';
-import '../features/dentist/lab_case/lab_profile_screen.dart';
-import '../features/dentist/lab_case/lab_case_new_screen.dart';
-import '../features/material_rfq/material_new_screen.dart';
-import '../features/material_rfq/material_offers_screen.dart';
+import '../features/dentist/materials/pages/materials_one_select.dart';
+import '../features/dentist/materials/pages/materials_two_confirm.dart';
 import '../features/requests/request_detail_screen.dart';
 
 // Supplier
@@ -22,8 +20,6 @@ import '../features/supplier/supplier_home_screen.dart';
 import '../features/supplier/supplier_rfq_feed_screen.dart';
 import '../features/supplier/supplier_compose_offer_screen.dart';
 
-// Lab
-import '../features/lab/lab_home_screen.dart';
 
 // Map & Chat
 import '../features/map/map_screen.dart';
@@ -35,22 +31,30 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/auth', builder: (_, __) => const AuthScreen()),
       GoRoute(path: '/', builder: (_, __) => const RoleGate()),
+
       // Dentist
       GoRoute(path: '/dentist/home', builder: (_, __) => const DentistHomeScreen()),
-      GoRoute(path: '/material/new', builder: (_, __) => const MaterialNewScreen()),
-      GoRoute(
-        path: '/material/:id/offers',
-        builder: (_, s) => MaterialOffersScreen(rfqId: s.pathParameters['id']!),
-      ),
-      GoRoute(path: '/lab/list', builder: (_, __) => const LabListScreen()),
-      GoRoute(
-        path: '/lab/:labId/profile',
-        builder: (_, s) => LabProfileScreen(labId: s.pathParameters['labId']!),
-      ),
-      GoRoute(
-        path: '/lab/new/:labId',
-        builder: (_, s) => LabCaseNewScreen(labId: s.pathParameters['labId']!),
-      ),
+
+      // --- Materials flow (new) ---
+      // Keep the old URL as an alias so existing buttons keep working.
+      GoRoute(path: '/material/new', builder: (_, __) => const MaterialsOneSelectPage()),
+      // Preferred new, explicit dentist-scoped paths:
+      GoRoute(path: '/dentist/materials/select', builder: (_, __) => const MaterialsOneSelectPage()),
+      GoRoute(path: '/dentist/materials/confirm', builder: (_, __) => const MaterialsTwoConfirmPage()),
+      GoRoute(path: '/material/new',      builder: (_, __) => const MaterialsOneSelectPage()),
+      GoRoute(path: '/material/confirm',  builder: (_, s)  => const MaterialsTwoConfirmPage()),
+
+
+      // // Labs
+      // GoRoute(path: '/laboratory/list', builder: (_, __) => const LabListScreen()),
+      // GoRoute(
+      //   path: '/laboratory/:labId/profile',
+      //   builder: (_, s) => LabProfileScreen(labId: s.pathParameters['labId']!),
+      // ),
+      // GoRoute(
+      //   path: '/laboratory/new/:labId',
+      //   builder: (_, s) => LabCaseNewScreen(labId: s.pathParameters['labId']!),
+      // ),
 
       // Supplier
       GoRoute(path: '/supplier/home', builder: (_, __) => const SupplierHomeScreen()),
@@ -60,10 +64,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, s) => SupplierComposeOfferScreen(rfqId: s.pathParameters['id']!),
       ),
 
-      // Lab
-      GoRoute(path: '/lab/home', builder: (_, __) => const LabHomeScreen()),
-
-      // Map & Chat
+      // Map & Chat & Requests
       GoRoute(path: '/map', builder: (_, __) => const MapScreen()),
       GoRoute(
         path: '/chat/:requestId',

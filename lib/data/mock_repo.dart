@@ -17,7 +17,7 @@ class MockRepo {
     MaterialItem('m5', 'Etching Gel 37%'),
   ];
 
-  /// Labs’ services and portfolio (keyed by lab user id)
+  /// Labs’ services and portfolio (keyed by laboratory user id)
   final Map<String, List<LabService>> labServices = {
     'u3': const [
       LabService(id: 's1', name: 'Zirconium Crown', price: 180),
@@ -160,8 +160,8 @@ class MockRepo {
 
   // ---------------- Lab flow (Dentist selects Lab directly) ----------------
 
-  /// Dentist selects a specific lab; request starts as "requested".
-  /// The lab can later accept (see `acceptLabRequest`).
+  /// Dentist selects a specific laboratory; request starts as "requested".
+  /// The laboratory can later accept (see `acceptLabRequest`).
   String createDirectLabRequest({
     required String dentistId,
     required String labId,
@@ -172,9 +172,9 @@ class MockRepo {
       id: id,
       type: RequestType.labwork,
       dentistId: dentistId,
-      targetId: labId,                 // chosen lab
+      targetId: labId,                 // chosen laboratory
       acceptedSupplierId: null,        // not accepted yet
-      status: RequestStatus.requested, // lab will accept/decline
+      status: RequestStatus.requested, // laboratory will accept/decline
       items: const [],
       maxDistanceKm: maxDistanceKm,
       createdAt: DateTime.now(),
@@ -261,7 +261,7 @@ class MockRepo {
       eta: '2h',
     );
 
-    // 2) Lab request (dentist chooses lab; lab can accept later)
+    // 2) Lab request (dentist chooses laboratory; laboratory can accept later)
     createDirectLabRequest(
       dentistId: dentist.id,
       labId: lab.id,

@@ -1,12 +1,39 @@
 {
-  "app.title": "Diş Pazaryeri",
-  "home.materialOrder": "Malzeme Siparişi",
-  "home.requestLab": "Laboratuvar Talebi",
-  "home.map": "Harita (Hatay)",
-  "home.activeRequests": "Aktif Talepler",
-  "action.viewRequests": "Talepleri Görüntüle",
-  "action.getStarted": "Başla",
-  "chat.title": "Sohbet",
-  "map.title": "Harita — Hatay",
-  "home.dentistTitle": "Diş Hekimi Ekranı"
+  "home": {
+    "title": "Diş Pazaryeri",
+    "hero": {
+      "title": "Diş hekimi, tedarikçi ve laboratuvarı bağlayın",
+      "subtitle": "Tek yerden talep gönderin, teklifler alın, sohbet edin, konum takibi yapın ve siparişi tamamlayın."
+    },
+    "cta": {
+      "getStarted": "Başla",
+      "viewRequests": "Talepleri Görüntüle"
+    },
+    "card": {
+      "material": { "title": "Malzeme Siparişi", "subtitle": "Malzeme seç, mesafe belirle, talep oluştur" },
+      "lab":      { "title": "Laboratuvar Talebi", "subtitle": "İzlenim gönder / laboratuvar işi" },
+      "requests": { "title": "Taleplerim", "subtitle": "Durum takibi, sohbet, harita" }
+    }
+  },
+  "newRequest": {
+    "title": "Yeni Talep",
+    "selectMaterials": "Malzemeleri seç",
+    "maxDistance": "Azami mesafe (km)",
+    "post": "Talep Gönder"
+  },
+  "snack": {
+    "requestPosted": "Talep oluşturuldu."
+  },
+
+  "materials": {
+    "selectTitle": "Malzeme Siparişi",
+    "goToCart": "Sepete Git / Onayla",
+    "loadError": "Katalog yüklenemedi: {0}",
+    "confirmTitle": "Talebi Onayla",
+    "distance": "Azami mesafe (km)",
+    "city": "Aynı şehir",
+    "nationwide": "Tüm ülke",
+    "post": "Talep Gönder"
+  }
+
 }

@@ -130,7 +130,7 @@ class RoleGate extends ConsumerWidget {
         context.go('/supplier/home');
         break;
       case Role.lab:
-        context.go('/lab/home');
+        context.go('/laboratory/home');
         break;
     }
   }

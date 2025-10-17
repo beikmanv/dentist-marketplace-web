@@ -49,3 +49,5 @@ flutter:
 
   assets:
     - assets/translations/
+    - assets/material_categories.json
+
