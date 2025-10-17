@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
-import '../../core/providers.dart';       // for repoProvider, currentUserProvider
-
+import '../../core/providers.dart';
+import '../../data/models.dart';
 
 class ChatDialog extends ConsumerStatefulWidget {
   final String requestId;
@@ -13,67 +12,59 @@ class ChatDialog extends ConsumerStatefulWidget {
 }
 
 class _ChatDialogState extends ConsumerState<ChatDialog> {
-  final ctrl = TextEditingController();
+  final _ctrl = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
-    final msgs = ref.watch(repoProvider).chatFor(widget.requestId);
-    final me = ref.watch(currentUserProvider)!;
-    return AlertDialog(
-      title: const Text('Request Chat'),
-      content: SizedBox(
-        width: 600,
-        height: 400,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView.builder(
-                itemCount: msgs.length,
-                itemBuilder: (_, i) {
-                  final m = msgs[i];
-                  final isMe = m.userId == me.id;
-                  final who = ref.read(repoProvider).users.firstWhere((u) => u.id == m.userId).name;
-                  return Align(
-                    alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: isMe ? Colors.blue.shade50 : Colors.grey.shade200,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(who, style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                        Text(m.text),
-                        Text(DateFormat('HH:mm').format(m.sentAt), style: const TextStyle(fontSize: 11, color: Colors.black45)),
-                      ]),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: ctrl,
-                  decoration: const InputDecoration(hintText: 'Message...'),
-                  onSubmitted: (_) => _send(),
-                ),
-              ),
-              IconButton(onPressed: _send, icon: const Icon(Icons.send))
-            ])
-          ],
-        ),
-      ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close'))],
-    );
-  }
+    final messages = ref.watch(chatForProvider(widget.requestId));
+    final me = ref.watch(currentUserProvider);
 
-  void _send() {
-    final text = ctrl.text.trim();
-    if (text.isEmpty) return;
-    ref.read(repoProvider).addMessage(requestId: widget.requestId, userId: ref.read(currentUserProvider)!.id, text: text);
-    ctrl.clear();
-    setState(() {});
+    return Scaffold(
+      appBar: AppBar(title: const Text('Chat')),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.all(12),
+              itemCount: messages.length,
+              itemBuilder: (_, i) {
+                final ChatMessage m = messages[i];
+                final mine = m.userId == me?.id;
+                return Align(
+                  alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: mine ? Colors.teal.shade100 : Colors.grey.shade200,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(m.text),
+                  ),
+                );
+              },
+            ),
+          ),
+          const Divider(height: 1),
+          Row(
+            children: [
+              Expanded(child: TextField(controller: _ctrl, decoration: const InputDecoration(contentPadding: EdgeInsets.all(12), hintText: 'Message...'))),
+              IconButton(
+                icon: const Icon(Icons.send),
+                onPressed: () {
+                  final text = _ctrl.text.trim();
+                  if (text.isEmpty || me == null) return;
+                  ref.read(repoProvider).addMessage(
+                    requestId: widget.requestId, userId: me.id, text: text,
+                  );
+                  _ctrl.clear();
+                  setState(() {});
+                },
+              )
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

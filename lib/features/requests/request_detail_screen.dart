@@ -54,6 +54,18 @@ class RequestDetailScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text('${t('detail.title.prefix')}${r.id.substring(0, 6)}'),
+          actions: [
+            IconButton(
+              tooltip: 'Map',
+              icon: const Icon(Icons.map),
+              onPressed: () => context.push('/map'),
+            ),
+            IconButton(
+              tooltip: 'Chat',
+              icon: const Icon(Icons.chat),
+              onPressed: () => context.push('/chat/${r.id}'),        // opens chat route
+            ),
+          ],
           bottom: const TabBar(tabs: [
             Tab(text: 'Detaylar (Details)'),
             Tab(text: 'Teklifler (Bids)'),

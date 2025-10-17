@@ -10,6 +10,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # State management
   flutter_riverpod: 2.5.1
@@ -20,7 +22,7 @@ dependencies:
 
   # Utilities
   uuid: 4.4.2
-  intl: 0.19.0
+  intl: 0.20.2
 
   google_fonts: 6.2.1
   flutter_animate: 4.5.0
@@ -30,7 +32,7 @@ dependencies:
   cloud_firestore: 5.6.0
   firebase_auth: 5.3.4
   google_sign_in: 6.2.1
-
+  easy_localization: 3.0.8
 
   # Web-friendly map (OSM/Leaflet). Keep Mapbox in your mobile app if you want;
   # this is the browser fallback for the demo.
@@ -44,3 +46,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/translations/

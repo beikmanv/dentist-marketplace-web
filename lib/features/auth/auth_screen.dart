@@ -1,67 +1,85 @@
-import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 
-class AuthScreen extends StatefulWidget {
+import '../../core/providers.dart';
+import '../../data/models.dart';
+
+class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
+  ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen> {
-  bool busy = false;
-  String? err;
+class _AuthScreenState extends ConsumerState<AuthScreen> {
+  bool _busy = false;
+  String? _error;
 
-  Future<void> _signInWithGoogle() async {
-    setState(() { busy = true; err = null; });
+  Future<void> _signIn() async {
+    setState(() { _busy = true; _error = null; });
     try {
+      User user;
       if (kIsWeb) {
-        final provider = GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'});
-        await FirebaseAuth.instance.signInWithPopup(provider);
+        // Web: Firebase popup (no clientId meta needed)
+        final provider = GoogleAuthProvider();
+        final cred = await FirebaseAuth.instance.signInWithPopup(provider);
+        user = cred.user!;
       } else {
+        // Mobile/Desktop: google_sign_in + Firebase credential
         final gUser = await GoogleSignIn().signIn();
-        if (gUser == null) return;
+        if (gUser == null) { setState(() => _busy = false); return; }
         final gAuth = await gUser.authentication;
-        final cred = GoogleAuthProvider.credential(
-          idToken: gAuth.idToken, accessToken: gAuth.accessToken,
+        final credential = GoogleAuthProvider.credential(
+          accessToken: gAuth.accessToken, idToken: gAuth.idToken,
         );
-        await FirebaseAuth.instance.signInWithCredential(cred);
+        final cred = await FirebaseAuth.instance.signInWithCredential(credential);
+        user = cred.user!;
       }
-    } on FirebaseAuthException catch (e) {
-      setState(() => err = e.message);
+
+      // Map Firebase user to our AppUser (default to Dentist for MVP)
+      final appUser = AppUser(
+        id: user.uid,
+        name: user.displayName ?? user.email ?? 'Dentist',
+        role: Role.dentist,
+        location: const LatLng(36.2021, 36.1600), // Hatay
+        about: user.email,
+        rating: 0,
+      );
+      ref.read(currentUserProvider.notifier).state = appUser;
+      if (mounted) context.go('/'); // assumes '/' -> RoleGate
     } catch (e) {
-      setState(() => err = e.toString());
+      setState(() => _error = e.toString());
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => _busy = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Giriş (Login)')),
+      appBar: AppBar(title: const Text('Sign in')),
       body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Text('Google ile devam et (Continue with Google)', style: TextStyle(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: busy ? null : _signInWithGoogle,
-                  icon: const Icon(Icons.login),
-                  label: Text(busy ? '...' : 'Google ile giriş (Sign in with Google)'),
-                ),
-                if (err != null) ...[
-                  const SizedBox(height: 12),
-                  Text(err!, style: const TextStyle(color: Colors.red)),
-                ],
-              ]),
-            ),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Welcome to Dental Marketplace', style: TextStyle(fontSize: 18)),
+              const SizedBox(height: 16),
+              if (_error != null)
+                Text(_error!, style: const TextStyle(color: Colors.red)),
+              const SizedBox(height: 12),
+              ElevatedButton.icon(
+                icon: const Icon(Icons.login),
+                label: Text(_busy ? 'Signing in...' : 'Sign in with Google'),
+                onPressed: _busy ? null : _signIn,
+              ),
+            ],
           ),
         ),
       ),

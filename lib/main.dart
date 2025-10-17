@@ -1,16 +1,23 @@
+// lib/main.dart
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'shared/router.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'shared/app.dart';
+import 'shared/firebase_options.dart';
 
-void main() {
-  runApp(const ProviderScope(child: RootApp()));
-}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-class RootApp extends ConsumerWidget {
-  const RootApp({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(routerProvider);
-    return MaterialApp.router(routerConfig: router, title: 'Dental Marketplace');
-  }
+  runApp(
+    EasyLocalization(
+      supportedLocales: const [Locale('tr'), Locale('en')],
+      path: 'assets/translations',
+      fallbackLocale: const Locale('tr'),
+      useOnlyLangCode: true, // TODO: important line Chat GPT forgets about
+      child: const ProviderScope(child: DentalApp()),
+    ),
+  );
 }
