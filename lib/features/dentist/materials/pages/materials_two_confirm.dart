@@ -6,7 +6,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../../../shared/catalog/data/catalog_models.dart' as cat;
-import '../../../../shared/catalog/providers.dart'; // (you don't use it here, but fine to keep)
+import '../../../../shared/catalog/providers.dart';
 import '../../../../../data/models.dart' as domain;
 import '../../../../../core/providers.dart';
 
@@ -24,9 +24,11 @@ class _MaterialsTwoConfirmPageState
   final Map<String, int> _qty = {};
   double _maxDistanceKm = 20;
 
-  // Default: Hatay
   static const _hatay = LatLng(36.2021, 36.1600);
   LatLng _dest = _hatay;
+
+  // Add controller for zoom buttons
+  final MapController _mapController = MapController();
 
   @override
   void didChangeDependencies() {
@@ -44,9 +46,7 @@ class _MaterialsTwoConfirmPageState
     final lang = context.locale.languageCode;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('materials.confirm.title'.tr()),
-      ),
+      appBar: AppBar(title: Text('materials.confirm.title'.tr())),
       body: _items.isEmpty
           ? Center(child: Text('materials.confirm.empty'.tr()))
           : Column(
@@ -57,10 +57,8 @@ class _MaterialsTwoConfirmPageState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'materials.confirm.distanceTitle'.tr(),
-                  style: Theme.of(context).textTheme.labelLarge,
-                ),
+                Text('materials.confirm.distanceTitle'.tr(),
+                    style: Theme.of(context).textTheme.labelLarge),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -85,10 +83,8 @@ class _MaterialsTwoConfirmPageState
                           setState(() => _maxDistanceKm = 9999),
                     ),
                     const Spacer(),
-                    Text(
-                      '${_maxDistanceKm.toInt()} km',
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
+                    Text('${_maxDistanceKm.toInt()} km',
+                        style: Theme.of(context).textTheme.labelMedium),
                   ],
                 ),
                 Slider(
@@ -101,43 +97,86 @@ class _MaterialsTwoConfirmPageState
             ),
           ),
 
-          // Map + Cart area (fixes overflow)
+          // Map + cart
           Expanded(
             child: Column(
               children: [
-                // Map gets flexible space
+                // Map area
                 Flexible(
-                  flex: 10,
+                  flex: 4, // taller map
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(12),
-                      child: FlutterMap(
-                        options: MapOptions(
-                          initialCenter: _dest,
-                          initialZoom: 11,
-                          onTap: (_, latLng) {
-                            setState(() => _dest = latLng);
-                          },
-                        ),
+                      child: Stack(
                         children: [
-                          TileLayer(
-                            urlTemplate:
-                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.example.app',
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: _dest,
-                                width: 40,
-                                height: 40,
-                                child: const Icon(
-                                  Icons.location_on,
-                                  size: 36,
-                                ),
+                          FlutterMap(
+                            mapController: _mapController,
+                            options: MapOptions(
+                              initialCenter: _dest,
+                              initialZoom: 13,
+                              minZoom: 3,
+                              maxZoom: 18,
+                              interactionOptions:
+                              const InteractionOptions(
+                                flags: InteractiveFlag.all,
+                              ),
+                              onTap: (_, latLng) =>
+                                  setState(() => _dest = latLng),
+                            ),
+                            children: [
+                              TileLayer(
+                                urlTemplate:
+                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                userAgentPackageName:
+                                'com.example.app',
+                              ),
+                              MarkerLayer(
+                                markers: [
+                                  Marker(
+                                    point: _dest,
+                                    width: 40,
+                                    height: 40,
+                                    child: const Icon(
+                                      Icons.location_on,
+                                      size: 36,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
+                          ),
+
+                          // Zoom buttons
+                          Positioned(
+                            right: 12,
+                            bottom: 12,
+                            child: Column(
+                              children: [
+                                FloatingActionButton.small(
+                                  heroTag: 'zoomIn',
+                                  onPressed: () {
+                                    _mapController.move(
+                                      _dest,
+                                      _mapController.camera.zoom + 1,
+                                    );
+                                  },
+                                  child: const Icon(Icons.add),
+                                ),
+                                const SizedBox(height: 8),
+                                FloatingActionButton.small(
+                                  heroTag: 'zoomOut',
+                                  onPressed: () {
+                                    _mapController.move(
+                                      _dest,
+                                      _mapController.camera.zoom - 1,
+                                    );
+                                  },
+                                  child: const Icon(Icons.remove),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -146,9 +185,9 @@ class _MaterialsTwoConfirmPageState
                 ),
                 const SizedBox(height: 12),
 
-                // Cart list takes remaining space
+                // Cart list
                 Expanded(
-                  flex: 3,
+                  flex: 1,
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     itemCount: _items.length,
@@ -165,8 +204,8 @@ class _MaterialsTwoConfirmPageState
                           final cur = _qty[m.id] ?? 1;
                           if (cur > 1) _qty[m.id] = cur - 1;
                         }),
-                        onPlus: () => setState(
-                                () => _qty[m.id] = (_qty[m.id] ?? 1) + 1),
+                        onPlus: () =>
+                            setState(() => _qty[m.id] = q + 1),
                       );
                     },
                   ),
@@ -177,45 +216,35 @@ class _MaterialsTwoConfirmPageState
         ],
       ),
 
-      // Post request
+      // Confirm / Post button
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  icon: const Icon(Icons.send),
-                  label: Text('materials.confirm.post'.tr()),
-                  onPressed: (_items.isEmpty || me == null)
-                      ? null
-                      : () {
-                    // Map catalog items → domain items with localized names
-                    final domainItems = _items
-                        .expand(
-                          (m) => List.generate(
-                        _qty[m.id] ?? 1,
-                            (_) => domain.MaterialItem(
-                          m.id,
-                          m.name.text(lang),
-                        ),
-                      ),
-                    )
-                        .toList(growable: false);
-
-                    final repo = ref.read(repoProvider);
-                    final id = repo.createMaterialsRequest(
-                      dentistId: me.id,
-                      items: domainItems,
-                      maxDistanceKm: _maxDistanceKm,
-                      // destination: _dest, // add to repo signature if you want to store
-                    );
-
-                    context.go('/request/$id');
-                  },
+          child: FilledButton.icon(
+            icon: const Icon(Icons.send),
+            label: Text('materials.confirm.post'.tr()),
+            onPressed: (_items.isEmpty || me == null)
+                ? null
+                : () {
+              final domainItems = _items
+                  .expand((m) => List.generate(
+                _qty[m.id] ?? 1,
+                    (_) => domain.MaterialItem(
+                  m.id,
+                  m.name.text(lang),
                 ),
-              ),
-            ],
+              ))
+                  .toList(growable: false);
+
+              final repo = ref.read(repoProvider);
+              final id = repo.createMaterialsRequest(
+                dentistId: me.id,
+                items: domainItems,
+                maxDistanceKm: _maxDistanceKm,
+              );
+
+              context.go('/request/$id');
+            },
           ),
         ),
       ),
@@ -223,6 +252,9 @@ class _MaterialsTwoConfirmPageState
   }
 }
 
+// ────────────────────────────────────────────────
+// CART ROW WIDGET
+// ────────────────────────────────────────────────
 class _CartRow extends StatelessWidget {
   final String title;
   final Widget? subtitle;
@@ -247,9 +279,14 @@ class _CartRow extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IconButton(onPressed: onMinus, icon: const Icon(Icons.remove_circle)),
-            Text('$quantity', style: Theme.of(context).textTheme.titleMedium),
-            IconButton(onPressed: onPlus, icon: const Icon(Icons.add_circle)),
+            IconButton(
+                onPressed: onMinus,
+                icon: const Icon(Icons.remove_circle_outline)),
+            Text('$quantity',
+                style: Theme.of(context).textTheme.titleMedium),
+            IconButton(
+                onPressed: onPlus,
+                icon: const Icon(Icons.add_circle_outline)),
           ],
         ),
       ),
