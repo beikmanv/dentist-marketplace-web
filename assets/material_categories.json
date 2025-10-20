@@ -3,148 +3,557 @@
     "id": "hand_instruments",
     "name": { "en": "Hand Instruments", "tr": "El Aletleri" },
     "children": [
-      { "id": "examination_instruments", "name": { "en": "Examination Instruments", "tr": "Muayene Aletleri" } },
-      { "id": "excavators", "name": { "en": "Excavators", "tr": "Ekskavatörler" } },
-      { "id": "curettes_scalers", "name": { "en": "Curettes & Scalers", "tr": "Küretler & Skalerler" } },
-      { "id": "forceps_elevators", "name": { "en": "Forceps & Elevators", "tr": "Pense & Elevatörler" } },
-      { "id": "mirrors_probes", "name": { "en": "Mirrors & Probes", "tr": "Aynalar & Problar" } }
+      {
+        "id": "examination_instruments",
+        "name": { "en": "Examination Instruments", "tr": "Muayene Aletleri" },
+        "children": [
+          { "id": "mirror_plain_no5", "name": { "en": "Mouth Mirror #5 (Plain)", "tr": "Ağız Aynası #5 (Düz)" } },
+          { "id": "mirror_front_no4", "name": { "en": "Mouth Mirror #4 (Front Surface)", "tr": "Ağız Aynası #4 (Ön Yüzey)" } },
+          { "id": "explorer_23", "name": { "en": "Explorer 23", "tr": "Eksplorer 23" } },
+          { "id": "periodontal_probe_cp11", "name": { "en": "Periodontal Probe CP-11", "tr": "Periodontal Prob CP-11" } }
+        ]
+      },
+      {
+        "id": "excavators",
+        "name": { "en": "Excavators", "tr": "Ekskavatörler" },
+        "children": [
+          { "id": "excavator_6", "name": { "en": "Excavator #6", "tr": "Ekskavatör #6" } },
+          { "id": "excavator_11l", "name": { "en": "Excavator #11L", "tr": "Ekskavatör #11L" } },
+          { "id": "spoon_small", "name": { "en": "Spoon Excavator (Small)", "tr": "Kaşık Ekskavatör (Küçük)" } }
+        ]
+      },
+      {
+        "id": "curettes_scalers",
+        "name": { "en": "Curettes & Scalers", "tr": "Küretler & Skalerler" },
+        "children": [
+          { "id": "gracey_7_8", "name": { "en": "Gracey Curette 7/8", "tr": "Gracey Küret 7/8" } },
+          { "id": "sickle_scaler_h6_h7", "name": { "en": "Sickle Scaler H6/H7", "tr": "Sivri Skaler H6/H7" } },
+          { "id": "universal_204s", "name": { "en": "Universal Curette 204S", "tr": "Universal Küret 204S" } }
+        ]
+      },
+      {
+        "id": "forceps_elevators",
+        "name": { "en": "Forceps & Elevators", "tr": "Pense & Elevatörler" },
+        "children": [
+          { "id": "forceps_150", "name": { "en": "Extraction Forceps 150", "tr": "Çekim Pensi 150" } },
+          { "id": "forceps_151", "name": { "en": "Extraction Forceps 151", "tr": "Çekim Pensi 151" } },
+          { "id": "pott_elevator_3", "name": { "en": "Pott Elevator #3", "tr": "Pott Elevatör #3" } }
+        ]
+      },
+      {
+        "id": "mirrors_probes",
+        "name": { "en": "Mirrors & Probes", "tr": "Aynalar & Problar" },
+        "children": [
+          { "id": "mirror_handle_knurled", "name": { "en": "Mirror Handle (Knurled)", "tr": "Ayna Sapı (Tırtıklı)" } },
+          { "id": "double_ended_explorer", "name": { "en": "Double-ended Explorer", "tr": "Çift Uçlu Eksplorer" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "rotary_instruments_units",
     "name": { "en": "Rotary Instruments & Dental Units", "tr": "Döner Aletler & Ünitler" },
     "children": [
-      { "id": "high_speed_handpieces", "name": { "en": "High-speed Handpieces", "tr": "Yüksek Hızlı Aeratörler" } },
-      { "id": "micromotors_contra_angle", "name": { "en": "Micromotors & Contra-angles", "tr": "Mikromotor & Kontra-açı" } },
-      { "id": "bur_sets", "name": { "en": "Bur Sets", "tr": "Fre Setleri" } },
-      { "id": "dental_chairs", "name": { "en": "Dental Chairs", "tr": "Diş Üniti" } }
+      {
+        "id": "high_speed_handpieces",
+        "name": { "en": "High-speed Handpieces", "tr": "Yüksek Hızlı Aeratörler" },
+        "children": [
+          { "id": "turbine_standard", "name": { "en": "Turbine Handpiece (Standard Head)", "tr": "Türbin Aeratör (Standart Başlık)" } },
+          { "id": "turbine_mini", "name": { "en": "Turbine Handpiece (Mini Head)", "tr": "Türbin Aeratör (Mini Başlık)" } },
+          { "id": "fiber_optic_turbine", "name": { "en": "Fiber-optic Turbine", "tr": "Fiber Optik Türbin" } }
+        ]
+      },
+      {
+        "id": "micromotors_contra_angle",
+        "name": { "en": "Micromotors & Contra-angles", "tr": "Mikromotor & Kontra-açı" },
+        "children": [
+          { "id": "electric_micromotor", "name": { "en": "Electric Micromotor", "tr": "Elektrikli Mikromotor" } },
+          { "id": "contra_angle_16_1", "name": { "en": "Contra-angle 16:1", "tr": "Kontra Açı 16:1" } },
+          { "id": "straight_handpiece", "name": { "en": "Straight Handpiece", "tr": "Düz Başlık" } }
+        ]
+      },
+      {
+        "id": "bur_sets",
+        "name": { "en": "Bur Sets", "tr": "Fre Setleri" },
+        "children": [
+          { "id": "diamond_bur_kit", "name": { "en": "Diamond Bur Kit (10 pcs)", "tr": "Elmas Fre Seti (10'lu)" } },
+          { "id": "carbide_bur_pack", "name": { "en": "Carbide Bur Pack", "tr": "Karbür Fre Paketi" } }
+        ]
+      },
+      {
+        "id": "dental_chairs",
+        "name": { "en": "Dental Chairs", "tr": "Diş Üniti" },
+        "children": [
+          { "id": "unit_basic", "name": { "en": "Dental Unit – Basic", "tr": "Diş Üniti – Basic" } },
+          { "id": "unit_led", "name": { "en": "Dental Unit with LED Light", "tr": "LED Işıklı Diş Üniti" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "restorative_fillings",
     "name": { "en": "Restorative Dentistry (Fillings)", "tr": "Restoratif Diş Hekimliği (Dolgu)" },
     "children": [
-      { "id": "composites", "name": { "en": "Composites", "tr": "Kompozitler" } },
-      { "id": "bonding_agents", "name": { "en": "Bonding Agents", "tr": "Bonding Ajanları" } },
-      { "id": "etching_gels", "name": { "en": "Etching Gels", "tr": "Asitleyiciler" } },
-      { "id": "matrix_systems", "name": { "en": "Matrix Systems", "tr": "Matris Sistemleri" } },
-      { "id": "curing_lights", "name": { "en": "Curing Lights", "tr": "Işın Cihazları" } }
+      {
+        "id": "composites",
+        "name": { "en": "Composites", "tr": "Kompozitler" },
+        "children": [
+          { "id": "comp_a1", "name": { "en": "Composite Resin A1", "tr": "Kompozit Reçine A1" } },
+          { "id": "comp_a2", "name": { "en": "Composite Resin A2", "tr": "Kompozit Reçine A2" } },
+          { "id": "comp_a3", "name": { "en": "Composite Resin A3", "tr": "Kompozit Reçine A3" } },
+          { "id": "flowable", "name": { "en": "Flowable Composite", "tr": "Akışkan Kompozit" } }
+        ]
+      },
+      {
+        "id": "bonding_agents",
+        "name": { "en": "Bonding Agents", "tr": "Bonding Ajanları" },
+        "children": [
+          { "id": "bond_universal", "name": { "en": "Universal Adhesive", "tr": "Universal Adeziv" } },
+          { "id": "bond_selfetch", "name": { "en": "Self-etch Adhesive", "tr": "Self-etch Adeziv" } },
+          { "id": "bond_totaletch", "name": { "en": "Total-Etch Bond", "tr": "Total-Etch Bond" } }
+        ]
+      },
+      {
+        "id": "etching_gels",
+        "name": { "en": "Etching Gels", "tr": "Asitleyiciler" },
+        "children": [
+          { "id": "etch_37", "name": { "en": "Etching Gel 37%", "tr": "Asitleme Jeli %37" } },
+          { "id": "etch_15", "name": { "en": "Etching Gel 15%", "tr": "Asitleme Jeli %15" } }
+        ]
+      },
+      {
+        "id": "matrix_systems",
+        "name": { "en": "Matrix Systems", "tr": "Matris Sistemleri" },
+        "children": [
+          { "id": "matrix_bands_universal", "name": { "en": "Universal Matrix Bands", "tr": "Universal Matris Bant" } },
+          { "id": "sectional_matrix_kit", "name": { "en": "Sectional Matrix Kit", "tr": "Seksiyonel Matris Kiti" } }
+        ]
+      },
+      {
+        "id": "curing_lights",
+        "name": { "en": "Curing Lights", "tr": "Işın Cihazları" },
+        "children": [
+          { "id": "led_curing_basic", "name": { "en": "LED Curing Light (Basic)", "tr": "LED Işın Cihazı (Basic)" } },
+          { "id": "led_curing_wireless", "name": { "en": "LED Curing Light (Wireless)", "tr": "LED Işın Cihazı (Kablosuz)" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "endodontics",
     "name": { "en": "Endodontics (Root Canal)", "tr": "Endodonti (Kanal Tedavisi)" },
     "children": [
-      { "id": "endo_files", "name": { "en": "Endodontic Files", "tr": "Endodontik Eğeler" } },
-      { "id": "irrigation", "name": { "en": "Irrigation", "tr": "İrrigasyon" } },
-      { "id": "obturation", "name": { "en": "Obturation", "tr": "Obturasyon" } },
-      { "id": "apex_locators", "name": { "en": "Apex Locators", "tr": "Apeks Bulucular" } },
-      { "id": "gutta_percha", "name": { "en": "Gutta-percha & Points", "tr": "Gutta-perka & Puanlar" } }
+      {
+        "id": "endo_files",
+        "name": { "en": "Endodontic Files", "tr": "Endodontik Eğeler" },
+        "children": [
+          { "id": "protaper_gold", "name": { "en": "ProTaper Gold Set", "tr": "ProTaper Gold Set" } },
+          { "id": "hand_files_k", "name": { "en": "K-Files Hand Set", "tr": "K-Eğeleri El Seti" } }
+        ]
+      },
+      {
+        "id": "irrigation",
+        "name": { "en": "Irrigation", "tr": "İrrigasyon" },
+        "children": [
+          { "id": "naocl_5", "name": { "en": "Sodium Hypochlorite 5%", "tr": "Sodyum Hipoklorit %5" } },
+          { "id": "edta_17", "name": { "en": "EDTA 17%", "tr": "EDTA %17" } }
+        ]
+      },
+      {
+        "id": "obturation",
+        "name": { "en": "Obturation", "tr": "Obturasyon" },
+        "children": [
+          { "id": "gutta_points", "name": { "en": "Gutta-percha Points", "tr": "Gutta-perka Puanları" } },
+          { "id": "sealer_epoxy", "name": { "en": "Epoxy Resin Sealer", "tr": "Epoksi Reçine Kanal Patı" } }
+        ]
+      },
+      {
+        "id": "apex_locators",
+        "name": { "en": "Apex Locators", "tr": "Apeks Bulucular" },
+        "children": [
+          { "id": "apex_locator_basic", "name": { "en": "Apex Locator (Basic)", "tr": "Apeks Bulucu (Basic)" } }
+        ]
+      },
+      {
+        "id": "gutta_percha",
+        "name": { "en": "Gutta-percha & Points", "tr": "Gutta-perka & Puanlar" },
+        "children": [
+          { "id": "gp_f1", "name": { "en": "Gutta-percha F1", "tr": "Gutta-perka F1" } },
+          { "id": "gp_assorted", "name": { "en": "Gutta-percha Assorted", "tr": "Gutta-perka Karışık" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "prosthodontics_lab",
     "name": { "en": "Prosthodontics & Dental Laboratory", "tr": "Protetik & Diş Laboratuvarı" },
     "children": [
-      { "id": "impression_materials", "name": { "en": "Impression Materials", "tr": "Ölçü Materyalleri" } },
-      { "id": "plaster_model", "name": { "en": "Plaster & Model Materials", "tr": "Alçı & Model" } },
-      { "id": "acrylic_resins", "name": { "en": "Acrylic Resins", "tr": "Akrilik Reçineler" } },
-      { "id": "lab_equipment", "name": { "en": "Lab Equipment", "tr": "Laboratuvar Ekipmanları" } }
+      {
+        "id": "impression_materials",
+        "name": { "en": "Impression Materials", "tr": "Ölçü Materyalleri" },
+        "children": [
+          { "id": "alginate_fast", "name": { "en": "Alginate (Fast Set)", "tr": "Aljinat (Hızlı Sertleşen)" } },
+          { "id": "silicone_light", "name": { "en": "Silicone – Light Body", "tr": "Silikon – Hafif" } }
+        ]
+      },
+      {
+        "id": "plaster_model",
+        "name": { "en": "Plaster & Model Materials", "tr": "Alçı & Model" },
+        "children": [
+          { "id": "stone_type3", "name": { "en": "Dental Stone Type III", "tr": "Dişçi Alçısı Tip III" } },
+          { "id": "stone_type4", "name": { "en": "Die Stone Type IV", "tr": "Model Alçısı Tip IV" } }
+        ]
+      },
+      {
+        "id": "acrylic_resins",
+        "name": { "en": "Acrylic Resins", "tr": "Akrilik Reçineler" },
+        "children": [
+          { "id": "acrylic_powder", "name": { "en": "Acrylic Powder (Heat-cure)", "tr": "Akrilik Toz (Isıyla Kürlenen)" } },
+          { "id": "acrylic_liquid", "name": { "en": "Acrylic Liquid", "tr": "Akrilik Likit" } }
+        ]
+      },
+      {
+        "id": "lab_equipment",
+        "name": { "en": "Lab Equipment", "tr": "Laboratuvar Ekipmanları" },
+        "children": [
+          { "id": "vacuum_mixer", "name": { "en": "Vacuum Mixer", "tr": "Vakum Mikseri" } },
+          { "id": "vibrator", "name": { "en": "Plaster Vibrator", "tr": "Alçı Vibratörü" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "oral_surgery_implantology",
     "name": { "en": "Oral Surgery & Implantology", "tr": "Ağız Cerrahisi & İmplantoloji" },
     "children": [
-      { "id": "implant_kits", "name": { "en": "Implant Kits", "tr": "İmplant Kitleri" } },
-      { "id": "surgical_motors", "name": { "en": "Surgical Motors", "tr": "Cerrahi Motorlar" } },
-      { "id": "bone_grafts_membranes", "name": { "en": "Bone Grafts & Membranes", "tr": "Greft & Membranlar" } },
-      { "id": "surgical_instruments", "name": { "en": "Surgical Instruments", "tr": "Cerrahi Aletler" } }
+      {
+        "id": "implant_kits",
+        "name": { "en": "Implant Kits", "tr": "İmplant Kitleri" },
+        "children": [
+          { "id": "surgical_drill_set", "name": { "en": "Surgical Drill Kit", "tr": "Cerrahi Frez Seti" } },
+          { "id": "implant_starter", "name": { "en": "Implant Starter Kit", "tr": "İmplant Başlangıç Kiti" } }
+        ]
+      },
+      {
+        "id": "surgical_motors",
+        "name": { "en": "Surgical Motors", "tr": "Cerrahi Motorlar" },
+        "children": [
+          { "id": "surg_motor_basic", "name": { "en": "Surgical Motor (Basic)", "tr": "Cerrahi Motor (Basic)" } }
+        ]
+      },
+      {
+        "id": "bone_grafts_membranes",
+        "name": { "en": "Bone Grafts & Membranes", "tr": "Greft & Membranlar" },
+        "children": [
+          { "id": "xenograft_1g", "name": { "en": "Xenograft 1 g", "tr": "Zenogreft 1 g" } },
+          { "id": "collagen_membrane", "name": { "en": "Collagen Membrane", "tr": "Kolajen Membran" } }
+        ]
+      },
+      {
+        "id": "surgical_instruments",
+        "name": { "en": "Surgical Instruments", "tr": "Cerrahi Aletler" },
+        "children": [
+          { "id": "scalpel_handle_3", "name": { "en": "Scalpel Handle #3", "tr": "Bistüri Sapı #3" } },
+          { "id": "needle_holder", "name": { "en": "Needle Holder", "tr": "İğne Tutucu" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "periodontology",
     "name": { "en": "Periodontology", "tr": "Periodontoloji" },
     "children": [
-      { "id": "curettes", "name": { "en": "Curettes", "tr": "Küretler" } },
-      { "id": "ultrasonic_scaler_tips", "name": { "en": "Ultrasonic Scaler Tips", "tr": "Ultrasonik Uçlar" } },
-      { "id": "periodontal_probes", "name": { "en": "Periodontal Probes", "tr": "Periodontal Prob" } }
+      {
+        "id": "curettes",
+        "name": { "en": "Curettes", "tr": "Küretler" },
+        "children": [
+          { "id": "gracey_11_12", "name": { "en": "Gracey 11/12", "tr": "Gracey 11/12" } },
+          { "id": "gracey_13_14", "name": { "en": "Gracey 13/14", "tr": "Gracey 13/14" } }
+        ]
+      },
+      {
+        "id": "ultrasonic_scaler_tips",
+        "name": { "en": "Ultrasonic Scaler Tips", "tr": "Ultrasonik Uçlar" },
+        "children": [
+          { "id": "tip_g1", "name": { "en": "Scaler Tip G1", "tr": "Skaler Uç G1" } },
+          { "id": "tip_p3", "name": { "en": "Perio Tip P3", "tr": "Perio Uç P3" } }
+        ]
+      },
+      {
+        "id": "periodontal_probes",
+        "name": { "en": "Periodontal Probes", "tr": "Periodontal Prob" },
+        "children": [
+          { "id": "probe_who", "name": { "en": "WHO Probe", "tr": "WHO Prob" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "orthodontics",
     "name": { "en": "Orthodontics", "tr": "Ortodonti" },
     "children": [
-      { "id": "brackets", "name": { "en": "Brackets", "tr": "Braketler" } },
-      { "id": "wires", "name": { "en": "Wires", "tr": "Ark Telleri" } },
-      { "id": "elastics", "name": { "en": "Elastics", "tr": "Elastikler" } },
-      { "id": "ligatures", "name": { "en": "Ligature Wires", "tr": "Ligatür Telleri" } },
-      { "id": "orthodontic_pliers", "name": { "en": "Orthodontic Pliers", "tr": "Ortodonti Pense" } }
+      {
+        "id": "brackets",
+        "name": { "en": "Brackets", "tr": "Braketler" },
+        "children": [
+          { "id": "mbt_022", "name": { "en": "MBT Bracket 0.022", "tr": "MBT Braket 0.022" } },
+          { "id": "self_ligating", "name": { "en": "Self-ligating Bracket", "tr": "Self-ligating Braket" } }
+        ]
+      },
+      {
+        "id": "wires",
+        "name": { "en": "Wires", "tr": "Ark Telleri" },
+        "children": [
+          { "id": " niti_014", "name": { "en": "NiTi Archwire .014", "tr": "NiTi Ark Teli .014" } },
+          { "id": "ss_019x025", "name": { "en": "Stainless 0.019×0.025", "tr": "Çelik 0.019×0.025" } }
+        ]
+      },
+      {
+        "id": "elastics",
+        "name": { "en": "Elastics", "tr": "Elastikler" },
+        "children": [
+          { "id": "ligature_elastics", "name": { "en": "Ligature Elastics", "tr": "Ligatür Elastikleri" } },
+          { "id": "power_chain", "name": { "en": "Power Chain", "tr": "Power Chain" } }
+        ]
+      },
+      {
+        "id": "ligatures",
+        "name": { "en": "Ligature Wires", "tr": "Ligatür Telleri" },
+        "children": [
+          { "id": "lig_wire_010", "name": { "en": "Ligature Wire .010", "tr": "Ligatür Teli .010" } }
+        ]
+      },
+      {
+        "id": "orthodontic_pliers",
+        "name": { "en": "Orthodontic Pliers", "tr": "Ortodonti Pense" },
+        "children": [
+          { "id": "bird_beak", "name": { "en": "Bird-Beak Plier", "tr": "Bird-Beak Pense" } },
+          { "id": "distal_end", "name": { "en": "Distal End Cutter", "tr": "Distal Uç Kesici" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "pediatric_dentistry",
     "name": { "en": "Pediatric Dentistry", "tr": "Pedodonti" },
     "children": [
-      { "id": "pediatric_fillings", "name": { "en": "Pediatric Filling Materials", "tr": "Pediatrik Dolgu Mat." } },
-      { "id": "colored_crowns", "name": { "en": "Colored Crowns", "tr": "Renkli Kronlar" } },
-      { "id": "behavior_tools", "name": { "en": "Behavior Mgmt Tools", "tr": "Davranış Yönetim Araçları" } }
+      {
+        "id": "pediatric_fillings",
+        "name": { "en": "Pediatric Filling Materials", "tr": "Pediatrik Dolgu Mat." },
+        "children": [
+          { "id": "gi_cement", "name": { "en": "Glass Ionomer Cement", "tr": "Cam İyonomer Siman" } },
+          { "id": "compomer", "name": { "en": "Compomer Capsule", "tr": "Kompor Reçine Kapsül" } }
+        ]
+      },
+      {
+        "id": "colored_crowns",
+        "name": { "en": "Colored Crowns", "tr": "Renkli Kronlar" },
+        "children": [
+          { "id": "paedo_crown_anter", "name": { "en": "Pediatric Crown (Anterior)", "tr": "Pediatrik Kron (Anterior)" } },
+          { "id": "paedo_crown_molar", "name": { "en": "Pediatric Crown (Molar)", "tr": "Pediatrik Kron (Molar)" } }
+        ]
+      },
+      {
+        "id": "behavior_tools",
+        "name": { "en": "Behavior Mgmt Tools", "tr": "Davranış Yönetim Araçları" },
+        "children": [
+          { "id": "nitrous_mask_child", "name": { "en": "Child Nitrous Mask", "tr": "Çocuk Azot Maskesi" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "radiology",
     "name": { "en": "Oral & Maxillofacial Radiology", "tr": "Ağız-Diş-Çene Radyolojisi" },
     "children": [
-      { "id": "xray_devices", "name": { "en": "X-ray Devices", "tr": "Röntgen Cihazları" } },
-      { "id": "sensors", "name": { "en": "Sensors", "tr": "Sensörler" } },
-      { "id": "protective_apron", "name": { "en": "Protective Apron", "tr": "Kurşun Önlük" } }
+      {
+        "id": "xray_devices",
+        "name": { "en": "X-ray Devices", "tr": "Röntgen Cihazları" },
+        "children": [
+          { "id": "intraoral_xray", "name": { "en": "Intraoral X-ray Unit", "tr": "İntraoral Röntgen Ünitesi" } }
+        ]
+      },
+      {
+        "id": "sensors",
+        "name": { "en": "Sensors", "tr": "Sensörler" },
+        "children": [
+          { "id": "digital_sensor_size2", "name": { "en": "Digital Sensor Size 2", "tr": "Dijital Sensör Boyut 2" } }
+        ]
+      },
+      {
+        "id": "protective_apron",
+        "name": { "en": "Protective Apron", "tr": "Kurşun Önlük" },
+        "children": [
+          { "id": "lead_apron_adult", "name": { "en": "Lead Apron (Adult)", "tr": "Kurşun Önlük (Yetişkin)" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "clinical_consumables",
     "name": { "en": "Clinical Consumables", "tr": "Klinik Sarflar" },
     "children": [
-      { "id": "saliva_ejectors", "name": { "en": "Saliva Ejectors", "tr": "Tükürük Ejektörleri" } },
-      { "id": "gauze", "name": { "en": "Gauze", "tr": "Gaz Kompres" } },
-      { "id": "cotton_rolls", "name": { "en": "Cotton Rolls", "tr": "Pamuk Rulo" } }
+      {
+        "id": "saliva_ejectors",
+        "name": { "en": "Saliva Ejectors", "tr": "Tükürük Ejektörleri" },
+        "children": [
+          { "id": "ejector_disposable", "name": { "en": "Disposable Saliva Ejector", "tr": "Tek Kullanımlık Ejektör" } }
+        ]
+      },
+      {
+        "id": "gauze",
+        "name": { "en": "Gauze", "tr": "Gaz Kompres" },
+        "children": [
+          { "id": "gauze_10x10", "name": { "en": "Gauze 10×10 (100 pcs)", "tr": "Gaz Kompres 10×10 (100’lü)" } }
+        ]
+      },
+      {
+        "id": "cotton_rolls",
+        "name": { "en": "Cotton Rolls", "tr": "Pamuk Rulo" },
+        "children": [
+          { "id": "cotton_rolls_small", "name": { "en": "Cotton Rolls (Small)", "tr": "Pamuk Rulo (Küçük)" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "office_clinic_equipment",
     "name": { "en": "Office & Clinic Equipment", "tr": "Ofis & Klinik Donanım" },
     "children": [
-      { "id": "dental_units", "name": { "en": "Dental Units", "tr": "Diş Ünitleri" } },
-      { "id": "lights", "name": { "en": "Lights", "tr": "Lambalar" } },
-      { "id": "stools", "name": { "en": "Stools", "tr": "Tabureler" } },
-      { "id": "cabinets", "name": { "en": "Cabinet Systems", "tr": "Dolap Sistemleri" } }
+      {
+        "id": "dental_units",
+        "name": { "en": "Dental Units", "tr": "Diş Ünitleri" },
+        "children": [
+          { "id": "unit_compact", "name": { "en": "Compact Dental Unit", "tr": "Kompakt Diş Üniti" } }
+        ]
+      },
+      {
+        "id": "lights",
+        "name": { "en": "Lights", "tr": "Lambalar" },
+        "children": [
+          { "id": "op_light_led", "name": { "en": "Operating Light (LED)", "tr": "Ameliyat Işığı (LED)" } }
+        ]
+      },
+      {
+        "id": "stools",
+        "name": { "en": "Stools", "tr": "Tabureler" },
+        "children": [
+          { "id": "dentist_stool", "name": { "en": "Dentist Stool", "tr": "Diş Hekimi Taburesi" } }
+        ]
+      },
+      {
+        "id": "cabinets",
+        "name": { "en": "Cabinet Systems", "tr": "Dolap Sistemleri" },
+        "children": [
+          { "id": "storage_cabinet", "name": { "en": "Storage Cabinet", "tr": "Depolama Dolabı" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "digital_dentistry_cadcam",
     "name": { "en": "Digital Dentistry & CAD/CAM", "tr": "Dijital Diş Hekimliği & CAD/CAM" },
     "children": [
-      { "id": "intraoral_scanners", "name": { "en": "Intraoral Scanners", "tr": "İntraoral Tarayıcılar" } },
-      { "id": "milling_units", "name": { "en": "Milling Units", "tr": "Freze Üniteleri" } },
-      { "id": "cad_software", "name": { "en": "CAD Software", "tr": "CAD Yazılım" } }
+      {
+        "id": "intraoral_scanners",
+        "name": { "en": "Intraoral Scanners", "tr": "İntraoral Tarayıcılar" },
+        "children": [
+          { "id": "scanner_ios", "name": { "en": "Intraoral Scanner", "tr": "İntraoral Tarayıcı" } }
+        ]
+      },
+      {
+        "id": "milling_units",
+        "name": { "en": "Milling Units", "tr": "Freze Üniteleri" },
+        "children": [
+          { "id": "milling_4axis", "name": { "en": "4-Axis Milling Unit", "tr": "4 Eksen Freze Ünitesi" } }
+        ]
+      },
+      {
+        "id": "cad_software",
+        "name": { "en": "CAD Software", "tr": "CAD Yazılım" },
+        "children": [
+          { "id": "cad_license", "name": { "en": "CAD Software License", "tr": "CAD Yazılım Lisansı" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "education_simulation",
     "name": { "en": "Education & Simulation Materials", "tr": "Eğitim & Simülasyon" },
     "children": [
-      { "id": "phantom_heads", "name": { "en": "Phantom Heads", "tr": "Fantom Başlar" } },
-      { "id": "tooth_models", "name": { "en": "Tooth Models", "tr": "Diş Modelleri" } },
-      { "id": "teaching_kits", "name": { "en": "Teaching Kits", "tr": "Eğitim Setleri" } }
+      {
+        "id": "phantom_heads",
+        "name": { "en": "Phantom Heads", "tr": "Fantom Başlar" },
+        "children": [
+          { "id": "phantom_typodont", "name": { "en": "Typodont Phantom Head", "tr": "Tipodont Fantom Baş" } }
+        ]
+      },
+      {
+        "id": "tooth_models",
+        "name": { "en": "Tooth Models", "tr": "Diş Modelleri" },
+        "children": [
+          { "id": "tooth_model_anterior", "name": { "en": "Anterior Tooth Model", "tr": "Anterior Diş Modeli" } }
+        ]
+      },
+      {
+        "id": "teaching_kits",
+        "name": { "en": "Teaching Kits", "tr": "Eğitim Setleri" },
+        "children": [
+          { "id": "prep_training_kit", "name": { "en": "Preparation Training Kit", "tr": "Preparasyon Eğitim Seti" } }
+        ]
+      }
     ]
   },
+
   {
     "id": "consumables_accessories",
     "name": { "en": "Consumables & Accessories", "tr": "Sarf & Aksesuarlar" },
     "children": [
-      { "id": "gloves_masks", "name": { "en": "Gloves & Masks", "tr": "Eldiven & Maske" } },
-      { "id": "paper_cups_covers", "name": { "en": "Paper Cups & Covers", "tr": "Karton Bardak & Örtü" } },
-      { "id": "suction_tips", "name": { "en": "Suction Tips", "tr": "Aspiratör Uçları" } },
-      { "id": "sterilization_indicators", "name": { "en": "Sterilization Indicators", "tr": "Sterilizasyon Göstergeleri" } }
+      {
+        "id": "gloves_masks",
+        "name": { "en": "Gloves & Masks", "tr": "Eldiven & Maske" },
+        "children": [
+          { "id": "nitrile_gloves", "name": { "en": "Nitrile Gloves", "tr": "Nitril Eldiven" } },
+          { "id": "surgical_masks", "name": { "en": "Surgical Masks", "tr": "Cerrahi Maske" } }
+        ]
+      },
+      {
+        "id": "paper_cups_covers",
+        "name": { "en": "Paper Cups & Covers", "tr": "Karton Bardak & Örtü" },
+        "children": [
+          { "id": "paper_cups_200ml", "name": { "en": "Paper Cups 200 ml", "tr": "Karton Bardak 200 ml" } },
+          { "id": "tray_covers", "name": { "en": "Tray Covers", "tr": "Tepsi Örtüsü" } }
+        ]
+      },
+      {
+        "id": "suction_tips",
+        "name": { "en": "Suction Tips", "tr": "Aspiratör Uçları" },
+        "children": [
+          { "id": "surgical_suction_tip", "name": { "en": "Surgical Suction Tip", "tr": "Cerrahi Aspiratör Ucu" } },
+          { "id": "saliva_ejector_tips", "name": { "en": "Saliva Ejector Tips", "tr": "Tükürük Ejektör Ucu" } }
+        ]
+      },
+      {
+        "id": "sterilization_indicators",
+        "name": { "en": "Sterilization Indicators", "tr": "Sterilizasyon Göstergeleri" },
+        "children": [
+          { "id": "autoclave_indicator_tape", "name": { "en": "Autoclave Indicator Tape", "tr": "Otoklav Gösterge Bandı" } },
+          { "id": "chemical_indicator_strips", "name": { "en": "Chemical Indicator Strips", "tr": "Kimyasal Gösterge Şeritleri" } }
+        ]
+      }
     ]
   }
 ]

@@ -20,6 +20,7 @@ class _MaterialsOneSelectPageState extends ConsumerState<MaterialsOneSelectPage>
   @override
   Widget build(BuildContext context) {
     final catalogAsync = ref.watch(catalogProvider);
+    final lang = context.locale.languageCode;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Material Order')),
@@ -33,13 +34,13 @@ class _MaterialsOneSelectPageState extends ConsumerState<MaterialsOneSelectPage>
           itemBuilder: (_, i) {
             final cat = cats[i];
             return ExpansionTile(
-              title: Text(cat.name.label(context)),          // ✅ localized
-              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              title: Text(cat.name.text(lang)),              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
-                ...cat.subcategories.map((sub) => Column(
+                ...cat.children.map((sub) => Column(             // ⬅️ was: cat.subcategories
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(sub.name.label(context),            // ✅ localized
+                    Text(
+                        sub.name.text(context),
                         style: Theme.of(context).textTheme.labelLarge),
                     const SizedBox(height: 8),
                     Wrap(
@@ -48,7 +49,7 @@ class _MaterialsOneSelectPageState extends ConsumerState<MaterialsOneSelectPage>
                       children: sub.materials.map((m) {
                         final isSel = _selected.contains(m);
                         return FilterChip(
-                          label: Text(m.name.label(context)), // ✅ localized
+                          label: Text(m.name.text(lang)),        // ⬅️ was: m.name.label(context)
                           selected: isSel,
                           onSelected: (_) => setState(() {
                             isSel ? _selected.remove(m) : _selected.add(m);
