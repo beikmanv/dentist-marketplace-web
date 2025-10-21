@@ -28,7 +28,13 @@ class AppUser {
 class MaterialItem {
   final String id;
   final String name;
+
   const MaterialItem(this.id, this.name);
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'name': name,
+  };
 }
 
 /// ---------- Lab Services & Portfolio ----------
@@ -36,14 +42,24 @@ class LabService {
   final String id;
   final String name;
   final double price;
-  const LabService({required this.id, required this.name, required this.price});
+
+  const LabService({
+    required this.id,
+    required this.name,
+    required this.price,
+  });
 }
 
 class PortfolioCase {
   final String id;
   final String title;
   final List<String> photos;
-  const PortfolioCase({required this.id, required this.title, required this.photos});
+
+  const PortfolioCase({
+    required this.id,
+    required this.title,
+    required this.photos,
+  });
 }
 
 /// ---------- Bids (Supplier offers) ----------
@@ -52,8 +68,9 @@ class Bid {
   final String requestId;
   final String supplierId;
   final double price;
-  final String eta;
+  final String eta; // example: "24h", "Same day"
   final DateTime createdAt;
+
   const Bid({
     required this.id,
     required this.requestId,
@@ -62,6 +79,15 @@ class Bid {
     required this.eta,
     required this.createdAt,
   });
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'requestId': requestId,
+    'supplierId': supplierId,
+    'price': price,
+    'eta': eta,
+    'createdAt': createdAt.toIso8601String(),
+  };
 }
 
 /// ---------- Chat ----------
@@ -71,6 +97,7 @@ class ChatMessage {
   final String userId;
   final String text;
   final DateTime sentAt;
+
   const ChatMessage({
     required this.id,
     required this.requestId,
@@ -78,6 +105,14 @@ class ChatMessage {
     required this.text,
     required this.sentAt,
   });
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'requestId': requestId,
+    'userId': userId,
+    'text': text,
+    'sentAt': sentAt.toIso8601String(),
+  };
 }
 
 /// ---------- Requests (Materials & Labwork) ----------
@@ -91,6 +126,7 @@ class RequestItem {
   final double maxDistanceKm;
   final DateTime createdAt;
   final String? targetId; // for labwork (chosen laboratory)
+  final LatLng? destination; // optional: used for map/location
 
   const RequestItem({
     required this.id,
@@ -102,6 +138,7 @@ class RequestItem {
     required this.maxDistanceKm,
     required this.createdAt,
     this.targetId,
+    this.destination,
   });
 
   RequestItem copyWith({
@@ -118,6 +155,26 @@ class RequestItem {
       maxDistanceKm: maxDistanceKm,
       createdAt: createdAt,
       targetId: targetId,
+      destination: destination,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'type': type.name,
+    'dentistId': dentistId,
+    'acceptedSupplierId': acceptedSupplierId,
+    'status': status.name,
+    'items': items.map((e) => e.toJson()).toList(),
+    'maxDistanceKm': maxDistanceKm,
+    'createdAt': createdAt.toIso8601String(),
+    'targetId': targetId,
+    'destination': destination == null
+        ? null
+        : {'lat': destination!.latitude, 'lng': destination!.longitude},
+  };
 }
+
+/// ---------- Legacy compatibility ----------
+/// Used by older code paths (Materials flow).
+typedef MaterialsRequest = RequestItem;
