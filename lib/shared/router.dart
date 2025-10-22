@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
 import '../core/providers.dart';
 
 // Auth & role
@@ -13,6 +12,8 @@ import '../features/dentist/home/dentist_home_screen.dart';
 import '../features/dentist/materials/pages/materials_one_select.dart';
 import '../features/dentist/materials/pages/materials_two_confirm.dart';
 import '../features/dentist/materials/pages/materials_three_offers.dart';
+import '../features/dentist/lab/pages/lab_directory.dart';
+import '../features/dentist/lab/pages/lab_request_confirm.dart';
 
 // Requests (detail you already have)
 import '../features/requests/request_detail_screen.dart';
@@ -32,7 +33,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Dentist
       GoRoute(path: '/dentist/home', builder: (_, __) => const DentistHomeScreen()),
 
-      // ✅ Materials (step 1 & step 2)
+      // Materials (step 1 & step 2)
       GoRoute(path: '/material/new', builder: (_, __) => const MaterialsOneSelectPage()),
       GoRoute(
         path: '/material/new/confirm',
@@ -55,7 +56,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/material/:id/offers',
         builder: (_, s) => MaterialOffersScreen(rfqId: s.pathParameters['id']!),
       ),
+
+      GoRoute(
+        path: '/labs',
+        builder: (context, state) => const LabDirectoryPage(),
+      ),
+      GoRoute(
+        path: '/labs/:labId/confirm',
+        builder: (context, state) => LabRequestConfirmPage(
+          labId: state.pathParameters['labId']!,
+        ),
+      ),
     ],
+    
+    
 
     // (optional) simple auth redirect
     redirect: (context, state) {

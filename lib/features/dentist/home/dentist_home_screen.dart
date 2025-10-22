@@ -61,7 +61,7 @@ class DentistHomeScreen extends ConsumerWidget {
                     icon: Icons.biotech_outlined,
                     title: 'home.card.laboratory.title'.tr(),
                     subtitle: 'home.card.laboratory.subtitle'.tr(),
-                    onTap: () => context.push('/laboratory/list'),
+                    onTap: () => context.push('/labs'),
                   ),
                   _FeatureCard(
                     width: itemWidth,

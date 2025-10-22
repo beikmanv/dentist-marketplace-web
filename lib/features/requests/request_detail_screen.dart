@@ -40,6 +40,11 @@ class RequestDetailScreen extends ConsumerWidget {
     final repo = ref.watch(repoProvider);
     final user = ref.watch(currentUserProvider)!;
 
+    final extra = GoRouterState.of(context).extra;
+    final String? backTo = (extra is Map && extra['backTo'] is String)
+        ? extra['backTo'] as String
+        : null;
+
     // ✅ SAFER lookup: avoid firstWhere crash when data hasn't arrived yet
     final matches = repo.requests.where((e) => e.id == requestId);
     if (matches.isEmpty) {
@@ -72,6 +77,20 @@ class RequestDetailScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            tooltip: 'Back',
+            onPressed: () {
+              final router = GoRouter.of(context);
+              if (router.canPop()) {
+                router.pop();
+              } else if (backTo != null && backTo.isNotEmpty) {
+                router.go(backTo);
+              } else {
+                router.go('/dentist/home');
+              }
+            },
+          ),
           title: Text('${t('detail.title.prefix')}${r.id.substring(0, 6)}'),
           actions: [
             IconButton(

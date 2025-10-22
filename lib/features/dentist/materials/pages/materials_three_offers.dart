@@ -25,70 +25,81 @@ class MaterialOffersScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          tooltip: 'Back',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();        // go_router pop
+            } else {
+              context.go('/');      // fallback to your home route
+            }
+          },
+        ),
         title: Text(
           tr('materials.offers.title', args: ['#${rfqId.substring(0, 6)}']),
         ),
       ),
       body: bids.isEmpty
           ? _EmptyOffers(onRefresh: () {
-        // Hook for later — refresh Firestore or trigger fetch in repo
-      })
+              // Hook for later — refresh Firestore or trigger fetch in repo
+            })
           : ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-        itemBuilder: (_, i) {
-          final b = bids[i];
-          return _BidTile(
-            bid: b,
-            onAccept: () {
-              final ok = _tryAccept(repo, rfqId, b.id);
-              if (ok) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(tr('materials.offers.accepted'))),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              itemBuilder: (_, i) {
+                final b = bids[i];
+                return _BidTile(
+                  bid: b,
+                  onAccept: () {
+                    final ok = _tryAccept(repo, rfqId, b.id);
+                    if (ok) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(tr('materials.offers.accepted'))),
+                      );
+                      context.go('/request/$rfqId');
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(tr('materials.offers.mock'))),
+                      );
+                    }
+                  },
                 );
-                context.go('/request/$rfqId');
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(tr('materials.offers.mock'))),
-                );
-              }
-            },
-          );
-        },
-        separatorBuilder: (_, __) => const SizedBox(height: 10),
-        itemCount: bids.length,
-      ),
+              },
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemCount: bids.length,
+            ),
 
       // Bottom bar shows quick meta about the request (materials, radius) if available
       bottomNavigationBar: (request == null)
           ? null
           : SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              Chip(
-                avatar: const Icon(Icons.person, size: 18),
-                label: Text(me?.name ?? tr('common.you')),
-              ),
-              Chip(
-                avatar: const Icon(Icons.flag, size: 18),
-                label: Text(request.status.name), // requested/accepted/completed
-              ),
-              Chip(
-                avatar: const Icon(Icons.place, size: 18),
-                label: Text(
-                  tr(
-                    'materials.offers.radius',
-                    args: [request.maxDistanceKm.toStringAsFixed(0)],
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    Chip(
+                      avatar: const Icon(Icons.person, size: 18),
+                      label: Text(me?.name ?? tr('common.you')),
+                    ),
+                    Chip(
+                      avatar: const Icon(Icons.flag, size: 18),
+                      label: Text(request.status.name), // requested/accepted/completed
+                    ),
+                    Chip(
+                      avatar: const Icon(Icons.place, size: 18),
+                      label: Text(
+                        tr(
+                          'materials.offers.radius',
+                          args: [request.maxDistanceKm.toStringAsFixed(0)],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 
@@ -156,7 +167,6 @@ class MaterialOffersScreen extends ConsumerWidget {
   }
 }
 
-// ----------------------------------------------------------------------------
 class _BidTile extends StatelessWidget {
   const _BidTile({required this.bid, required this.onAccept});
   final domain.Bid bid;
