@@ -1,4 +1,4 @@
-// lib/features/laborg/lab_home_screen.dart
+// lib/features/laborg/laboratory_home_screen.dart
 import 'package:flutter/material.dart';
 // Later: routes to Incoming Requests, Case Board
 

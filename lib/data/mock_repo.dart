@@ -275,4 +275,10 @@ class MockRepo {
 
   List<AppUser> suppliersWithin(double km) =>
       users.where((u) => u.role == Role.supplier).toList();
+
+  void deleteRequest(String id) {
+    _requests.removeWhere((e) => e.id == id);
+  }
 }
+
+

@@ -16,6 +16,7 @@ import '../features/dentist/lab/pages/lab_directory.dart';
 import '../features/dentist/lab/pages/lab_request_confirm.dart';
 
 // Requests (detail you already have)
+import '../features/requests/request_inbox_screen.dart';
 import '../features/requests/request_detail_screen.dart';
 
 // Map & Chat (optional)
@@ -66,6 +67,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => LabRequestConfirmPage(
           labId: state.pathParameters['labId']!,
         ),
+      ),
+
+      GoRoute(
+        path: '/requests',
+        builder: (_, __) => const RequestsInboxScreen(),
       ),
     ],
     

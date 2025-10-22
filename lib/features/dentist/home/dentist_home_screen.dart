@@ -68,8 +68,7 @@ class DentistHomeScreen extends ConsumerWidget {
                     icon: Icons.inbox_outlined,
                     title: 'home.card.requests.title'.tr(),
                     subtitle: 'home.card.requests.subtitle'.tr(),
-                    // adjust this route if your list page differs
-                    onTap: () => context.push('/requests'),
+                    onTap: () => context.push('/requests?mine=1'),
                   ),
                 ],
               );

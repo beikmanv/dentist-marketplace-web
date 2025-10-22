@@ -44,6 +44,10 @@ class _MaterialsTwoConfirmPageState
   Widget build(BuildContext context) {
     final me = ref.watch(currentUserProvider);
     final lang = context.locale.languageCode;
+    final extra = GoRouterState.of(context).extra;
+    final String? backTo = (extra is Map && extra['backTo'] is String)
+        ? extra['backTo'] as String
+        : null;
 
     return Scaffold(
       appBar: AppBar(title: Text('materials.confirm.title'.tr())),
@@ -243,7 +247,8 @@ class _MaterialsTwoConfirmPageState
                 maxDistanceKm: _maxDistanceKm,
               );
 
-              context.go('/request/$id');
+              final backTo = GoRouterState.of(context).uri.toString();
+              context.push('/request/$id', extra: {'backTo': backTo});
             },
           ),
         ),

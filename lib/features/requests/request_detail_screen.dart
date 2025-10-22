@@ -94,6 +94,14 @@ class RequestDetailScreen extends ConsumerWidget {
           title: Text('${t('detail.title.prefix')}${r.id.substring(0, 6)}'),
           actions: [
             IconButton(
+              tooltip: 'Inbox',
+              icon: const Icon(Icons.inbox_outlined),
+              onPressed: () {
+                final backTo = GoRouterState.of(context).uri.toString();
+                context.push('/requests?mine=1', extra: {'backTo': backTo});
+              },
+            ),
+            IconButton(
               tooltip: 'Map',
               icon: const Icon(Icons.map),
               onPressed: () => context.push('/map'),
