@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
+import '../../../core/providers.dart';
+import '../../../data/models.dart';
+import '../../auth/role_gate.dart' show showRoleSelectorSheet;
 
 class DentistHomeScreen extends ConsumerWidget {
   const DentistHomeScreen({super.key});
@@ -24,6 +27,11 @@ class DentistHomeScreen extends ConsumerWidget {
               PopupMenuItem(value: Locale('tr'), child: Text('Türkçe')),
               PopupMenuItem(value: Locale('en'), child: Text('English')),
             ],
+          ),
+          IconButton(
+            tooltip: 'Switch role',
+            icon: const Icon(Icons.switch_account_outlined),
+            onPressed: () => showRoleSelectorSheet(context, ref),
           ),
         ],
       ),

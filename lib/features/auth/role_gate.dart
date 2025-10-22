@@ -160,3 +160,72 @@ class _RoleButton extends StatelessWidget {
     );
   }
 }
+
+Future<void> showRoleSelectorSheet(BuildContext context, WidgetRef ref) async {
+  void apply(Role role) {
+    final user = ref.read(currentUserProvider);
+    // Update current user's role while preserving existing fields when present
+    ref.read(currentUserProvider.notifier).state = AppUser(
+      id: user?.id ?? 'temp',
+      name: user?.name ?? 'User',
+      role: role,
+      location: user?.location ?? const LatLng(36.2021, 36.1600),
+      rating: user?.rating ?? 0,
+      about: user?.about,
+    );
+
+    // Navigate to the appropriate home
+    switch (role) {
+      case Role.dentist:
+        context.go('/dentist/home');
+        break;
+      case Role.supplier:
+        context.go('/supplier/home');
+        break;
+      case Role.lab:
+        context.go('/laboratory/home');
+        break;
+    }
+  }
+
+  await showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+    ),
+    builder: (_) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.medical_services),
+            title: const Text('Dentist'),
+            onTap: () {
+              Navigator.pop(context);
+              apply(Role.dentist);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.local_shipping),
+            title: const Text('Supplier'),
+            onTap: () {
+              Navigator.pop(context);
+              apply(Role.supplier);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.biotech),
+            title: const Text('Laboratory'),
+            onTap: () {
+              Navigator.pop(context);
+              apply(Role.lab);
+            },
+          ),
+          const SizedBox(height: 8),
+        ],
+      ),
+    ),
+  );
+}
+
