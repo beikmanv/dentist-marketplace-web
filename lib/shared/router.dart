@@ -15,6 +15,15 @@ import '../features/dentist/materials/pages/materials_three_offers.dart';
 import '../features/dentist/lab/pages/lab_directory.dart';
 import '../features/dentist/lab/pages/lab_request_confirm.dart';
 
+// Laboratory
+import '../features/laboratory/laboratory_home_screen.dart';
+import '../features/laboratory/profile/lab_profile_screen.dart';
+
+// Supplier
+import '../features/supplier/supplier_home_screen.dart';
+import '../features/supplier/pages/rfq_feed_page.dart';
+import '../features/supplier/pages/rfq_detail_supplier.dart';
+
 // Requests (detail you already have)
 import '../features/requests/request_inbox_screen.dart';
 import '../features/requests/request_detail_screen.dart';
@@ -73,6 +82,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/requests',
         builder: (_, __) => const RequestsInboxScreen(),
       ),
+
+      // Laboratory home
+      GoRoute(
+        path: '/laboratory/home',
+        builder: (_, __) => const LabHomeScreen(),
+      ),
+
+      GoRoute(
+        path: '/laboratory/profile',
+        builder: (_, __) => const LabProfileScreen(), // current lab profile
+      ),
+      GoRoute(
+        path: '/laboratory/profile/:id',
+        builder: (_, s) => LabProfileScreen(labId: s.pathParameters['id']),
+      ),
+      // Supplier home
+      GoRoute(
+        path: '/supplier/home',
+        builder: (_, __) => const SupplierHomeScreen(),
+      ),
+
+// Supplier RFQ feed (open materials requests)
+      GoRoute(
+        path: '/supplier/rfq',
+        builder: (_, __) => const RfqFeedPage(),
+      ),
+
+// Supplier RFQ detail / submit bid
+      GoRoute(
+        path: '/supplier/rfq/:id',
+        builder: (_, s) => RfqDetailSupplier(requestId: s.pathParameters['id']!),
+      ),
+
+
     ],
     
     

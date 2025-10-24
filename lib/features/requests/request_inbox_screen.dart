@@ -15,13 +15,22 @@ class RequestsInboxScreen extends ConsumerWidget {
     final user = ref.watch(currentUserProvider)!;
     final requests = repo.requests;
 
-    // Dentist: show their own requests.
-    // Others (supplier/lab): open requests (requested).
+    // Role-based filtering
     List<RequestItem> visible;
     if (user.role == Role.dentist) {
+      // Dentist: only their own requests
       visible = requests.where((r) => r.dentistId == user.id).toList();
-    } else {
+    } else if (user.role == Role.lab) {
+      // Laboratory: show lab-type requests (or requested ones if lab type not modeled yet)
       visible = requests
+      // If you have RequestType.lab -> use that; otherwise keep the status filter as a fallback
+      //.where((r) => r.type == RequestType.lab)
+          .where((r) => r.status == RequestStatus.requested)
+          .toList();
+    } else {
+      // Supplier: open materials RFQs (requested)
+      visible = requests
+      // If you want only materials, add: .where((r) => r.type == RequestType.materials)
           .where((r) => r.status == RequestStatus.requested)
           .toList();
     }
@@ -105,22 +114,20 @@ class RequestsInboxScreen extends ConsumerWidget {
           String title;
           if (r.type == RequestType.materials) {
             title = 'Materials: ${r.items.isNotEmpty ? r.items.map((e) => e.name).join(', ') : '—'}';
-          } else if (r.type.toString().toLowerCase().contains('lab')) {
-            // If your request model has caseTitle for lab requests, prefer it
-            final caseTitle = ((r as dynamic).caseTitle is String)
-                ? ((r as dynamic).caseTitle as String)
-                : null;
-            title = 'Lab: ${caseTitle ?? 'Case'}';
           } else {
-            // Fallback for unknown types
-            title = r.items.isNotEmpty
-                ? r.items.map((e) => e.name).join(', ')
-                : 'Request';
+            // Treat any non-material request as a Lab request.
+            // If your demo stores lab requests as a single item like
+            // "Laboratory Case for <Lab>", show that label; otherwise fallback.
+            final labLabel = r.items.isNotEmpty ? r.items.first.name : 'Case';
+            title = 'Lab: $labLabel';
           }
           final canDelete = user.role == Role.dentist && r.dentistId == user.id;
 
           return Dismissible(
             key: ValueKey(r.id),
+            direction: (user.role == Role.dentist && r.dentistId == user.id)
+                ? DismissDirection.horizontal
+                : DismissDirection.none,
             background: Container(
               color: Colors.red.withOpacity(.1),
               alignment: Alignment.centerLeft,
@@ -151,11 +158,16 @@ class RequestsInboxScreen extends ConsumerWidget {
               );
             },
             onDismissed: (_) {
-              ref.read(repoProvider).deleteRequest(r.id);
-              ref.invalidate(repoProvider); // <-- forces a rebuild
+              final repoW = ref.read(repoProvider);
+              repoW.deleteRequest(r.id);
+
+              // refresh only this screen without resetting the repo
+              final here = GoRouterState.of(context).uri.toString();
+              context.replace(here);
+
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text('Request deleted')),
-            );
+              );
           },
             child: Card(
               child: ListTile(
@@ -190,8 +202,10 @@ class RequestsInboxScreen extends ConsumerWidget {
                             ),
                           );
                           if (ok == true) {
-                            ref.read(repoProvider).deleteRequest(r.id);
-                            ref.invalidate(repoProvider);
+                            final repoW = ref.read(repoProvider);
+                            repoW.deleteRequest(r.id);
+                            final here = GoRouterState.of(context).uri.toString();
+                            context.replace(here);
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(content: Text('Request deleted')),
                             );
