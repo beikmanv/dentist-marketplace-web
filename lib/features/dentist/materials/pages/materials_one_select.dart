@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../shared/catalog/providers.dart';
 import '../../../../shared/catalog/data/catalog_models.dart';
 
-
 /// STEP 1 — Browse catalog and select generic items.
 /// Passes the selected items to step 2 via GoRouter.extra.
 class MaterialsOneSelectPage extends ConsumerStatefulWidget {
@@ -15,7 +14,7 @@ class MaterialsOneSelectPage extends ConsumerStatefulWidget {
 }
 
 class _MaterialsOneSelectPageState extends ConsumerState<MaterialsOneSelectPage> {
-  final _selected = <MaterialItem>{};
+  final _selected = <CatalogMaterial>{};
 
   @override
   Widget build(BuildContext context) {
@@ -34,32 +33,34 @@ class _MaterialsOneSelectPageState extends ConsumerState<MaterialsOneSelectPage>
           itemBuilder: (_, i) {
             final cat = cats[i];
             return ExpansionTile(
-              title: Text(cat.name.text(lang)),              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              title: Text(cat.name.text(lang)),
+              childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               children: [
-                ...cat.children.map((sub) => Column(             // ⬅️ was: cat.subcategories
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                        sub.name.text(context),
-                        style: Theme.of(context).textTheme.labelLarge),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: sub.materials.map((m) {
-                        final isSel = _selected.contains(m);
-                        return FilterChip(
-                          label: Text(m.name.text(lang)),        // ⬅️ was: m.name.label(context)
-                          selected: isSel,
-                          onSelected: (_) => setState(() {
-                            isSel ? _selected.remove(m) : _selected.add(m);
-                          }),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                )),
+                ...cat.children.map((sub) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          sub.name.text(context),
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 8),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: sub.materials.map((m) {
+                            final isSel = _selected.contains(m);
+                            return FilterChip(
+                              label: Text(m.name.text(lang)),
+                              selected: isSel,
+                              onSelected: (_) => setState(() {
+                                isSel ? _selected.remove(m) : _selected.add(m);
+                              }),
+                            );
+                          }).toList(),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                    )),
               ],
             );
           },

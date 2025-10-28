@@ -26,14 +26,14 @@ class L10nName {
 class SubCategory {
   final String id;
   final L10nName name;
-  final List<MaterialItem> materials;
+  final List<CatalogMaterial> materials;
   const SubCategory({required this.id, required this.name, required this.materials});
 
   factory SubCategory.fromJson(Map<String, dynamic> json) => SubCategory(
     id: json['id'] as String,
     name: L10nName.fromJson(json),
     materials: ((json['children'] as List?) ?? [])
-        .map((e) => MaterialItem.fromJson(e as Map<String, dynamic>))
+        .map((e) => CatalogMaterial.fromJson(e as Map<String, dynamic>))
         .toList(growable: false),
   );
 }
@@ -66,38 +66,37 @@ class Localized {
 }
 
 /// A concrete purchasable SKU under a material (auto-mocked if missing)
-class Sku {
+class CatalogSku {
   final String id;           // unique within material
   final Localized name;      // e.g. "A2", "500 g", "Pack of 10"
-  const Sku({required this.id, required this.name});
+  const CatalogSku({required this.id, required this.name});
 }
 
 /// A catalog material (has 1+ SKUs)
-class MaterialItem {
+class CatalogMaterial {
   final String id;
   final Localized name;
-  final List<Sku> skus;
+  final List<CatalogSku> skus;
 
-  MaterialItem({required this.id, required this.name, required this.skus});
+  CatalogMaterial({required this.id, required this.name, required this.skus});
 
-  factory MaterialItem.fromJson(Map<String, dynamic> j) {
+  factory CatalogMaterial.fromJson(Map<String, dynamic> j) {
     final name = Localized.fromJson(j['name'] as Map<String, dynamic>);
-    final List<Sku> parsed = (j['items'] as List<dynamic>? ?? const [])
+    final List<CatalogSku> parsed = (j['items'] as List<dynamic>? ?? const [])
         .map((e) {
       final m = e as Map<String, dynamic>;
-      return Sku(
+      return CatalogSku(
         id: m['id'] as String,
         name: Localized.fromJson(m['name'] as Map<String, dynamic>),
       );
-    })
-        .toList();
+    }).toList();
 
     // If no explicit SKUs in JSON — auto-mock a few sensible variants.
     final skus = parsed.isNotEmpty ? parsed : _mockSkusFor(name);
-    return MaterialItem(id: j['id'] as String, name: name, skus: skus);
+    return CatalogMaterial(id: j['id'] as String, name: name, skus: skus);
   }
 
-  static List<Sku> _mockSkusFor(Localized matName) {
+  static List<CatalogSku> _mockSkusFor(Localized matName) {
     // A tiny heuristic: pick a pattern based on the English name
     final n = matName.en.toLowerCase();
     List<Map<String, String>> labels;
@@ -124,14 +123,12 @@ class MaterialItem {
         {'id': 'xl',  'en': 'XL',       'tr': 'XL'},
       ];
     }
-    // Slight randomization of order so the UI feels less “templatey”
-    final rnd = Random(matName.en.hashCode);
-    labels.shuffle(rnd);
+    // Keep deterministic order for stable UI (no shuffle)
     return labels
-        .map((l) => Sku(
-      id: l['id']!,
-      name: Localized(en: l['en']!, tr: l['tr']!),
-    ))
+        .map((l) => CatalogSku(
+              id: l['id']!,
+              name: Localized(en: l['en']!, tr: l['tr']!),
+            ))
         .toList(growable: false);
   }
 }

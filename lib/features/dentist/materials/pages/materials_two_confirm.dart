@@ -20,7 +20,7 @@ class MaterialsTwoConfirmPage extends ConsumerStatefulWidget {
 
 class _MaterialsTwoConfirmPageState
     extends ConsumerState<MaterialsTwoConfirmPage> {
-  late final List<cat.MaterialItem> _items;
+  late final List<cat.CatalogMaterial> _items;
   final Map<String, int> _qty = {};
   double _maxDistanceKm = 20;
 
@@ -34,7 +34,7 @@ class _MaterialsTwoConfirmPageState
   void didChangeDependencies() {
     super.didChangeDependencies();
     final extra = GoRouterState.of(context).extra;
-    _items = (extra as List<cat.MaterialItem>? ?? const []);
+    _items = (extra as List<cat.CatalogMaterial>? ?? const []);
     for (final it in _items) {
       _qty.putIfAbsent(it.id, () => 1);
     }
