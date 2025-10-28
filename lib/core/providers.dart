@@ -1,8 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/mock_repo.dart';
 import '../data/models.dart';
+import 'dart:typed_data';
 
 final repoProvider = Provider<MockRepo>((ref) => MockRepo());
+
+final heroImageProvider = StateProvider<String?>((ref) => null);
+final heroImageBytesProvider = StateProvider<Uint8List?>((ref) => null);
 
 // Signed-in app user
 final currentUserProvider = StateProvider<AppUser?>((ref) => null);

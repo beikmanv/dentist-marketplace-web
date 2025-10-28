@@ -1,4 +1,7 @@
 // lib/features/dentist/dentist_home_screen.dart
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -88,13 +91,15 @@ class DentistHomeScreen extends ConsumerWidget {
   }
 }
 
-class _HeroCard extends StatelessWidget {
+class _HeroCard extends ConsumerWidget {
   const _HeroCard({required this.isWide});
   final bool isWide;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final heroImage = ref.watch(heroImageProvider);
+    final heroBytes = ref.watch(heroImageBytesProvider);
 
     return Container(
       decoration: BoxDecoration(
@@ -127,23 +132,7 @@ class _HeroCard extends StatelessWidget {
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 12,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: () => context.push('/material/new'),
-                        icon: const Icon(Icons.flash_on),
-                        label: Text('home.cta.getStarted'.tr()),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => context.push('/requests'),
-                        icon: const Icon(Icons.visibility_outlined),
-                        label: Text('home.cta.viewRequests'.tr()),
-                      ),
-                    ],
-                  ),
+                  const SizedBox(height: 8),
                 ],
               ),
             ),
@@ -154,21 +143,175 @@ class _HeroCard extends StatelessWidget {
             flex: 3,
             child: AspectRatio(
               aspectRatio: 16 / 9,
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Theme.of(context).colorScheme.primary.withOpacity(.75),
-                      Theme.of(context).colorScheme.secondary.withOpacity(.75),
-                    ],
+              child: Stack(
+                children: [
+                  // Dark gradient background
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Theme.of(context).colorScheme.primary.withOpacity(.85),
+                          Theme.of(context).colorScheme.secondary.withOpacity(.85),
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-                child: const Center(
-                  child: Icon(Icons.local_shipping_rounded, size: 96, color: Colors.white),
-                ),
+                  // Show custom image if available, else truck icon
+                  Builder(builder: (context) {
+                    final image = ref.watch(heroImageProvider);
+                    final bytes = ref.watch(heroImageBytesProvider);
+                    Widget content;
+                    if (bytes != null && bytes.isNotEmpty) {
+                      content = Image.memory(bytes, fit: BoxFit.contain);
+                    } else if (image != null && image.isNotEmpty) {
+                      content = image.startsWith('http')
+                          ? Image.network(image, fit: BoxFit.contain)
+                          : Image.asset(image, fit: BoxFit.contain);
+                    } else {
+                      content = const Icon(Icons.local_shipping_rounded, size: 120, color: Colors.white);
+                    }
+                    return Center(child: content);
+                  }),
+                  // Tooth badge
+                  const Positioned(
+                    right: 28,
+                    bottom: 28,
+                    child: CircleAvatar(
+                      radius: 18,
+                      backgroundColor: Colors.white,
+                      child: Text('🦷', style: TextStyle(fontSize: 18)),
+                    ),
+                  ),
+                  // Tap overlay to select/clear image
+                  Positioned.fill(
+                    child: Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(20),
+                        onTap: () async {
+                          final ctrl = TextEditingController(text: ref.read(heroImageProvider) ?? '');
+                          final action = await showModalBottomSheet<String>(
+                            context: context,
+                            showDragHandle: true,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                            ),
+                            builder: (_) => SafeArea(
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text('Hero image', style: TextStyle(fontWeight: FontWeight.bold)),
+                                    const SizedBox(height: 12),
+                                    TextField(
+                                      controller: ctrl,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Paste image URL or asset path',
+                                        hintText: 'https://... or assets/images/hero.png',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      children: [
+                                        ElevatedButton.icon(
+                                          onPressed: () => Navigator.pop(context, 'upload'),
+                                          icon: const Icon(Icons.upload_file),
+                                          label: const Text('Upload from device'),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        OutlinedButton.icon(
+                                          onPressed: () => Navigator.pop(context, 'save'),
+                                          icon: const Icon(Icons.save),
+                                          label: const Text('Use image'),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        OutlinedButton.icon(
+                                          onPressed: () => Navigator.pop(context, 'clear'),
+                                          icon: const Icon(Icons.delete_outline),
+                                          label: const Text('Clear'),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(context, null),
+                                          child: const Text('Cancel'),
+                                        ),
+                                      ],
+                                    )
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                          if (action == 'upload') {
+                            try {
+                              final result = await FilePicker.platform.pickFiles(
+                                type: FileType.image,
+                                withData: true,
+                                allowMultiple: false,
+                              );
+                              if (result == null || result.files.isEmpty) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('No image selected')),
+                                  );
+                                }
+                              } else {
+                                final file = result.files.first;
+                                Uint8List? pickedBytes = file.bytes;
+
+                                // Fallback: try readStream if bytes are null
+                                if (pickedBytes == null && file.readStream != null) {
+                                  final chunks = <int>[];
+                                  await for (final chunk in file.readStream!) {
+                                    chunks.addAll(chunk);
+                                  }
+                                  pickedBytes = Uint8List.fromList(chunks);
+                                }
+
+                                if (pickedBytes != null && pickedBytes.isNotEmpty) {
+                                  ref.read(heroImageBytesProvider.notifier).state = pickedBytes;
+                                  // Clear URL/asset if previously set
+                                  ref.read(heroImageProvider.notifier).state = null;
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Image loaded')),
+                                    );
+                                  }
+                                } else {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Could not read image data')),
+                                    );
+                                  }
+                                  debugPrint('FilePicker returned file with no bytes and no readable stream.');
+                                }
+                              }
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Image pick failed: $e')),
+                                );
+                              }
+                              debugPrint('FilePicker error: $e');
+                            }
+                          } else if (action == 'save') {
+                            ref.read(heroImageProvider.notifier).state = ctrl.text.trim();
+                            // Clear bytes if switching to URL/asset
+                            ref.read(heroImageBytesProvider.notifier).state = null;
+                          } else if (action == 'clear') {
+                            ref.read(heroImageProvider.notifier).state = null;
+                            ref.read(heroImageBytesProvider.notifier).state = null;
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
