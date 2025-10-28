@@ -11,7 +11,6 @@ import '../features/auth/role_gate.dart';
 import '../features/dentist/home/dentist_home_screen.dart';
 import '../features/dentist/materials/pages/materials_one_select.dart';
 import '../features/dentist/materials/pages/materials_two_confirm.dart';
-import '../features/dentist/materials/pages/materials_three_offers.dart';
 import '../features/dentist/lab/pages/lab_directory.dart';
 import '../features/dentist/lab/pages/lab_request_confirm.dart';
 
@@ -61,10 +60,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/chat/:requestId',
         builder: (_, s) => ChatDialog(requestId: s.pathParameters['requestId']!),
-      ),
-      GoRoute(
-        path: '/material/:id/offers',
-        builder: (_, s) => MaterialOffersScreen(rfqId: s.pathParameters['id']!),
       ),
 
       GoRoute(

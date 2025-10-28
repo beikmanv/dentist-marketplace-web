@@ -14,10 +14,10 @@ final requestsProvider = StateProvider<List<RequestItem>>(
 
 // Bids & Chat (for materials flow)
 final bidsForProvider = Provider.family<List<Bid>, String>(
-      (ref, requestId) => ref.read(repoProvider).bidsFor(requestId),
+      (ref, requestId) => ref.watch(repoProvider).bidsFor(requestId),
 );
 final chatForProvider = Provider.family<List<ChatMessage>, String>(
-      (ref, requestId) => ref.read(repoProvider).chatFor(requestId),
+      (ref, requestId) => ref.watch(repoProvider).chatFor(requestId),
 );
 
 // Labs list (users with role == laboratory)

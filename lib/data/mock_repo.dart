@@ -2,20 +2,11 @@
 import 'package:uuid/uuid.dart';
 import 'package:latlong2/latlong.dart';
 import 'models.dart';
+import 'materials_loader.dart';
 
 class MockRepo {
   // ---------------- Core state ----------------
   final _uuid = const Uuid();
-
-  /// Public read-only catalog (fixes: "getter 'catalog' isn't defined")
-  List<MaterialItem> get catalog => List.unmodifiable(_catalog);
-  final List<MaterialItem> _catalog = const [
-    MaterialItem('m1', 'Composite Resin A2'),
-    MaterialItem('m2', 'Alginate Powder'),
-    MaterialItem('m3', 'Impression Trays'),
-    MaterialItem('m4', 'Zirconia Block 98mm'),
-    MaterialItem('m5', 'Etching Gel 37%'),
-  ];
 
   /// Labs’ services and portfolio (keyed by laboratory user id)
   final Map<String, List<LabService>> labServices = {
@@ -243,15 +234,24 @@ class MockRepo {
   }
 
   // ---------------- Demo seed ----------------
-  void _seedDemoData() {
+  Future<void> _seedDemoData() async {
     final dentist = users.firstWhere((u) => u.role == Role.dentist);
     final supplier = users.firstWhere((u) => u.role == Role.supplier);
     final lab = users.firstWhere((u) => u.role == Role.lab);
 
+    // Load materials from JSON catalog
+    final materials = await loadAllMaterials(locale: 'en');
+
+    // Guard against empty catalog
+    if (materials.length < 2) {
+      print('⚠️ Materials catalog is empty, cannot seed demo data.');
+      return;
+    }
+
     // 1) Materials request with one supplier bid
     final materialsId = createMaterialsRequest(
       dentistId: dentist.id,
-      items: [_catalog[0], _catalog[4]],
+      items: [materials[0], materials[1]], // any two demo items
       maxDistanceKm: 20,
     );
     addBid(
