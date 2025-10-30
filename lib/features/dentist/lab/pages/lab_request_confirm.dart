@@ -90,20 +90,16 @@ class _LabRequestConfirmPageState
             icon: const Icon(Icons.check),
             label: const Text('Create Request'),
             onPressed: () {
-              // TODO: match this to your repo API. If you already have a generic create:
-              // final id = repo.createRequest(type: RequestType.lab, dentistId: user.id, labId: lab.id, note: noteCtrl.text, pickupEtaHours: _pickupInHours);
-              // If you have a specific method:
-              // final id = repo.createLabRequest(...);
-
               final id = repo.createMaterialsRequest(
                 dentistId: user.id,
                 items: [
                   MaterialItem(
-                    'lab-${lab.id}', // id (String)
-                    'Laboratory Case for ${lab.name}', // name (String)
+                    'lab-${lab.id}', // id
+                    'Laboratory Case for ${lab.name}', // name
                   ),
                 ],
                 maxDistanceKm: 0, // labs are direct, so distance doesn’t matter
+                note: noteCtrl.text.trim(), // ✅ include note
               );
 
               // Preserve precise back behavior

@@ -9,6 +9,21 @@ import '../../data/models.dart';
 import '../chat/chat_dialog.dart';
 import '../map/map_screen.dart';
 
+String labelFor(LabCaseStage s) {
+  switch (s) {
+    case LabCaseStage.pickup:
+      return 'Pickup';
+    case LabCaseStage.inDesign:
+      return 'In Design';
+    case LabCaseStage.ready:
+      return 'Ready';
+    case LabCaseStage.delivered:
+      return 'Delivered';
+    default:
+      return 'Unknown';
+  }
+}
+
 class RequestDetailScreen extends ConsumerWidget {
   final String requestId;
   const RequestDetailScreen({super.key, required this.requestId});
@@ -39,6 +54,7 @@ class RequestDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
     final user = ref.watch(currentUserProvider)!;
+    final isLab = user.role == Role.lab;
 
     final extra = GoRouterState.of(context).extra;
     final String? backTo = (extra is Map && extra['backTo'] is String)
@@ -148,6 +164,36 @@ class RequestDetailScreen extends ConsumerWidget {
                   },
                   child: Text(t('action.markCompleted')),
                 ),
+              if (isLab && r.type == RequestType.labwork)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (r.status == RequestStatus.requested && r.targetId == user.id)
+                      FilledButton(
+                        onPressed: () {
+                          repo.acceptLabRequest(r.id);
+                          ref.invalidate(requestsProvider);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Request accepted.')),
+                          );
+                        },
+                        child: const Text('Accept'),
+                      ),
+                    if (r.status == RequestStatus.requested && r.targetId == user.id)
+                      const SizedBox(width: 8),
+                    if (r.status == RequestStatus.requested && r.targetId == user.id)
+                      FilledButton.tonal(
+                        onPressed: () {
+                          repo.declineLabRequest(r.id);
+                          ref.invalidate(requestsProvider);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Request declined.')),
+                          );
+                        },
+                        child: const Text('Decline'),
+                      ),
+                  ],
+                ),
             ]),
           ),
         ),
@@ -178,6 +224,26 @@ class RequestDetailScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (r.note != null && r.note!.trim().isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'Note from Dentist',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceVariant,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      r.note!,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Text(
                   t('detail.materials'),
@@ -188,6 +254,49 @@ class RequestDetailScreen extends ConsumerWidget {
                   spacing: 8,
                   children: r.items.map((e) => Chip(label: Text(e.name))).toList(),
                 ),
+                if (isLab && r.type == RequestType.labwork && r.status == RequestStatus.accepted && r.acceptedSupplierId == user.id) ...[
+                  const SizedBox(height: 16),
+                  Text('Case progress', style: Theme.of(context).textTheme.labelMedium),
+                  const SizedBox(height: 6),
+                  Builder(builder: (context) {
+                    final stage = ref.watch(labCaseStageProvider(r.id));
+                    final label = labelFor(stage);
+
+                    LabCaseStage? nextStage() {
+                      switch (stage) {
+                        case LabCaseStage.pickup:
+                          return LabCaseStage.inDesign;
+                        case LabCaseStage.inDesign:
+                          return LabCaseStage.ready;
+                        case LabCaseStage.ready:
+                          return LabCaseStage.delivered;
+                        case LabCaseStage.delivered:
+                          return null;
+                      }
+                    }
+
+                    return Row(
+                      children: [
+                        Chip(label: Text('Current: ' + label)),
+                        const SizedBox(width: 8),
+                        if (nextStage() != null)
+                          FilledButton(
+                            onPressed: () {
+                              final ns = nextStage();
+                              if (ns != null) {
+                                repo.updateLabCaseStage(r.id, ns);
+                                ref.invalidate(labCaseStageProvider(r.id));
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Stage → ' + labelFor(ns))),
+                                );
+                              }
+                            },
+                            child: const Text('Advance'),
+                          ),
+                      ],
+                    );
+                  }),
+                ],
               ],
             ),
 

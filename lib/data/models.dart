@@ -127,6 +127,7 @@ class RequestItem {
   final DateTime createdAt;
   final String? targetId; // for labwork (chosen laboratory)
   final LatLng? destination; // optional: used for map/location
+  final String? note; // optional: dentist's note / case notes
 
   const RequestItem({
     required this.id,
@@ -139,11 +140,13 @@ class RequestItem {
     required this.createdAt,
     this.targetId,
     this.destination,
+    this.note,
   });
 
   RequestItem copyWith({
     String? acceptedSupplierId,
     RequestStatus? status,
+    String? note, // <—
   }) {
     return RequestItem(
       id: id,
@@ -156,6 +159,7 @@ class RequestItem {
       createdAt: createdAt,
       targetId: targetId,
       destination: destination,
+      note: note ?? this.note,
     );
   }
 
@@ -172,9 +176,18 @@ class RequestItem {
     'destination': destination == null
         ? null
         : {'lat': destination!.latitude, 'lng': destination!.longitude},
+    'note': note,
   };
 }
 
 /// ---------- Legacy compatibility ----------
 /// Used by older code paths (Materials flow).
 typedef MaterialsRequest = RequestItem;
+
+/// ---------- Laboratory Case Progress ----------
+enum LabCaseStage {
+  pickup,
+  inDesign,
+  ready,
+  delivered,
+}

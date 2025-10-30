@@ -12,12 +12,13 @@ class LabProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
     final me = ref.watch(currentUserProvider);
-    final AppUser? lab = labId == null
-        ? me
-        : repo.users.where((u) => u.id == labId).cast<AppUser?>().firstWhere(
-          (u) => u != null,
-      orElse: () => null,
-    );
+    AppUser? lab;
+    if (labId == null) {
+      lab = me;
+    } else {
+      final matches = repo.users.where((u) => u.id == labId && u.role == Role.lab);
+      lab = matches.isEmpty ? null : matches.first;
+    }
 
     if (lab == null) {
       return const Scaffold(
@@ -67,7 +68,7 @@ class LabProfileScreen extends ConsumerWidget {
                       children: [
                         const Icon(Icons.star_rate_rounded, size: 18),
                         const SizedBox(width: 4),
-                        Text((lab.rating ?? 0).toStringAsFixed(1)),
+                        Text(lab.rating.toStringAsFixed(1)),
                       ],
                     ),
                   ],

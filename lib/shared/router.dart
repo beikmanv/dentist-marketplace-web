@@ -16,7 +16,7 @@ import '../features/dentist/lab/pages/lab_request_confirm.dart';
 
 // Laboratory
 import '../features/laboratory/laboratory_home_screen.dart';
-import '../features/laboratory/profile/lab_profile_screen.dart';
+import '../features/laboratory/profile/laboratory_profile_screen.dart';
 
 // Supplier
 import '../features/supplier/supplier_home_screen.dart';
@@ -109,6 +109,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/supplier/rfq/:id',
         builder: (_, s) => RfqDetailSupplier(requestId: s.pathParameters['id']!),
       ),
+
+      // Laboratory: reuse shared Requests inbox for now
+      GoRoute(path: '/laboratory/inbox', builder: (_, __) => const RequestsInboxScreen()),
+      GoRoute(path: '/laboratory/requests', builder: (_, __) => const RequestsInboxScreen()),
 
 
     ],

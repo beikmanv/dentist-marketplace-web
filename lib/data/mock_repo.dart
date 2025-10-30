@@ -7,6 +7,7 @@ import 'materials_loader.dart';
 class MockRepo {
   // ---------------- Core state ----------------
   final _uuid = const Uuid();
+  final Map<String, LabCaseStage> _labStages = {};
 
   /// Labs’ services and portfolio (keyed by laboratory user id)
   final Map<String, List<LabService>> labServices = {
@@ -108,6 +109,7 @@ class MockRepo {
     required String dentistId,
     required List<MaterialItem> items,
     required double maxDistanceKm,
+    String? note,
   }) {
     final id = _uuid.v4();
     _requests.add(RequestItem(
@@ -118,6 +120,7 @@ class MockRepo {
       items: items,
       maxDistanceKm: maxDistanceKm,
       createdAt: DateTime.now(),
+      note: note,
     ));
     return id;
   }
@@ -157,6 +160,7 @@ class MockRepo {
     required String dentistId,
     required String labId,
     required double maxDistanceKm,
+    String? note,
   }) {
     final id = _uuid.v4();
     _requests.add(RequestItem(
@@ -169,6 +173,7 @@ class MockRepo {
       items: const [],
       maxDistanceKm: maxDistanceKm,
       createdAt: DateTime.now(),
+      note: note,
     ));
     return id;
   }
@@ -239,11 +244,41 @@ class MockRepo {
     final supplier = users.firstWhere((u) => u.role == Role.supplier);
     final lab = users.firstWhere((u) => u.role == Role.lab);
 
-    // Load materials from JSON catalog
-    final materials = await loadAllMaterials(locale: 'en');
+    // Load materials from JSON catalog → map to core MaterialItem
+    final catalogList = await loadAllMaterials(locale: 'en');
 
-    // Guard against empty catalog
-    if (materials.length < 2) {
+    List<MaterialItem> _toCore(List<dynamic> src) {
+      return src.map((e) {
+        try {
+          // Case A: already core MaterialItem
+          if (e is MaterialItem) return e;
+
+          // Case B: catalog model with id + localized name
+          final id = (e as dynamic).id as String? ?? (e as dynamic)['id'] as String;
+          final nameObj = (e as dynamic).name;
+          String name;
+          if (nameObj == null) {
+            name = 'Item';
+          } else if (nameObj is String) {
+            name = nameObj;
+          } else if ((nameObj as dynamic).text is String Function(String)) {
+            // has .text(lang)
+            name = (nameObj as dynamic).text('en');
+          } else {
+            // try map {en,tr}
+            final en = (nameObj as dynamic).en as String?;
+            name = en ?? 'Item';
+          }
+          return MaterialItem(id, name);
+        } catch (_) {
+          return MaterialItem(const Uuid().v4(), 'Item');
+        }
+      }).toList(growable: false);
+    }
+
+    final demoItems = _toCore(catalogList);
+
+    if (demoItems.length < 2) {
       print('⚠️ Materials catalog is empty, cannot seed demo data.');
       return;
     }
@@ -251,8 +286,9 @@ class MockRepo {
     // 1) Materials request with one supplier bid
     final materialsId = createMaterialsRequest(
       dentistId: dentist.id,
-      items: [materials[0], materials[1]], // any two demo items
+      items: [demoItems[0], demoItems[1]], // any two demo items
       maxDistanceKm: 20,
+      note: 'Demo materials seed',
     );
     addBid(
       requestId: materialsId,
@@ -279,6 +315,20 @@ class MockRepo {
   void deleteRequest(String id) {
     _requests.removeWhere((e) => e.id == id);
   }
+
+  // Decline a labwork request (MVP: remove it; later you can add a 'declined' status)
+  void declineLabRequest(String requestId) {
+    deleteRequest(requestId);
+    _labStages.remove(requestId);
+  }
+
+  /// Current stage for a lab case; defaults to `pickup` if none.
+  LabCaseStage labCaseStageOf(String requestId) {
+    return _labStages[requestId] ?? LabCaseStage.pickup;
+  }
+
+  /// Update the stage for a lab case.
+  void updateLabCaseStage(String requestId, LabCaseStage stage) {
+    _labStages[requestId] = stage;
+  }
 }
-
-
