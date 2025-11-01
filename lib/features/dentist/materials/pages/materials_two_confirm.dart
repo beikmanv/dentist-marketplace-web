@@ -4,11 +4,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-
 import '../../../../shared/catalog/data/catalog_models.dart' as cat;
-import '../../../../shared/catalog/providers.dart';
 import '../../../../../data/models.dart' as domain;
 import '../../../../../core/providers.dart';
+import '../../../../../core/app_actions.dart';
+import '../../../../core/providers.dart';
 
 class MaterialsTwoConfirmPage extends ConsumerStatefulWidget {
   const MaterialsTwoConfirmPage({super.key});
@@ -43,14 +43,19 @@ class _MaterialsTwoConfirmPageState
   @override
   Widget build(BuildContext context) {
     final me = ref.watch(currentUserProvider);
-    final lang = context.locale.languageCode;
-    final extra = GoRouterState.of(context).extra;
-    final String? backTo = (extra is Map && extra['backTo'] is String)
-        ? extra['backTo'] as String
-        : null;
+    final lang = ref.watch(localeProvider).languageCode;
 
     return Scaffold(
-      appBar: AppBar(title: Text('materials.confirm.title'.tr())),
+      appBar: AppBar(
+        title: Text('materials.confirm.title'.tr()),
+        actions: appActions(
+          context,
+          ref,
+          includeInbox: true,
+          includeMap: true,
+          includeChat: true,
+        ),
+      ),
       body: _items.isEmpty
           ? Center(child: Text('materials.confirm.empty'.tr()))
           : Column(
@@ -94,7 +99,7 @@ class _MaterialsTwoConfirmPageState
                 Slider(
                   min: 5,
                   max: 200,
-                  value: _maxDistanceKm.clamp(5, 200),
+                  value: _maxDistanceKm.clamp(5, 200).toDouble(),
                   onChanged: (v) => setState(() => _maxDistanceKm = v),
                 ),
               ],

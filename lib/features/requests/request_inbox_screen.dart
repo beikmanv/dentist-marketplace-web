@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 import '../../core/providers.dart';
 import '../../data/models.dart';
+import '../../core/app_actions.dart';
 
 class RequestsInboxScreen extends ConsumerWidget {
   const RequestsInboxScreen({super.key});
@@ -39,14 +41,15 @@ class RequestsInboxScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Requests Inbox'),
+        title: Text('requestsInbox.title'.tr()),
+        actions: appActions(context, ref),
       ),
 
       // Dentists can start a new request (choose Materials vs Lab)
       floatingActionButton: user.role == Role.dentist
           ? FloatingActionButton.extended(
         icon: const Icon(Icons.add),
-        label: const Text('New Request'),
+        label: Text('requestsInbox.newRequest'.tr()),
         onPressed: () {
           showModalBottomSheet(
             context: context,
@@ -57,8 +60,8 @@ class RequestsInboxScreen extends ConsumerWidget {
                 children: [
                   ListTile(
                     leading: const Icon(Icons.shopping_bag_outlined),
-                    title: const Text('Material Order'),
-                    subtitle: const Text('Select items, set distance'),
+                    title: Text('requestsInbox.materialOrder'.tr()),
+                    subtitle: Text('requestsInbox.materialOrderSubtitle'.tr()),
                     onTap: () {
                       Navigator.pop(context);
                       context.push('/material/new');
@@ -66,8 +69,8 @@ class RequestsInboxScreen extends ConsumerWidget {
                   ),
                   ListTile(
                     leading: const Icon(Icons.biotech_outlined),
-                    title: const Text('Request Laboratory'),
-                    subtitle: const Text('Pick a lab and confirm'),
+                    title: Text('requestsInbox.requestLaboratory'.tr()),
+                    subtitle: Text('requestsInbox.requestLaboratorySubtitle'.tr()),
                     onTap: () {
                       Navigator.pop(context);
                       context.push('/labs');
@@ -113,13 +116,13 @@ class RequestsInboxScreen extends ConsumerWidget {
 
           String title;
           if (r.type == RequestType.materials) {
-            title = 'Materials: ${r.items.isNotEmpty ? r.items.map((e) => e.name).join(', ') : '—'}';
+            title = '${'requestsInbox.materials'.tr()}: ${r.items.isNotEmpty ? r.items.map((e) => e.name).join(', ') : '—'}';
           } else {
             // Treat any non-material request as a Lab request.
             // If your demo stores lab requests as a single item like
             // "Laboratory Case for <Lab>", show that label; otherwise fallback.
             final labLabel = r.items.isNotEmpty ? r.items.first.name : 'Case';
-            title = 'Lab: $labLabel';
+            title = '${'requestsInbox.lab'.tr()}: $labLabel';
           }
           final canDelete = user.role == Role.dentist && r.dentistId == user.id;
 
@@ -144,15 +147,15 @@ class RequestsInboxScreen extends ConsumerWidget {
               return await showDialog<bool>(
                 context: context,
                 builder: (_) => AlertDialog(
-                  title: const Text('Delete request?'),
-                  content: const Text('This cannot be undone.'),
+                  title: Text('requestsInbox.deleteRequestTitle'.tr()),
+                  content: Text('requestsInbox.deleteRequestContent'.tr()),
                   actions: [
                     TextButton(
                         onPressed: () => Navigator.pop(context, false),
-                        child: const Text('Cancel')),
+                        child: Text('common.cancel'.tr())),
                     FilledButton(
                         onPressed: () => Navigator.pop(context, true),
-                        child: const Text('Delete')),
+                        child: Text('common.delete'.tr())),
                   ],
                 ),
               );
@@ -166,7 +169,7 @@ class RequestsInboxScreen extends ConsumerWidget {
               context.replace(here);
 
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Request deleted')),
+                SnackBar(content: Text('requestsInbox.requestDeleted'.tr())),
               );
           },
             child: Card(
@@ -174,29 +177,29 @@ class RequestsInboxScreen extends ConsumerWidget {
                 leading: const Icon(Icons.inventory_2_outlined),
                 title: Text(title),
                 subtitle: Text(
-                  'By $dentist • ${r.status.name.toUpperCase()} • $created',
+                  '${'requestsInbox.by'.tr()} $dentist • ${r.status.name.toUpperCase()} • $created',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (canDelete)
                       IconButton(
-                        tooltip: 'Delete',
+                        tooltip: 'common.delete'.tr(),
                         icon: const Icon(Icons.delete_outline),
                         onPressed: () async {
                           final ok = await showDialog<bool>(
                             context: context,
                             builder: (_) => AlertDialog(
-                              title: const Text('Delete request?'),
-                              content: const Text('This cannot be undone.'),
+                              title: Text('requestsInbox.deleteRequestTitle'.tr()),
+                              content: Text('requestsInbox.deleteRequestContent'.tr()),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context, false),
-                                  child: const Text('Cancel'),
+                                  child: Text('common.cancel'.tr()),
                                 ),
                                 FilledButton(
                                   onPressed: () => Navigator.pop(context, true),
-                                  child: const Text('Delete'),
+                                  child: Text('common.delete'.tr()),
                                 ),
                               ],
                             ),
@@ -207,7 +210,7 @@ class RequestsInboxScreen extends ConsumerWidget {
                             final here = GoRouterState.of(context).uri.toString();
                             context.replace(here);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Request deleted')),
+                              SnackBar(content: Text('requestsInbox.requestDeleted'.tr())),
                             );
                           }
                         },
@@ -249,7 +252,7 @@ class _EmptyInbox extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('No requests yet',
+              Text('requestsInbox.noRequestsYet'.tr(),
                   style: Theme.of(context)
                       .textTheme
                       .headlineSmall
@@ -258,19 +261,19 @@ class _EmptyInbox extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onDemo,
                 icon: const Icon(Icons.bolt),
-                label: const Text('Create demo request'),
+                label: Text('requestsInbox.createDemoRequest'.tr()),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: onMaterial,
                 icon: const Icon(Icons.shopping_bag_outlined),
-                label: const Text('Material Order'),
+                label: Text('requestsInbox.materialOrder'.tr()),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: onLab,
                 icon: const Icon(Icons.biotech_outlined),
-                label: const Text('Request Laboratory'),
+                label: Text('requestsInbox.requestLaboratory'.tr()),
               ),
             ],
           ),

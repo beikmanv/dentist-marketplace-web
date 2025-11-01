@@ -1,3 +1,5 @@
+import 'package:easy_localization/easy_localization.dart';
+import '../../core/app_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -43,15 +45,14 @@ class RoleGate extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Select Role'),
-        actions: [
-          IconButton(
-            tooltip: 'Switch role',
-            icon: const Icon(Icons.swap_horiz),
-            // ✅ call the GLOBAL function you kept
-            onPressed: () => showRoleSelectorSheet(context, ref),
-          ),
-        ],
+        title: Text('role.selectTitle'.tr()),
+        actions: appActions(
+          context,
+          ref,
+          includeInbox: true,
+          includeMap: true,
+          includeChat: true,
+        ),
       ),
       body: Center(
         child: Column(
@@ -62,23 +63,23 @@ class RoleGate extends ConsumerWidget {
             if (me != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: Text('Welcome, ${me.name}'),
+                child: Text('${'role.welcome'.tr()} ${me.name}'),
               ),
             _RoleButton(
               icon: Icons.medical_services,
-              label: 'Dentist',
+              label: 'role.dentist'.tr(),
               onTap: () => _applyRoleAndGo(ref, Role.dentist, context),
             ),
             const SizedBox(height: 12),
             _RoleButton(
               icon: Icons.biotech,
-              label: 'Laboratory',
+              label: 'role.lab'.tr(),
               onTap: () => _applyRoleAndGo(ref, Role.lab, context),
             ),
             const SizedBox(height: 12),
             _RoleButton(
               icon: Icons.local_shipping,
-              label: 'Supplier',
+              label: 'role.supplier'.tr(),
               onTap: () => _applyRoleAndGo(ref, Role.supplier, context),
             ),
           ],
@@ -126,17 +127,17 @@ Future<void> showRoleSelectorSheet(BuildContext context, WidgetRef ref) async {
         children: [
           ListTile(
             leading: const Icon(Icons.medical_services),
-            title: const Text('Dentist'),
+            title: Text('role.dentist'.tr()),
             onTap: () { Navigator.pop(context); apply(Role.dentist); },
           ),
           ListTile(
             leading: const Icon(Icons.local_shipping),
-            title: const Text('Supplier'),
+            title: Text('role.supplier'.tr()),
             onTap: () { Navigator.pop(context); apply(Role.supplier); },
           ),
           ListTile(
             leading: const Icon(Icons.biotech),
-            title: const Text('Laboratory'),
+            title: Text('role.lab'.tr()),
             onTap: () { Navigator.pop(context); apply(Role.lab); },
           ),
           const SizedBox(height: 8),

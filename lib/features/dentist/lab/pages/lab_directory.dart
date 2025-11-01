@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
 import '../../../../core/providers.dart';
 import '../../../../data/models.dart';
+import '../../../../core/app_actions.dart';
 
 class LabDirectoryPage extends ConsumerWidget {
   const LabDirectoryPage({super.key});
@@ -12,21 +14,28 @@ class LabDirectoryPage extends ConsumerWidget {
     final repo = ref.watch(repoProvider);
     // Adjust role check if your model differs
     final labs = repo.users.where((u) => u.role == Role.lab).toList()
-      ..sort((a, b) => (b.rating ?? 0).compareTo(a.rating ?? 0));
+      ..sort((a, b) => b.rating.compareTo(a.rating));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Laboratories')),
+      appBar: AppBar(
+        title: Text('labs.title'.tr()), // i18n
+        actions: appActions(
+          context,
+          ref,
+          includeInbox: true,
+          includeMap: true,
+          includeChat: true,
+        ),
+      ),
       body: labs.isEmpty
-          ? const Center(child: Text('No labs found nearby'))
+          ? Center(child: Text('labs.empty'.tr()))
           : ListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: labs.length,
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (_, i) {
           final lab = labs[i];
-          final subtitle = [
-            if (lab.rating != null) '★ ${lab.rating!.toStringAsFixed(1)}',
-          ].join(' · ');
+          final subtitle = '★ ${lab.rating.toStringAsFixed(1)}';
           return Card(
             child: ListTile(
               leading: const Icon(Icons.science_outlined),

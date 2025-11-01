@@ -6,6 +6,9 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:easy_localization/easy_localization.dart';
+import '../../core/app_actions.dart';
+
 import '../../core/providers.dart';
 import '../../data/models.dart';
 
@@ -86,21 +89,30 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sign in')),
+      appBar: AppBar(
+        title: Text('auth.title'.tr()),
+        actions: appActions(
+          context,
+          ref,
+          includeInbox: true,
+          includeMap: true,
+          includeChat: true,
+        ),
+      ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Welcome to Dental Marketplace', style: TextStyle(fontSize: 18)),
+              Text('auth.welcome'.tr(), style: const TextStyle(fontSize: 18)),
               const SizedBox(height: 16),
               if (_error != null)
                 Text(_error!, style: const TextStyle(color: Colors.red)),
               const SizedBox(height: 12),
               ElevatedButton.icon(
                 icon: const Icon(Icons.login),
-                label: Text(_busy ? 'Signing in...' : 'Sign in with Google'),
+                label: Text(_busy ? 'auth.google.signingIn'.tr() : 'auth.google.signIn'.tr()),
                 onPressed: _busy ? null : _signIn,
               ),
 
@@ -114,9 +126,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       child: ToggleButtons(
                         isSelected: [!reg, reg],
                         onPressed: (i) => _isRegister.value = (i == 1),
-                        children: const [
-                          Padding(padding: EdgeInsets.all(8), child: Text('Sign in')),
-                          Padding(padding: EdgeInsets.all(8), child: Text('Register')),
+                        children: [
+                          Padding(padding: const EdgeInsets.all(8), child: Text('auth.tabs.signIn'.tr())),
+                          Padding(padding: const EdgeInsets.all(8), child: Text('auth.tabs.register'.tr())),
                         ],
                       ),
                     ),
@@ -124,20 +136,20 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     TextField(
                       controller: _emailCtrl,
                       keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(labelText: 'Email'),
+                      decoration: InputDecoration(labelText: 'auth.email'.tr()),
                     ),
                     const SizedBox(height: 8),
                     TextField(
                       controller: _passCtrl,
                       obscureText: true,
-                      decoration: const InputDecoration(labelText: 'Password'),
+                      decoration: InputDecoration(labelText: 'auth.password'.tr()),
                     ),
                     if (reg) ...[
                       const SizedBox(height: 8),
                       TextField(
                         controller: _confirmCtrl,
                         obscureText: true,
-                        decoration: const InputDecoration(labelText: 'Confirm password'),
+                        decoration: InputDecoration(labelText: 'auth.confirmPassword'.tr()),
                       ),
                     ],
                     const SizedBox(height: 12),
@@ -149,7 +161,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               if (_isRegister.value) {
                                 if (_passCtrl.text != _confirmCtrl.text) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Passwords do not match')),
+                                    SnackBar(content: Text('auth.errors.passwordsDontMatch'.tr())),
                                   );
                                   return;
                                 }
@@ -160,7 +172,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 await cred.user!.sendEmailVerification();
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Check your email to verify.')),
+                                    SnackBar(content: Text('auth.verifyEmail'.tr())),
                                   );
                                 }
                               } else {
@@ -181,10 +193,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               }
                             } on FirebaseAuthException catch (e) {
                               final msg = switch (e.code) {
-                                'email-already-in-use' => 'Email already in use',
-                                'invalid-email' => 'Invalid email',
-                                'weak-password' => 'Weak password (min 6 chars)',
-                                'user-not-found' || 'wrong-password' => 'Wrong email or password',
+                                'email-already-in-use' => tr('auth.errors.emailInUse'),
+                                'invalid-email' => tr('auth.errors.invalidEmail'),
+                                'weak-password' => tr('auth.errors.weakPassword'),
+                                'user-not-found' || 'wrong-password' => tr('auth.errors.wrongEmailOrPassword'),
                                 _ => e.message ?? e.code,
                               };
                               if (context.mounted) {
@@ -192,7 +204,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                               }
                             }
                           },
-                          child: Text(_isRegister.value ? 'Create account' : 'Sign in'),
+                          child: Text(_isRegister.value ? 'auth.createAccount'.tr() : 'auth.signIn'.tr()),
                         ),
                         const SizedBox(width: 12),
                         TextButton(
@@ -200,7 +212,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                             if (_emailCtrl.text.isEmpty) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text('Enter email first')),
+                                  SnackBar(content: Text('auth.errors.enterEmailFirst'.tr())),
                                 );
                               }
                               return;
@@ -209,11 +221,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                 .sendPasswordResetEmail(email: _emailCtrl.text.trim());
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Password reset email sent.')),
+                                SnackBar(content: Text('auth.resetSent'.tr())),
                               );
                             }
                           },
-                          child: const Text('Forgot password?'),
+                          child: Text('auth.forgot'.tr()),
                         ),
                       ],
                     ),

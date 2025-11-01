@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
+
 import '../../../../core/providers.dart';
 import '../../../../data/models.dart';
-import 'package:go_router/go_router.dart';
+import '../../../../core/app_actions.dart';
 
 class LabRequestConfirmPage extends ConsumerStatefulWidget {
   const LabRequestConfirmPage({super.key, required this.labId});
@@ -13,8 +16,7 @@ class LabRequestConfirmPage extends ConsumerStatefulWidget {
       _LabRequestConfirmPageState();
 }
 
-class _LabRequestConfirmPageState
-    extends ConsumerState<LabRequestConfirmPage> {
+class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
   final noteCtrl = TextEditingController();
   double _pickupInHours = 2;
 
@@ -22,17 +24,15 @@ class _LabRequestConfirmPageState
   Widget build(BuildContext context) {
     final repo = ref.watch(repoProvider);
     final user = ref.watch(currentUserProvider)!;
+
     final labMatches = repo.users.where((u) => u.id == widget.labId);
     if (labMatches.isEmpty) {
       return Scaffold(
         appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => context.pop(),
-          ),
-          title: const Text('Confirm Laboratory'),
+          title: Text('labs.title'.tr()),
+          actions: appActions(context, ref, includeInbox: true, includeMap: true, includeChat: true),
         ),
-        body: const Center(child: Text('Laboratory not found')),
+        body: Center(child: Text('labs.empty'.tr())),
       );
     }
     final lab = labMatches.first;
@@ -43,7 +43,8 @@ class _LabRequestConfirmPageState
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Confirm Laboratory'),
+        title: Text('labs.confirmTitle'.tr()),              // e.g. "Confirm Laboratory"
+        actions: appActions(context, ref, includeInbox: true, includeMap: true, includeChat: true),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -51,27 +52,24 @@ class _LabRequestConfirmPageState
           ListTile(
             leading: const Icon(Icons.science_outlined),
             title: Text(lab.name),
-            subtitle: Text([
-              if (lab.rating != null) '★ ${lab.rating!.toStringAsFixed(1)}',
-            ].join(' · ')),
+            subtitle: Text('★ ${lab.rating.toStringAsFixed(1)}'),
           ),
           const Divider(height: 24),
-          const Text('Case notes'),
+          Text('labs.caseNotes'.tr()),                      // "Case notes"
           const SizedBox(height: 8),
           TextField(
             controller: noteCtrl,
             minLines: 3,
             maxLines: 6,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              hintText:
-              'Notes for the lab (shade, tooth #, pickup details, etc.)',
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              hintText: 'labs.caseNotesHint'.tr(),          // "Shade, tooth #, pickup details..."
             ),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
-              const Text('Pickup in'),
+              Text('labs.pickupIn'.tr()),                   // "Pickup in"
               const SizedBox(width: 12),
               Expanded(
                 child: Slider(
@@ -88,21 +86,20 @@ class _LabRequestConfirmPageState
           const SizedBox(height: 16),
           FilledButton.icon(
             icon: const Icon(Icons.check),
-            label: const Text('Create Request'),
+            label: Text('labs.createRequest'.tr()),         // "Create Request"
             onPressed: () {
+              // NOTE: For lab flow you ideally want a LABWORK request.
+              // If your MockRepo already has `createDirectLabRequest(..., note: ...)`, use that.
+              // Temporary: use materials request with a synthetic item so note is saved.
               final id = repo.createMaterialsRequest(
                 dentistId: user.id,
                 items: [
-                  MaterialItem(
-                    'lab-${lab.id}', // id
-                    'Laboratory Case for ${lab.name}', // name
-                  ),
+                  MaterialItem('lab-${lab.id}', 'Laboratory Case for ${lab.name}'),
                 ],
-                maxDistanceKm: 0, // labs are direct, so distance doesn’t matter
-                note: noteCtrl.text.trim(), // ✅ include note
+                maxDistanceKm: 0,
+                note: noteCtrl.text.trim(),
               );
 
-              // Preserve precise back behavior
               final backTo = GoRouterState.of(context).uri.toString();
               context.push('/request/$id', extra: {'backTo': backTo});
             },

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-// Reuse your role switcher
-import '../auth/role_gate.dart' show showRoleSelectorSheet;
+import 'package:easy_localization/easy_localization.dart';
+import '../../core/app_actions.dart';
 
 class SupplierHomeScreen extends ConsumerWidget {
   const SupplierHomeScreen({super.key});
@@ -12,36 +11,36 @@ class SupplierHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Supplier'),
-        actions: [
-          IconButton(
-            tooltip: 'Switch role',
-            icon: const Icon(Icons.switch_account_outlined),
-            onPressed: () => showRoleSelectorSheet(context, ref),
-          ),
-        ],
+        title: Text('supplier.home.title'.tr()),
+        actions: appActions(
+          context,
+          ref,
+          includeInbox: true,
+          includeMap: true,
+          includeChat: true,
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           _Tile(
             icon: Icons.list_alt_outlined,
-            title: 'RFQ Feed',
-            subtitle: 'Open materials requests to bid on',
+            title: 'supplier.rfq.title'.tr(),
+            subtitle: 'supplier.rfq.subtitle'.tr(),
             onTap: () => context.push('/supplier/rfq'),
           ),
           const SizedBox(height: 12),
           _Tile(
             icon: Icons.inbox_outlined,
-            title: 'Requests Inbox',
-            subtitle: 'Accepted and in-progress orders',
-            onTap: () => context.push('/requests'),
+            title: 'inbox.title'.tr(),
+            subtitle: 'supplier.inbox.subtitle'.tr(),
+            onTap: () => context.push('/requests?mine=1'),
           ),
           const SizedBox(height: 12),
           _Tile(
             icon: Icons.storefront_outlined,
-            title: 'Catalog (Coming Soon)',
-            subtitle: 'Manage items, prices, availability',
+            title: 'supplier.catalog.title'.tr(),
+            subtitle: 'supplier.catalog.subtitle'.tr(),
             onTap: () {},
           ),
         ],

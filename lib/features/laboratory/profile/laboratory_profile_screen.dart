@@ -2,7 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/providers.dart';
+import 'package:go_router/go_router.dart';
+import 'package:easy_localization/easy_localization.dart';
+import '../../../core/app_actions.dart';
 import '../../../data/models.dart';
+
+// Expected i18n keys (en.json/tr.json):
+// lab.profile.title, lab.profile.editTip, lab.profile.editSoon,
+// lab.profile.about, lab.profile.noAbout,
+// lab.profile.priceList, lab.profile.price.zirconia, lab.profile.price.emax, lab.profile.price.nightGuard,
+// lab.profile.gallery, lab.profile.notFound, lab.profile.requestThisLab
 
 class LabProfileScreen extends ConsumerWidget {
   const LabProfileScreen({super.key, this.labId});
@@ -12,32 +21,36 @@ class LabProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
     final me = ref.watch(currentUserProvider);
-    AppUser? lab;
+    AppUser? _lab;
     if (labId == null) {
-      lab = me;
+      _lab = me;
     } else {
       final matches = repo.users.where((u) => u.id == labId && u.role == Role.lab);
-      lab = matches.isEmpty ? null : matches.first;
+      _lab = matches.isEmpty ? null : matches.first;
     }
 
-    if (lab == null) {
-      return const Scaffold(
-        body: Center(child: Text('Laboratory not found')),
+    if (_lab == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text('lab.profile.title'.tr())),
+        body: Center(child: Text('lab.profile.notFound'.tr())),
       );
     }
 
+    // Promote to non-null for the rest of the build method (safe due to early return)
+    final AppUser lab = _lab;
     final isMine = (me?.id == lab.id);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Laboratory Profile'),
+        title: Text('lab.profile.title'.tr()),
         actions: [
+          ...appActions(context, ref, includeInbox: true, includeMap: true, includeChat: true),
           if (isMine)
             IconButton(
-              tooltip: 'Edit (coming soon)',
+              tooltip: 'lab.profile.editTip'.tr(),
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Edit profile coming soon')),
+                  SnackBar(content: Text('lab.profile.editSoon'.tr())),
                 );
               },
               icon: const Icon(Icons.edit_outlined),
@@ -79,21 +92,21 @@ class LabProfileScreen extends ConsumerWidget {
           const SizedBox(height: 16),
 
           // About
-          Text('About', style: Theme.of(context).textTheme.titleMedium),
+          Text('lab.profile.about'.tr(), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          Text(lab.about?.isNotEmpty == true ? lab.about! : 'No description yet.'),
+          Text(lab.about?.isNotEmpty == true ? lab.about! : 'lab.profile.noAbout'.tr()),
           const SizedBox(height: 16),
 
           // Services / price list (demo)
-          Text('Price List (demo)', style: Theme.of(context).textTheme.titleMedium),
+          Text('lab.profile.priceList'.tr(), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          _PriceRow('Zirconia crown', '£120–£180'),
-          _PriceRow('E.max veneer', '£160–£220'),
-          _PriceRow('Night guard', '£70–£100'),
+          _PriceRow('lab.profile.price.zirconia'.tr(), '£120–£180'),
+          _PriceRow('lab.profile.price.emax'.tr(), '£160–£220'),
+          _PriceRow('lab.profile.price.nightGuard'.tr(), '£70–£100'),
           const SizedBox(height: 16),
 
           // Gallery (demo)
-          Text('Gallery (demo)', style: Theme.of(context).textTheme.titleMedium),
+          Text('lab.profile.gallery'.tr(), style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Wrap(
             spacing: 8,
@@ -116,13 +129,10 @@ class LabProfileScreen extends ConsumerWidget {
           if (!isMine)
             FilledButton.icon(
               onPressed: () {
-                // Jump back to the Dentist flow to request this lab (optional)
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Use Dentist > Request Laboratory to create a case.')),
-                );
+                context.push('/labs/${lab.id}/confirm');
               },
               icon: const Icon(Icons.biotech_outlined),
-              label: const Text('Request this Laboratory'),
+              label: Text('lab.profile.requestThisLab'.tr()),
             ),
         ],
       ),

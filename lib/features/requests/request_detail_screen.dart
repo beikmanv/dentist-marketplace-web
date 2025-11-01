@@ -8,6 +8,7 @@ import '../../core/providers.dart';   // repoProvider, currentUserProvider, requ
 import '../../data/models.dart';
 import '../chat/chat_dialog.dart';
 import '../map/map_screen.dart';
+import '../../core/app_actions.dart';
 
 String labelFor(LabCaseStage s) {
   switch (s) {
@@ -108,31 +109,18 @@ class RequestDetailScreen extends ConsumerWidget {
             },
           ),
           title: Text('${t('detail.title.prefix')}${r.id.substring(0, 6)}'),
-          actions: [
-            IconButton(
-              tooltip: 'Inbox',
-              icon: const Icon(Icons.inbox_outlined),
-              onPressed: () {
-                final backTo = GoRouterState.of(context).uri.toString();
-                context.push('/requests?mine=1', extra: {'backTo': backTo});
-              },
-            ),
-            IconButton(
-              tooltip: 'Map',
-              icon: const Icon(Icons.map),
-              onPressed: () => context.push('/map'),
-            ),
-            IconButton(
-              tooltip: 'Chat',
-              icon: const Icon(Icons.chat),
-              onPressed: () => context.push('/chat/${r.id}'),
-            ),
-          ],
-          bottom: const TabBar(
+          actions: appActions(
+            context,
+            ref,
+            includeInbox: true,
+            includeMap: true,
+            includeChat: true,
+          ),
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'Detaylar (Details)'),
-              Tab(text: 'Teklifler (Bids)'),
-              Tab(text: 'Dosyalar (Files)'),
+              Tab(text: t('detail.tabs.details')),
+              Tab(text: t('detail.tabs.bids')),
+              Tab(text: t('detail.tabs.files')),
             ],
           ),
         ),
@@ -177,7 +165,7 @@ class RequestDetailScreen extends ConsumerWidget {
                             const SnackBar(content: Text('Request accepted.')),
                           );
                         },
-                        child: const Text('Accept'),
+                        child: Text(t('action.accept')),
                       ),
                     if (r.status == RequestStatus.requested && r.targetId == user.id)
                       const SizedBox(width: 8),
@@ -190,7 +178,7 @@ class RequestDetailScreen extends ConsumerWidget {
                             const SnackBar(content: Text('Request declined.')),
                           );
                         },
-                        child: const Text('Decline'),
+                        child: Text(t('action.decline')),
                       ),
                   ],
                 ),
@@ -214,7 +202,7 @@ class RequestDetailScreen extends ConsumerWidget {
                     ),
                     _InfoBadge(
                       icon: Icons.flag,
-                      label: 'Durum (Status)',
+                      label: t('detail.status'),
                       value: _statusLabel(r.status),
                     ),
                     _InfoBadge(
@@ -227,7 +215,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 if (r.note != null && r.note!.trim().isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(
-                    'Note from Dentist',
+                    t('detail.noteFromDentist'),
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                   const SizedBox(height: 4),
@@ -381,9 +369,9 @@ class RequestDetailScreen extends ConsumerWidget {
             ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const Text(
-                  'Dosyalar (Files)',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                Text(
+                  t('detail.tabs.files'),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 8),
                 Card(

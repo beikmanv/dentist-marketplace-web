@@ -5,7 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/providers.dart';            // currentUserProvider, requestsProvider
 import '../../data/models.dart';                 // RequestItem, RequestStatus, RequestType
-import '../auth/role_gate.dart' show showRoleSelectorSheet;
+import '../../core/app_actions.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class LabHomeScreen extends ConsumerWidget {
   const LabHomeScreen({super.key});
@@ -32,19 +33,14 @@ class LabHomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Laboratory'),
-        actions: [
-          IconButton(
-            tooltip: 'Switch role',
-            icon: const Icon(Icons.switch_account_outlined),
-            onPressed: () => showRoleSelectorSheet(context, ref),
-          ),
-          IconButton(
-            tooltip: 'My profile',
-            icon: const Icon(Icons.person_outline),
-            onPressed: () => context.push('/laboratory/profile'),
-          ),
-        ],
+        title: Text('lab.home.title'.tr()),
+        actions: appActions(
+          context,
+          ref,
+          includeInbox: true,
+          includeMap: true,
+          includeChat: true,
+        ),
       ),
       body: Center(
         child: ConstrainedBox(
@@ -56,7 +52,9 @@ class LabHomeScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  me != null ? 'Welcome, ${me.name}' : 'Not signed in',
+                  me != null
+                      ? 'lab.home.welcome'.tr(namedArgs: {'name': me.name})
+                      : 'lab.home.notSignedIn'.tr(),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
@@ -64,26 +62,28 @@ class LabHomeScreen extends ConsumerWidget {
 
                 _BigCard(
                   icon: Icons.inbox_outlined,
-                  title: 'Inbox',
-                  subtitle:
-                  pendingCount > 0 ? 'New requests: $pendingCount' : 'No new requests',
-                  onTap: () => context.push('/laboratory/inbox'),
+                  title: 'lab.home.inbox.title'.tr(),
+                  subtitle: pendingCount > 0
+                      ? 'lab.home.inbox.new'.tr(namedArgs: {'count': pendingCount.toString()})
+                      : 'lab.home.inbox.empty'.tr(),
+                  onTap: () => context.push('/requests?lab=1'),
                 ),
                 const SizedBox(height: 12),
 
                 _BigCard(
                   icon: Icons.view_kanban,
-                  title: 'Requests board',
-                  subtitle:
-                  activeCount > 0 ? 'Active requests: $activeCount' : 'No active requests',
-                  onTap: () => context.push('/laboratory/requests'),
+                  title: 'lab.home.board.title'.tr(),
+                  subtitle: activeCount > 0
+                      ? 'lab.home.board.active'.tr(namedArgs: {'count': activeCount.toString()})
+                      : 'lab.home.board.empty'.tr(),
+                  onTap: () => context.push('/requests?lab=1'),
                 ),
                 const SizedBox(height: 12),
 
                 _BigCard(
                   icon: Icons.person_outline,
-                  title: 'Profile',
-                  subtitle: 'About, rating, sample work',
+                  title: 'lab.home.profile.title'.tr(),
+                  subtitle: 'lab.home.profile.subtitle'.tr(),
                   onTap: () => context.push('/laboratory/profile'),
                 ),
               ],

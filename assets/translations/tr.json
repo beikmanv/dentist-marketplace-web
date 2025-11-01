@@ -12,29 +12,48 @@
     }
   },
 
+  "confirm": {
+    "title": "Malzemeleri Onayla",
+    "distanceTitle": "Azami mesafe (km)",
+    "post": "Talep Gönder",
+    "empty": "Henüz ürün seçilmedi."
+  },
+  "distance": {
+    "20km": "20 km",
+    "city": "Aynı şehir",
+    "nation": "Tüm ülke"
+  },
+
   "inbox": {
     "title": "Talep Gelen Kutusu",
     "empty": "Henüz talep yok",
     "emptyLab": "Henüz laboratuvar talebi yok",
     "createDemo": "Demo talep oluştur",
     "materialOrder": "Malzeme Siparişi",
-    "requestLab": "Laboratuvar Talebi"
+    "requestLab": "Laboratuvar Talebi",
+    "new": "Yeni Talep"
   },
 
   "detail": {
-    "title": { "prefix": "detail.title.prefix" },
+    "title": { "prefix": "Detaylar - " },
     "dentist": "Diş hekimi",
-    "radius": "detail.radius",
-    "materials": "detail.materials",
+    "radius": "Mesafe",
+    "materials": "Malzemeler",
     "bids": "Teklifler",
-    "accepted": "Kabul edildi",
-    "noteFromDentist": "Diş hekiminden not"
+    "accepted": "Kabul Edildi",
+    "noteFromDentist": "Diş hekiminden not",
+    "tab": {
+      "details": "Detaylar",
+      "bids": "Teklifler",
+      "chat": "Sohbet",
+      "map": "Harita"
+    }
   },
 
   "status": {
-    "requested": "status.requested",
-    "accepted": "status.accepted",
-    "completed": "status.completed"
+    "requested": "Talep Edildi",
+    "accepted": "Kabul Edildi",
+    "completed": "Tamamlandı"
   },
 
   "stage": {
@@ -45,13 +64,19 @@
   },
 
   "action": {
-    "map": "action.map",
-    "chat": "action.chat",
+    "map": "Harita",
+    "chat": "Sohbet",
     "accept": "Kabul Et",
     "decline": "Reddet",
     "send": "Gönder",
     "markCompleted": "Tamamlandı İşaretle",
-    "completed": "Tamamlandı"
+    "completed": "Tamamlandı",
+    "cancel": "İptal Et",
+    "edit": "Düzenle",
+    "create": "Oluştur",
+    "refresh": "Yenile",
+    "language": "Dil",
+    "switchRole": "Rol değiştir"
   },
 
   "bid": {
@@ -61,7 +86,12 @@
 
   "snack": {
     "requestPosted": "Talep oluşturuldu.",
-    "bidSent": "Teklif gönderildi."
+    "bidSent": "Teklif gönderildi.",
+    "requestCancelled": "Talep iptal edildi.",
+    "requestUpdated": "Talep güncellendi.",
+    "bidAccepted": "Teklif kabul edildi.",
+    "bidDeclined": "Teklif reddedildi.",
+    "imageLoaded": "Görsel yüklendi."
   },
 
   "materials": {
@@ -72,6 +102,49 @@
     "distance": "Azami mesafe (km)",
     "city": "Aynı şehir",
     "nationwide": "Tüm ülke",
-    "post": "Talep Gönder"
+    "post": "Talep Gönder",
+    "confirm": "Onayla"
+  },
+
+  "labs": {
+    "listTitle": "Laboratuvarlar",
+    "confirmTitle": "Laboratuvarı Onayla",
+    "searchPlaceholder": "Laboratuvar ara",
+    "noResults": "Laboratuvar bulunamadı",
+    "caseNotesHint": "Vaka notlarını buraya girin"
+  },
+
+  "labConfirm": {
+    "caseNotes": "Vaka notları",
+    "pickupIn": "Teslim alma süresi",
+    "create": "Talep Oluştur",
+    "notFound": "Laboratuvar bulunamadı"
+  },
+
+  "actions": {
+    "language": "Dil",
+    "switchRole": "Rol değiştir",
+    "map": "Harita",
+    "chat": "Sohbet",
+    "inbox": "Gelen Kutusu"
+  },
+
+  "heroImage": {
+    "title": "Kahraman görseli",
+    "paste": "Görsel URL’sini veya varlık yolunu yapıştırın",
+    "upload": "Cihazdan yükle",
+    "use": "Görseli kullan",
+    "clear": "Temizle",
+    "cancel": "İptal",
+    "loaded": "Görsel yüklendi",
+    "noImage": "Görsel seçilmedi",
+    "readError": "Görsel verisi okunamadı",
+    "pickFailed": "Görsel seçme başarısız: {0}"
+  },
+
+  "hero": {
+    "welcome": "Diş Pazaryeri'ne Hoşgeldiniz",
+    "description": "Diş hekimleri, tedarikçiler ve laboratuvarlar için tek platform.",
+    "getStarted": "Başlayın"
   }
 }

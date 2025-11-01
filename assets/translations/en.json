@@ -12,29 +12,51 @@
     }
   },
 
+  "confirm": {
+    "title": "Confirm Materials",
+    "distanceTitle": "Max distance (km)",
+    "post": "Post Request",
+    "empty": "No items selected."
+  },
+  "distance": {
+    "20km": "20 km",
+    "city": "Same city",
+    "nation": "Nationwide"
+  },
+
   "inbox": {
     "title": "Requests Inbox",
     "empty": "No requests yet",
     "emptyLab": "No lab requests yet",
     "createDemo": "Create demo request",
     "materialOrder": "Material Order",
-    "requestLab": "Request Laboratory"
+    "requestLab": "Request Laboratory",
+    "new": "New Request",
+    "filter": {
+      "mine": "My requests",
+      "lab": "Lab requests"
+    }
   },
 
   "detail": {
-    "title": { "prefix": "detail.title.prefix" },
+    "title": { "prefix": "Request" },
     "dentist": "Dentist",
-    "radius": "detail.radius",
-    "materials": "detail.materials",
+    "radius": "Radius: {0} km",
+    "materials": "Materials",
     "bids": "Bids",
     "accepted": "Accepted",
-    "noteFromDentist": "Note from Dentist"
+    "noteFromDentist": "Note from Dentist",
+    "tab": {
+      "details": "Details",
+      "bids": "Bids",
+      "files": "Files"
+    }
   },
 
   "status": {
-    "requested": "status.requested",
-    "accepted": "status.accepted",
-    "completed": "status.completed"
+    "requested": "Requested",
+    "accepted": "Accepted",
+    "completed": "Completed"
   },
 
   "stage": {
@@ -45,23 +67,33 @@
   },
 
   "action": {
-    "map": "action.map",
-    "chat": "action.chat",
+    "map": "Map",
+    "chat": "Chat",
     "accept": "Accept",
     "decline": "Decline",
     "send": "Send",
     "markCompleted": "Mark Completed",
-    "completed": "Completed"
+    "completed": "Completed",
+    "inbox": "Inbox",
+    "language": "Language",
+    "switchRole": "Switch role",
+    "viewProfile": "View Profile",
+    "openInbox": "Open Inbox"
   },
 
   "bid": {
     "price": "Price",
-    "eta": "ETA"
+    "eta": "ETA",
+    "minPriceWarning": "Minimum total price is £{0}."
   },
 
   "snack": {
     "requestPosted": "Request posted.",
-    "bidSent": "Bid sent."
+    "bidSent": "Bid sent.",
+    "imageLoaded": "Image loaded",
+    "noImageSelected": "No image selected",
+    "imageReadError": "Could not read image data",
+    "imagePickFailed": "Image pick failed: {0}"
   },
 
   "materials": {
@@ -72,6 +104,62 @@
     "distance": "Max distance (km)",
     "city": "Same city",
     "nationwide": "Nationwide",
-    "post": "Post Request"
+    "post": "Post Request",
+    "confirm": {
+      "title": "Confirm Materials",
+      "distanceTitle": "Max distance (km)",
+      "post": "Post Request",
+      "city": "Same city",
+      "nationwide": "Nationwide"
+    }
+  },
+
+  "labs": {
+    "title": "Laboratories",
+    "confirmTitle": "Confirm Laboratory",
+    "caseNotes": "Case notes",
+    "caseNotesHint": "Notes for the lab (shade, tooth #, pickup details, etc.)",
+    "pickupIn": "Pickup in",
+    "createRequest": "Create Request",
+    "notFound": "Laboratory not found",
+    "profile": {
+      "servicesPrices": "Services / Prices",
+      "portfolio": "Portfolio"
+    }
+  },
+
+  "supplier": {
+    "homeTitle": "Supplier Home",
+    "rfqFeedTitle": "RFQ Feed",
+    "rfqEmpty": "No RFQs nearby",
+    "offer": {
+      "price": "Price",
+      "eta": "ETA",
+      "send": "Send Offer"
+    }
+  },
+
+  "chat": {
+    "title": "Chat",
+    "messageHint": "Message..."
+  },
+
+  "map": {
+    "title": "Map",
+    "viewOnMap": "View on Map"
+  },
+
+  "hero": {
+    "sheetTitle": "Hero image",
+    "pasteUrlOrAsset": "Paste image URL or asset path",
+    "upload": "Upload from device",
+    "useImage": "Use image",
+    "clear": "Clear",
+    "cancel": "Cancel"
+  },
+
+  "common": {
+    "loading": "Loading…",
+    "error": "Error: {0}"
   }
 }

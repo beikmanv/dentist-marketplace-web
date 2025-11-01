@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models.dart';
 import '../data/mock_repo.dart' hide LabCaseStage; // use the enum from models.dart only
+import 'package:flutter/material.dart' show Locale;
 
 /// Single source of truth for our in-memory repo
 final repoProvider = Provider<MockRepo>((ref) => MockRepo());
@@ -70,3 +71,6 @@ final labCaseStageProvider = Provider.family<LabCaseStage, String>((ref, request
   final repo = ref.read(repoProvider);
   return repo.labCaseStageOf(requestId);
 });
+
+// Current UI locale (kept in sync by app_actions)
+final localeProvider = StateProvider<Locale>((ref) => const Locale('en'));
