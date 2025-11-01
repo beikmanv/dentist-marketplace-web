@@ -5,24 +5,63 @@
       "title": "Connect dentists, suppliers, and labs",
       "subtitle": "Post requests, receive bids, chat, track locations, and complete orders — all in one place."
     },
-    "cta": {
-      "getStarted": "Get Started",
-      "viewRequests": "View Requests"
-    },
     "card": {
       "material": { "title": "Material Order", "subtitle": "Select materials, set distance, post request" },
-      "lab":      { "title": "Laboratory Request", "subtitle": "Send impression / lab work" },
+      "laboratory": { "title": "Laboratory Request", "subtitle": "Send impression / lab work" },
       "requests": { "title": "My Requests", "subtitle": "Track status, chat, map" }
     }
   },
-  "newRequest": {
-    "title": "New Request",
-    "selectMaterials": "Select materials",
-    "maxDistance": "Max distance (km)",
-    "post": "Post Request"
+
+  "inbox": {
+    "title": "Requests Inbox",
+    "empty": "No requests yet",
+    "emptyLab": "No lab requests yet",
+    "createDemo": "Create demo request",
+    "materialOrder": "Material Order",
+    "requestLab": "Request Laboratory"
   },
+
+  "detail": {
+    "title": { "prefix": "detail.title.prefix" },
+    "dentist": "Dentist",
+    "radius": "detail.radius",
+    "materials": "detail.materials",
+    "bids": "Bids",
+    "accepted": "Accepted",
+    "noteFromDentist": "Note from Dentist"
+  },
+
+  "status": {
+    "requested": "status.requested",
+    "accepted": "status.accepted",
+    "completed": "status.completed"
+  },
+
+  "stage": {
+    "pickup": "Pickup",
+    "inDesign": "In Design",
+    "ready": "Ready",
+    "delivered": "Delivered"
+  },
+
+  "action": {
+    "map": "action.map",
+    "chat": "action.chat",
+    "accept": "Accept",
+    "decline": "Decline",
+    "send": "Send",
+    "markCompleted": "Mark Completed",
+    "completed": "Completed"
+  },
+
+  "bid": {
+    "price": "Price",
+    "eta": "ETA"
+  },
+
   "snack": {
-    "requestPosted": "Request posted."
+    "requestPosted": "Request posted.",
+    "bidSent": "Bid sent."
   },
 
   "materials": {
@@ -35,5 +74,4 @@
     "nationwide": "Nationwide",
     "post": "Post Request"
   }
-
 }

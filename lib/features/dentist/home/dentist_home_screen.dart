@@ -9,6 +9,7 @@ import 'package:easy_localization/easy_localization.dart';
 import '../../../core/providers.dart';
 import '../../../data/models.dart';
 import '../../auth/role_gate.dart' show showRoleSelectorSheet;
+import '../../../core/app_actions.dart';
 
 class DentistHomeScreen extends ConsumerWidget {
   const DentistHomeScreen({super.key});
@@ -21,22 +22,13 @@ class DentistHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('home.title'.tr()),
-        actions: [
-          // language switch (kept as-is)
-          PopupMenuButton<Locale>(
-            icon: const Icon(Icons.language),
-            onSelected: (loc) => context.setLocale(loc),
-            itemBuilder: (_) => const [
-              PopupMenuItem(value: Locale('tr'), child: Text('Türkçe')),
-              PopupMenuItem(value: Locale('en'), child: Text('English')),
-            ],
-          ),
-          IconButton(
-            tooltip: 'Switch role',
-            icon: const Icon(Icons.switch_account_outlined),
-            onPressed: () => showRoleSelectorSheet(context, ref),
-          ),
-        ],
+        actions: appActions(
+          context,
+          ref,
+          includeInbox: true,
+          includeMap: true,
+          includeChat: true,
+        ),
       ),
       body: ListView(
         padding: const EdgeInsets.all(24),

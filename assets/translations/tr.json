@@ -5,24 +5,63 @@
       "title": "Diş hekimi, tedarikçi ve laboratuvarı bağlayın",
       "subtitle": "Tek yerden talep gönderin, teklifler alın, sohbet edin, konum takibi yapın ve siparişi tamamlayın."
     },
-    "cta": {
-      "getStarted": "Başla",
-      "viewRequests": "Talepleri Görüntüle"
-    },
     "card": {
       "material": { "title": "Malzeme Siparişi", "subtitle": "Malzeme seç, mesafe belirle, talep oluştur" },
-      "lab":      { "title": "Laboratuvar Talebi", "subtitle": "İzlenim gönder / laboratuvar işi" },
+      "laboratory": { "title": "Laboratuvar Talebi", "subtitle": "İzlenim gönder / laboratuvar işi" },
       "requests": { "title": "Taleplerim", "subtitle": "Durum takibi, sohbet, harita" }
     }
   },
-  "newRequest": {
-    "title": "Yeni Talep",
-    "selectMaterials": "Malzemeleri seç",
-    "maxDistance": "Azami mesafe (km)",
-    "post": "Talep Gönder"
+
+  "inbox": {
+    "title": "Talep Gelen Kutusu",
+    "empty": "Henüz talep yok",
+    "emptyLab": "Henüz laboratuvar talebi yok",
+    "createDemo": "Demo talep oluştur",
+    "materialOrder": "Malzeme Siparişi",
+    "requestLab": "Laboratuvar Talebi"
   },
+
+  "detail": {
+    "title": { "prefix": "detail.title.prefix" },
+    "dentist": "Diş hekimi",
+    "radius": "detail.radius",
+    "materials": "detail.materials",
+    "bids": "Teklifler",
+    "accepted": "Kabul edildi",
+    "noteFromDentist": "Diş hekiminden not"
+  },
+
+  "status": {
+    "requested": "status.requested",
+    "accepted": "status.accepted",
+    "completed": "status.completed"
+  },
+
+  "stage": {
+    "pickup": "Teslim Alma",
+    "inDesign": "Tasarımda",
+    "ready": "Hazır",
+    "delivered": "Teslim Edildi"
+  },
+
+  "action": {
+    "map": "action.map",
+    "chat": "action.chat",
+    "accept": "Kabul Et",
+    "decline": "Reddet",
+    "send": "Gönder",
+    "markCompleted": "Tamamlandı İşaretle",
+    "completed": "Tamamlandı"
+  },
+
+  "bid": {
+    "price": "Fiyat",
+    "eta": "Tahmini Süre"
+  },
+
   "snack": {
-    "requestPosted": "Talep oluşturuldu."
+    "requestPosted": "Talep oluşturuldu.",
+    "bidSent": "Teklif gönderildi."
   },
 
   "materials": {
@@ -35,5 +74,4 @@
     "nationwide": "Tüm ülke",
     "post": "Talep Gönder"
   }
-
 }
