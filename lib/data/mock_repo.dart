@@ -5,6 +5,19 @@ import 'models.dart';
 import 'materials_loader.dart';
 
 class MockRepo {
+  // Maps a lab case stage to a high-level RequestStatus (for dentist timeline)
+  RequestStatus _statusForStage(LabCaseStage s) {
+    switch (s) {
+      case LabCaseStage.pickup:
+        return RequestStatus.accepted;   // accepted and awaiting pickup
+      case LabCaseStage.inDesign:
+        return RequestStatus.inProgress;
+      case LabCaseStage.ready:
+        return RequestStatus.ready;
+      case LabCaseStage.delivered:
+        return RequestStatus.delivered;
+    }
+  }
   // ---------------- Core state ----------------
   final _uuid = const Uuid();
   final Map<String, LabCaseStage> _labStages = {};
@@ -132,6 +145,19 @@ class MockRepo {
     required double price,
     required String eta,
   }) {
+    final req = _requests.firstWhere(
+      (r) => r.id == requestId,
+      orElse: () => throw ArgumentError('Request not found'),
+    );
+
+    // Guard: only suppliers can bid on MATERIALS requests that are still open/requested.
+    if (req.type != RequestType.materials) {
+      throw StateError('Cannot bid on non-materials requests');
+    }
+    if (req.status != RequestStatus.requested) {
+      throw StateError('Request is not open for bids');
+    }
+
     _bids.add(Bid(
       id: _uuid.v4(),
       requestId: requestId,
@@ -146,7 +172,17 @@ class MockRepo {
   void acceptBid(String requestId, String supplierId) {
     final idx = _requests.indexWhere((r) => r.id == requestId);
     if (idx == -1) return;
-    _requests[idx] = _requests[idx].copyWith(
+
+    final req = _requests[idx];
+    // Guard: only MATERIALS flow can accept a supplier; labwork must not come here.
+    if (req.type != RequestType.materials) {
+      throw StateError('acceptBid is only valid for materials requests');
+    }
+    if (req.status != RequestStatus.requested) {
+      throw StateError('Request is not open for acceptance');
+    }
+
+    _requests[idx] = req.copyWith(
       acceptedSupplierId: supplierId,
       status: RequestStatus.accepted,
     );
@@ -178,16 +214,46 @@ class MockRepo {
     return id;
   }
 
-  /// Lab accepts a labwork request that targets it.
+  /// Back-compat: accepts the lab request by its targeted lab.
+  /// Use [acceptLabRequestBy] when you have the current lab id explicitly.
   void acceptLabRequest(String requestId) {
     final i = _requests.indexWhere(
-          (r) => r.id == requestId && r.type == RequestType.labwork,
+      (r) => r.id == requestId && r.type == RequestType.labwork,
     );
     if (i == -1) return;
+
     final labId = _requests[i].targetId;
+    if (labId == null) {
+      throw StateError('Lab request has no target lab');
+    }
+
+    // Initialize lab case stage as "pickup" and set high-level status to accepted.
+    _labStages[requestId] = LabCaseStage.pickup;
     _requests[i] = _requests[i].copyWith(
       acceptedSupplierId: labId,
-      status: RequestStatus.accepted,
+      status: _statusForStage(LabCaseStage.pickup),
+    );
+  }
+
+  /// Explicit accept with guard: only the targeted lab can accept.
+  void acceptLabRequestBy({required String requestId, required String labId}) {
+    final i = _requests.indexWhere(
+      (r) => r.id == requestId && r.type == RequestType.labwork,
+    );
+    if (i == -1) throw ArgumentError('Lab request not found');
+
+    final req = _requests[i];
+    if (req.targetId != labId) {
+      throw StateError('This lab is not the target for the request');
+    }
+    if (req.status != RequestStatus.requested) {
+      throw StateError('Request is not in a state that can be accepted');
+    }
+
+    _labStages[requestId] = LabCaseStage.pickup;
+    _requests[i] = req.copyWith(
+      acceptedSupplierId: labId,
+      status: _statusForStage(LabCaseStage.pickup),
     );
   }
 
@@ -236,6 +302,51 @@ class MockRepo {
         maxDistanceKm: maxDistanceKm,
       );
     }
+  }
+
+  // ---------------- Role-aware feeds (used by Week 2 UI) ----------------
+
+  /// Supplier RFQ feed: only materials requests that are open (not yet accepted).
+  List<RequestItem> supplierRfqFeed({required String supplierId}) {
+    return _requests
+        .where((r) =>
+            r.type == RequestType.materials &&
+            r.status == RequestStatus.requested &&
+            r.acceptedSupplierId == null)
+        .toList();
+  }
+
+  /// Supplier Orders (after a dentist accepts that supplier's offer).
+  List<RequestItem> supplierOrders({required String supplierId}) {
+    return _requests
+        .where((r) =>
+            r.type == RequestType.materials &&
+            r.acceptedSupplierId == supplierId &&
+            r.status != RequestStatus.completed)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  /// Lab Inbox: labwork requests that target this lab and are awaiting acceptance.
+  List<RequestItem> labInbox({required String labId}) {
+    return _requests
+        .where((r) =>
+            r.type == RequestType.labwork &&
+            r.targetId == labId &&
+            r.status == RequestStatus.requested)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  /// Lab Cases Board: labwork assigned to this lab and not yet completed.
+  List<RequestItem> labCases({required String labId}) {
+    return _requests
+        .where((r) =>
+            r.type == RequestType.labwork &&
+            r.targetId == labId &&
+            r.status != RequestStatus.completed)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   }
 
   // ---------------- Demo seed ----------------
@@ -330,5 +441,11 @@ class MockRepo {
   /// Update the stage for a lab case.
   void updateLabCaseStage(String requestId, LabCaseStage stage) {
     _labStages[requestId] = stage;
+    final i = _requests.indexWhere(
+      (r) => r.id == requestId && r.type == RequestType.labwork,
+    );
+    if (i != -1) {
+      _requests[i] = _requests[i].copyWith(status: _statusForStage(stage));
+    }
   }
 }

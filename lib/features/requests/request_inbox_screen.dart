@@ -15,26 +15,22 @@ class RequestsInboxScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
     final user = ref.watch(currentUserProvider)!;
-    final requests = repo.requests;
 
-    // Role-based filtering
+    // Role-aware feeds from repo (prevents labs seeing supplier RFQs and vice versa)
     List<RequestItem> visible;
-    if (user.role == Role.dentist) {
-      // Dentist: only their own requests
-      visible = requests.where((r) => r.dentistId == user.id).toList();
-    } else if (user.role == Role.lab) {
-      // Laboratory: show lab-type requests (or requested ones if lab type not modeled yet)
-      visible = requests
-      // If you have RequestType.lab -> use that; otherwise keep the status filter as a fallback
-      //.where((r) => r.type == RequestType.lab)
-          .where((r) => r.status == RequestStatus.requested)
-          .toList();
-    } else {
-      // Supplier: open materials RFQs (requested)
-      visible = requests
-      // If you want only materials, add: .where((r) => r.type == RequestType.materials)
-          .where((r) => r.status == RequestStatus.requested)
-          .toList();
+    switch (user.role) {
+      case Role.dentist:
+        // Dentist: only their own requests (any kind)
+        visible = repo.requests.where((r) => r.dentistId == user.id).toList();
+        break;
+      case Role.lab:
+        // Lab: only labwork requests targeting this lab and awaiting acceptance
+        visible = repo.labInbox(labId: user.id);
+        break;
+      case Role.supplier:
+        // Supplier: open, unassigned materials RFQs
+        visible = repo.supplierRfqFeed(supplierId: user.id);
+        break;
     }
 
     visible.sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -86,20 +82,27 @@ class RequestsInboxScreen extends ConsumerWidget {
           : null,
 
       body: visible.isEmpty
-          ? _EmptyInbox(
-        onMaterial: () => context.push('/material/new'),
-        onLab: () => context.push('/labs'),
-        onDemo: () {
-          // Optional: quick demo to land on detail immediately
-          final id = repo.createMaterialsRequest(
-            dentistId: user.id,
-            items: [MaterialItem('demo-gi-cement', 'Glass Ionomer Cement')],
-            maxDistanceKm: 20,
-          );
-          final backTo = GoRouterState.of(context).uri.toString();
-          context.push('/request/$id', extra: {'backTo': backTo});
-        },
-      )
+          ? (user.role == Role.dentist
+              ? _EmptyInbox(
+                  onMaterial: () => context.push('/material/new'),
+                  onLab: () => context.push('/labs'),
+                  onDemo: () {
+                    // Optional: quick demo to land on detail immediately
+                    final id = repo.createMaterialsRequest(
+                      dentistId: user.id,
+                      items: [MaterialItem('demo-gi-cement', 'Glass Ionomer Cement')],
+                      maxDistanceKm: 20,
+                    );
+                    final backTo = GoRouterState.of(context).uri.toString();
+                    context.push('/request/$id', extra: {'backTo': backTo});
+                  },
+                )
+              : Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text('requestsInbox.noRequestsYet'.tr()),
+                  ),
+                ))
           : ListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: visible.length,
