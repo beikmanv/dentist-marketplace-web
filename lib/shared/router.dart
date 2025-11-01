@@ -115,6 +115,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/laboratory/requests', builder: (_, __) => const RequestsInboxScreen()),
 
 
+
+
     ],
     
     

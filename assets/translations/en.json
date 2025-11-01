@@ -3,7 +3,15 @@
     "title": "Dental Marketplace",
     "hero": {
       "title": "Connect dentists, suppliers, and labs",
-      "subtitle": "Post requests, receive bids, chat, track locations, and complete orders — all in one place."
+      "subtitle": "Post requests, receive bids, chat, track locations, and complete orders — all in one place.",
+      "sheet": {
+        "title": "Hero image",
+        "inputLabel": "Paste image URL or asset path",
+        "inputHint": "https://... or assets/images/hero.png",
+        "upload": "Upload from device",
+        "use": "Use image",
+        "clear": "Clear"
+      }
     },
     "card": {
       "material": { "title": "Material Order", "subtitle": "Select materials, set distance, post request" },
@@ -12,16 +20,22 @@
     }
   },
 
-  "confirm": {
-    "title": "Confirm Materials",
-    "distanceTitle": "Max distance (km)",
-    "post": "Post Request",
-    "empty": "No items selected."
+  "action": {
+    "map": "Map",
+    "chat": "Chat",
+    "inbox": "Inbox",
+    "language": "Language",
+    "switchRole": "Switch Role",
+    "accept": "Accept",
+    "decline": "Decline",
+    "send": "Send",
+    "markCompleted": "Mark Completed",
+    "completed": "Completed"
   },
-  "distance": {
-    "20km": "20 km",
-    "city": "Same city",
-    "nation": "Nationwide"
+
+  "common": {
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
 
   "inbox": {
@@ -30,33 +44,43 @@
     "emptyLab": "No lab requests yet",
     "createDemo": "Create demo request",
     "materialOrder": "Material Order",
-    "requestLab": "Request Laboratory",
-    "new": "New Request",
-    "filter": {
-      "mine": "My requests",
-      "lab": "Lab requests"
-    }
+    "requestLab": "Request Laboratory"
+  },
+
+  "requestsInbox": {
+    "title": "Requests Inbox",
+    "noRequestsYet": "No requests yet",
+    "createDemoRequest": "Create demo request",
+    "newRequest": "New Request",
+    "materialOrder": "Material Order",
+    "materialOrderSubtitle": "Select items and post your material request",
+    "requestLaboratory": "Request Laboratory",
+    "requestLaboratorySubtitle": "Send lab work such as crowns or dentures",
+    "deleteRequestTitle": "Delete request?",
+    "deleteRequestContent": "This will permanently remove the request.",
+    "materials": "Materials",
+    "by": "By"
   },
 
   "detail": {
-    "title": { "prefix": "Request" },
-    "dentist": "Dentist",
-    "radius": "Radius: {0} km",
-    "materials": "Materials",
-    "bids": "Bids",
-    "accepted": "Accepted",
-    "noteFromDentist": "Note from Dentist",
-    "tab": {
+    "title": { "prefix": "Details - " },
+    "tabs": {
       "details": "Details",
       "bids": "Bids",
       "files": "Files"
-    }
+    },
+    "dentist": "Dentist",
+    "radius": "Radius",
+    "materials": "Materials",
+    "bids": "Bids",
+    "accepted": "Accepted",
+    "noteFromDentist": "Note from Dentist"
   },
 
   "status": {
-    "requested": "Requested",
-    "accepted": "Accepted",
-    "completed": "Completed"
+    "requested": "REQUESTED",
+    "accepted": "ACCEPTED",
+    "completed": "COMPLETED"
   },
 
   "stage": {
@@ -66,100 +90,125 @@
     "delivered": "Delivered"
   },
 
-  "action": {
-    "map": "Map",
-    "chat": "Chat",
-    "accept": "Accept",
-    "decline": "Decline",
-    "send": "Send",
-    "markCompleted": "Mark Completed",
-    "completed": "Completed",
-    "inbox": "Inbox",
-    "language": "Language",
-    "switchRole": "Switch role",
-    "viewProfile": "View Profile",
-    "openInbox": "Open Inbox"
-  },
-
   "bid": {
     "price": "Price",
-    "eta": "ETA",
-    "minPriceWarning": "Minimum total price is £{0}."
+    "eta": "ETA"
   },
 
   "snack": {
     "requestPosted": "Request posted.",
     "bidSent": "Bid sent.",
+    "openRequestToChat": "Open the request to start chat",
+    "noImage": "No image selected",
     "imageLoaded": "Image loaded",
-    "noImageSelected": "No image selected",
-    "imageReadError": "Could not read image data",
-    "imagePickFailed": "Image pick failed: {0}"
+    "readError": "Could not read image data",
+    "pickFailed": "Image pick failed: {0}"
   },
 
   "materials": {
     "selectTitle": "Material Order",
     "goToCart": "Go to Cart / Confirm",
     "loadError": "Could not load catalog: {0}",
-    "confirmTitle": "Confirm Request",
-    "distance": "Max distance (km)",
-    "city": "Same city",
-    "nationwide": "Nationwide",
-    "post": "Post Request",
+
     "confirm": {
-      "title": "Confirm Materials",
+      "title": "Confirm",
       "distanceTitle": "Max distance (km)",
-      "post": "Post Request",
+      "distance": "Max distance (km)",
       "city": "Same city",
-      "nationwide": "Nationwide"
+      "nationwide": "Nationwide",
+      "post": "Confirm & Post"
+    },
+
+    "distance": {
+      "20km": "20 km",
+      "city": "Same City",
+      "nation": "Nationwide"
     }
   },
 
   "labs": {
-    "title": "Laboratories",
-    "confirmTitle": "Confirm Laboratory",
+    "title": "Confirm Laboratory",
     "caseNotes": "Case notes",
     "caseNotesHint": "Notes for the lab (shade, tooth #, pickup details, etc.)",
     "pickupIn": "Pickup in",
-    "createRequest": "Create Request",
-    "notFound": "Laboratory not found",
+    "createRequest": "Create Request"
+  },
+
+  "lab": {
+    "home": {
+      "title": "Laboratory",
+      "welcome": "Welcome",
+      "inbox": {
+        "title": "Requests Inbox",
+        "subtitle": "Incoming requests for your lab",
+        "empty": "No lab requests yet"
+      },
+      "board": {
+        "title": "Job Board",
+        "subtitle": "All open cases near you",
+        "empty": "No jobs yet"
+      },
+      "profile": {
+        "title": "Profile",
+        "subtitle": "Your public lab profile"
+      }
+    },
     "profile": {
-      "servicesPrices": "Services / Prices",
-      "portfolio": "Portfolio"
+      "title": "Lab Profile",
+      "about": "About",
+      "priceList": "Services / Prices",
+      "price": {
+        "zirconia": "Zirconia crown",
+        "emax": "E.MAX crown",
+        "nightGuard": "Night guard"
+      },
+      "gallery": "Gallery"
     }
   },
 
   "supplier": {
-    "homeTitle": "Supplier Home",
-    "rfqFeedTitle": "RFQ Feed",
-    "rfqEmpty": "No RFQs nearby",
-    "offer": {
-      "price": "Price",
-      "eta": "ETA",
-      "send": "Send Offer"
+    "home": {
+      "title": "Supplier",
+      "rfq": {
+        "title": "RFQ Feed",
+        "subtitle": "Nearby requests to quote"
+      },
+      "inbox": {
+        "title": "Requests Inbox",
+        "subtitle": "Your requests and messages"
+      },
+      "catalog": {
+        "title": "Catalog",
+        "subtitle": "Manage items & prices"
+      }
     }
   },
 
-  "chat": {
-    "title": "Chat",
-    "messageHint": "Message..."
+  "supplier.rfq.title": "RFQ Feed",
+  "supplier.rfq.subtitle": "Nearby requests to quote",
+  "supplier.inbox.subtitle": "Your requests and messages",
+  "supplier.catalog.title": "Catalog",
+  "supplier.catalog.subtitle": "Manage items & prices",
+
+  "auth": {
+    "title": "Sign In",
+    "welcome": "Welcome",
+    "google": { "signIn": "Sign in with Google" },
+    "tabs": {
+      "signIn": "Sign in",
+      "register": "Register"
+    },
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "forgot": "Forgot password?"
   },
 
-  "map": {
-    "title": "Map",
-    "viewOnMap": "View on Map"
-  },
-
-  "hero": {
-    "sheetTitle": "Hero image",
-    "pasteUrlOrAsset": "Paste image URL or asset path",
-    "upload": "Upload from device",
-    "useImage": "Use image",
-    "clear": "Clear",
-    "cancel": "Cancel"
-  },
-
-  "common": {
-    "loading": "Loading…",
-    "error": "Error: {0}"
+  "role": {
+    "selectTitle": "Choose your role",
+    "welcome": "Welcome {0}",
+    "dentist": "Dentist",
+    "lab": "Lab",
+    "supplier": "Supplier"
   }
 }

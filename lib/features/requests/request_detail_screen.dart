@@ -7,7 +7,6 @@ import '../../core/i18n.dart';        // t('...')
 import '../../core/providers.dart';   // repoProvider, currentUserProvider, requestsProvider
 import '../../data/models.dart';
 import '../chat/chat_dialog.dart';
-import '../map/map_screen.dart';
 import '../../core/app_actions.dart';
 
 String labelFor(LabCaseStage s) {
@@ -113,7 +112,7 @@ class RequestDetailScreen extends ConsumerWidget {
             context,
             ref,
             includeInbox: true,
-            includeMap: true,
+            includeMap: false,
             includeChat: true,
           ),
           bottom: TabBar(
@@ -128,11 +127,6 @@ class RequestDetailScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(children: [
-              FilledButton.tonal(
-                onPressed: () => context.push('/map/${r.id}'),
-                child: Text(t('action.map')),
-              ),
-              const SizedBox(width: 8),
               FilledButton.tonal(
                 onPressed: () => showDialog(
                   context: context,

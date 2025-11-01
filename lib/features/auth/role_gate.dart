@@ -63,7 +63,7 @@ class RoleGate extends ConsumerWidget {
             if (me != null)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: Text('${'role.welcome'.tr()} ${me.name}'),
+                child: Text('role.welcome'.tr(args: [me.name])),
               ),
             _RoleButton(
               icon: Icons.medical_services,

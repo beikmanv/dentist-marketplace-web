@@ -2,81 +2,92 @@
   "home": {
     "title": "Diş Pazaryeri",
     "hero": {
-      "title": "Diş hekimi, tedarikçi ve laboratuvarı bağlayın",
-      "subtitle": "Tek yerden talep gönderin, teklifler alın, sohbet edin, konum takibi yapın ve siparişi tamamlayın."
+      "title": "Diş hekimlerini, tedarikçileri ve laboratuvarları bağlayın",
+      "subtitle": "Tek bir platformda talep oluşturun, teklifler alın, sohbet edin, konum takibi yapın ve siparişleri tamamlayın.",
+      "sheet": {
+        "title": "Kahraman görseli",
+        "inputLabel": "Görsel URL'si veya varlık yolu yapıştırın",
+        "inputHint": "https://... veya assets/images/hero.png",
+        "upload": "Cihazdan yükle",
+        "use": "Görseli kullan",
+        "clear": "Temizle"
+      }
     },
     "card": {
-      "material": { "title": "Malzeme Siparişi", "subtitle": "Malzeme seç, mesafe belirle, talep oluştur" },
+      "material": { "title": "Malzeme Siparişi", "subtitle": "Malzemeleri seç, mesafeyi belirle, talep oluştur" },
       "laboratory": { "title": "Laboratuvar Talebi", "subtitle": "İzlenim gönder / laboratuvar işi" },
       "requests": { "title": "Taleplerim", "subtitle": "Durum takibi, sohbet, harita" }
     }
   },
 
-  "confirm": {
-    "title": "Malzemeleri Onayla",
-    "distanceTitle": "Azami mesafe (km)",
-    "post": "Talep Gönder",
-    "empty": "Henüz ürün seçilmedi."
+  "action": {
+    "map": "Harita",
+    "chat": "Sohbet",
+    "inbox": "Gelen Kutusu",
+    "language": "Dil",
+    "switchRole": "Rol Değiştir",
+    "accept": "Kabul Et",
+    "decline": "Reddet",
+    "send": "Gönder",
+    "markCompleted": "Tamamlandı Olarak İşaretle",
+    "completed": "Tamamlandı"
   },
-  "distance": {
-    "20km": "20 km",
-    "city": "Aynı şehir",
-    "nation": "Tüm ülke"
+
+  "common": {
+    "cancel": "İptal",
+    "delete": "Sil"
   },
 
   "inbox": {
-    "title": "Talep Gelen Kutusu",
+    "title": "Talepler Gelen Kutusu",
     "empty": "Henüz talep yok",
     "emptyLab": "Henüz laboratuvar talebi yok",
     "createDemo": "Demo talep oluştur",
     "materialOrder": "Malzeme Siparişi",
-    "requestLab": "Laboratuvar Talebi",
-    "new": "Yeni Talep"
+    "requestLab": "Laboratuvar Talebi"
+  },
+
+  "requestsInbox": {
+    "title": "Talepler Gelen Kutusu",
+    "noRequestsYet": "Henüz talep yok",
+    "createDemoRequest": "Demo talep oluştur",
+    "newRequest": "Yeni Talep",
+    "materialOrder": "Malzeme Siparişi",
+    "materialOrderSubtitle": "Öğeleri seçin ve malzeme talebi gönderin",
+    "requestLaboratory": "Laboratuvar Talebi",
+    "requestLaboratorySubtitle": "Kron veya protez gibi laboratuvar işlerini gönderin",
+    "deleteRequestTitle": "Talep silinsin mi?",
+    "deleteRequestContent": "Bu işlem talebi kalıcı olarak silecek.",
+    "materials": "Malzemeler",
+    "by": "Oluşturan"
   },
 
   "detail": {
     "title": { "prefix": "Detaylar - " },
-    "dentist": "Diş hekimi",
+    "tabs": {
+      "details": "Detaylar",
+      "bids": "Teklifler",
+      "files": "Dosyalar"
+    },
+    "dentist": "Diş Hekimi",
     "radius": "Mesafe",
     "materials": "Malzemeler",
     "bids": "Teklifler",
     "accepted": "Kabul Edildi",
-    "noteFromDentist": "Diş hekiminden not",
-    "tab": {
-      "details": "Detaylar",
-      "bids": "Teklifler",
-      "chat": "Sohbet",
-      "map": "Harita"
-    }
+    "noteFromDentist": "Diş Hekiminden Not"
   },
 
   "status": {
-    "requested": "Talep Edildi",
-    "accepted": "Kabul Edildi",
-    "completed": "Tamamlandı"
+    "requested": "TALEP EDİLDİ",
+    "accepted": "KABUL EDİLDİ",
+    "completed": "TAMAMLANDI"
   },
 
   "stage": {
     "pickup": "Teslim Alma",
-    "inDesign": "Tasarımda",
+    "inDesign": "Tasarım Aşamasında",
     "ready": "Hazır",
     "delivered": "Teslim Edildi"
-  },
-
-  "action": {
-    "map": "Harita",
-    "chat": "Sohbet",
-    "accept": "Kabul Et",
-    "decline": "Reddet",
-    "send": "Gönder",
-    "markCompleted": "Tamamlandı İşaretle",
-    "completed": "Tamamlandı",
-    "cancel": "İptal Et",
-    "edit": "Düzenle",
-    "create": "Oluştur",
-    "refresh": "Yenile",
-    "language": "Dil",
-    "switchRole": "Rol değiştir"
   },
 
   "bid": {
@@ -87,64 +98,117 @@
   "snack": {
     "requestPosted": "Talep oluşturuldu.",
     "bidSent": "Teklif gönderildi.",
-    "requestCancelled": "Talep iptal edildi.",
-    "requestUpdated": "Talep güncellendi.",
-    "bidAccepted": "Teklif kabul edildi.",
-    "bidDeclined": "Teklif reddedildi.",
-    "imageLoaded": "Görsel yüklendi."
+    "openRequestToChat": "Sohbete başlamak için talebi açın",
+    "noImage": "Görsel seçilmedi",
+    "imageLoaded": "Görsel yüklendi",
+    "readError": "Görsel verisi okunamadı",
+    "pickFailed": "Görsel seçimi başarısız: {0}"
   },
 
   "materials": {
     "selectTitle": "Malzeme Siparişi",
     "goToCart": "Sepete Git / Onayla",
     "loadError": "Katalog yüklenemedi: {0}",
-    "confirmTitle": "Talebi Onayla",
-    "distance": "Azami mesafe (km)",
-    "city": "Aynı şehir",
-    "nationwide": "Tüm ülke",
-    "post": "Talep Gönder",
-    "confirm": "Onayla"
+
+    "confirm": {
+      "title": "Onayla",
+      "distanceTitle": "Azami mesafe (km)",
+      "distance": "Azami mesafe (km)",
+      "city": "Aynı şehir",
+      "nationwide": "Tüm ülke",
+      "post": "Onayla ve Gönder"
+    },
+
+    "distance": {
+      "20km": "20 km",
+      "city": "Aynı Şehir",
+      "nation": "Tüm Ülke"
+    }
   },
 
   "labs": {
-    "listTitle": "Laboratuvarlar",
-    "confirmTitle": "Laboratuvarı Onayla",
-    "searchPlaceholder": "Laboratuvar ara",
-    "noResults": "Laboratuvar bulunamadı",
-    "caseNotesHint": "Vaka notlarını buraya girin"
-  },
-
-  "labConfirm": {
+    "title": "Laboratuvarı Onayla",
     "caseNotes": "Vaka notları",
-    "pickupIn": "Teslim alma süresi",
-    "create": "Talep Oluştur",
-    "notFound": "Laboratuvar bulunamadı"
+    "caseNotesHint": "Laboratuvar için notlar (renk tonu, diş no, teslimat detayları vb.)",
+    "pickupIn": "Teslim süresi",
+    "createRequest": "Talep Oluştur"
   },
 
-  "actions": {
-    "language": "Dil",
-    "switchRole": "Rol değiştir",
-    "map": "Harita",
-    "chat": "Sohbet",
-    "inbox": "Gelen Kutusu"
+  "lab": {
+    "home": {
+      "title": "Laboratuvar",
+      "welcome": "Hoş Geldiniz",
+      "inbox": {
+        "title": "Talepler Gelen Kutusu",
+        "subtitle": "Laboratuvarınıza gelen talepler",
+        "empty": "Henüz laboratuvar talebi yok"
+      },
+      "board": {
+        "title": "İş Panosu",
+        "subtitle": "Yakınınızdaki tüm açık vakalar",
+        "empty": "Henüz iş yok"
+      },
+      "profile": {
+        "title": "Profil",
+        "subtitle": "Herkese açık laboratuvar profiliniz"
+      }
+    },
+    "profile": {
+      "title": "Laboratuvar Profili",
+      "about": "Hakkında",
+      "priceList": "Hizmetler / Fiyatlar",
+      "price": {
+        "zirconia": "Zirkonya kron",
+        "emax": "E.MAX kron",
+        "nightGuard": "Gece plağı"
+      },
+      "gallery": "Galeri"
+    }
   },
 
-  "heroImage": {
-    "title": "Kahraman görseli",
-    "paste": "Görsel URL’sini veya varlık yolunu yapıştırın",
-    "upload": "Cihazdan yükle",
-    "use": "Görseli kullan",
-    "clear": "Temizle",
-    "cancel": "İptal",
-    "loaded": "Görsel yüklendi",
-    "noImage": "Görsel seçilmedi",
-    "readError": "Görsel verisi okunamadı",
-    "pickFailed": "Görsel seçme başarısız: {0}"
+  "supplier": {
+    "home": {
+      "title": "Tedarikçi",
+      "rfq": {
+        "title": "Teklif Akışı (RFQ)",
+        "subtitle": "Yakındaki taleplere teklif verin"
+      },
+      "inbox": {
+        "title": "Talepler Gelen Kutusu",
+        "subtitle": "Talepleriniz ve mesajlarınız"
+      },
+      "catalog": {
+        "title": "Katalog",
+        "subtitle": "Ürünleri ve fiyatları yönetin"
+      }
+    }
   },
 
-  "hero": {
-    "welcome": "Diş Pazaryeri'ne Hoşgeldiniz",
-    "description": "Diş hekimleri, tedarikçiler ve laboratuvarlar için tek platform.",
-    "getStarted": "Başlayın"
+  "supplier.rfq.title": "Teklif Akışı (RFQ)",
+  "supplier.rfq.subtitle": "Yakındaki taleplere teklif verin",
+  "supplier.inbox.subtitle": "Talepleriniz ve mesajlarınız",
+  "supplier.catalog.title": "Katalog",
+  "supplier.catalog.subtitle": "Ürünleri ve fiyatları yönetin",
+
+  "auth": {
+    "title": "Giriş Yap",
+    "welcome": "Hoş Geldiniz",
+    "google": { "signIn": "Google ile giriş yap" },
+    "tabs": {
+      "signIn": "Giriş Yap",
+      "register": "Kayıt Ol"
+    },
+    "email": "E-posta",
+    "password": "Şifre",
+    "signIn": "Giriş Yap",
+    "forgot": "Şifremi unuttum"
+  },
+
+  "role": {
+    "selectTitle": "Rolünüzü seçin",
+    "welcome": "Hoş geldiniz {0}",
+    "dentist": "Diş Hekimi",
+    "lab": "Laboratuvar",
+    "supplier": "Tedarikçi"
   }
 }

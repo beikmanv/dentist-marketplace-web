@@ -196,13 +196,13 @@ class _HeroCard extends ConsumerWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Text('Hero image', style: TextStyle(fontWeight: FontWeight.bold)),
+                                    Text('home.hero.sheet.title'.tr(), style: const TextStyle(fontWeight: FontWeight.bold)),
                                     const SizedBox(height: 12),
                                     TextField(
                                       controller: ctrl,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Paste image URL or asset path',
-                                        hintText: 'https://... or assets/images/hero.png',
+                                      decoration: InputDecoration(
+                                        labelText: 'home.hero.sheet.inputLabel'.tr(),
+                                        hintText: 'home.hero.sheet.inputHint'.tr(),
                                       ),
                                     ),
                                     const SizedBox(height: 12),
@@ -211,24 +211,24 @@ class _HeroCard extends ConsumerWidget {
                                         ElevatedButton.icon(
                                           onPressed: () => Navigator.pop(context, 'upload'),
                                           icon: const Icon(Icons.upload_file),
-                                          label: const Text('Upload from device'),
+                                          label: Text('home.hero.sheet.upload'.tr()),
                                         ),
                                         const SizedBox(width: 12),
                                         OutlinedButton.icon(
                                           onPressed: () => Navigator.pop(context, 'save'),
                                           icon: const Icon(Icons.save),
-                                          label: const Text('Use image'),
+                                          label: Text('home.hero.sheet.use'.tr()),
                                         ),
                                         const SizedBox(width: 12),
                                         OutlinedButton.icon(
                                           onPressed: () => Navigator.pop(context, 'clear'),
                                           icon: const Icon(Icons.delete_outline),
-                                          label: const Text('Clear'),
+                                          label: Text('home.hero.sheet.clear'.tr()),
                                         ),
                                         const SizedBox(width: 12),
                                         TextButton(
                                           onPressed: () => Navigator.pop(context, null),
-                                          child: const Text('Cancel'),
+                                          child: Text('common.cancel'.tr()),
                                         ),
                                       ],
                                     )
@@ -247,7 +247,7 @@ class _HeroCard extends ConsumerWidget {
                               if (result == null || result.files.isEmpty) {
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('No image selected')),
+                                    SnackBar(content: Text('snack.noImage'.tr())),
                                   );
                                 }
                               } else {
@@ -269,13 +269,13 @@ class _HeroCard extends ConsumerWidget {
                                   ref.read(heroImageProvider.notifier).state = null;
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Image loaded')),
+                                      SnackBar(content: Text('snack.imageLoaded'.tr())),
                                     );
                                   }
                                 } else {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Could not read image data')),
+                                      SnackBar(content: Text('snack.readError'.tr())),
                                     );
                                   }
                                   debugPrint('FilePicker returned file with no bytes and no readable stream.');
@@ -284,7 +284,7 @@ class _HeroCard extends ConsumerWidget {
                             } catch (e) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Image pick failed: $e')),
+                                  SnackBar(content: Text(tr('snack.pickFailed', args: ['$e']))),
                                 );
                               }
                               debugPrint('FilePicker error: $e');
