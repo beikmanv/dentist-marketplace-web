@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../core/providers.dart';
 import '../features/auth/role_gate.dart' show showRoleSelectorSheet;
@@ -73,5 +74,28 @@ List<Widget> appActions(
         icon: const Icon(Icons.chat_bubble_outline),
         onPressed: chatHint,
       ),
+
+    // Sign out
+    IconButton(
+    tooltip: 'Sign out',
+    icon: const Icon(Icons.logout),
+      onPressed: () async {
+        try {
+          await FirebaseAuth.instance.signOut();
+        } finally {
+          if (context.mounted) {
+            // Replace is better for web: updates URL and clears history entry
+            context.replace('/auth');
+
+            // Extra nudge for web/hot-reload edge cases
+            try { GoRouter.of(context).refresh(); } catch (_) {}
+
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Signed out')),
+            );
+          }
+        }
+      },
+    ),
   ];
 }
