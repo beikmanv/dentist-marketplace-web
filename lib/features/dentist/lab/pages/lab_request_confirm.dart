@@ -88,16 +88,12 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
             icon: const Icon(Icons.check),
             label: Text('labs.createRequest'.tr()),         // "Create Request"
             onPressed: () {
-              // NOTE: For lab flow you ideally want a LABWORK request.
-              // If your MockRepo already has `createDirectLabRequest(..., note: ...)`, use that.
-              // Temporary: use materials request with a synthetic item so note is saved.
-              final id = repo.createMaterialsRequest(
+              final id = repo.createDirectLabRequest(
                 dentistId: user.id,
-                items: [
-                  MaterialItem('lab-${lab.id}', 'Laboratory Case for ${lab.name}'),
-                ],
+                labId: lab.id,
                 maxDistanceKm: 0,
                 note: noteCtrl.text.trim(),
+                pickupEtaHours: _pickupInHours.round(),
               );
 
               final backTo = GoRouterState.of(context).uri.toString();

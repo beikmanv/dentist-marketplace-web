@@ -16,7 +16,7 @@ class RequestsInboxScreen extends ConsumerWidget {
     final repo = ref.watch(repoProvider);
     final user = ref.watch(currentUserProvider)!;
 
-    // Role-aware feeds from repo (prevents labs seeing supplier RFQs and vice versa)
+    // Role-aware feeds (include active work so accepted items remain visible)
     List<RequestItem> visible;
     switch (user.role) {
       case Role.dentist:
@@ -24,16 +24,30 @@ class RequestsInboxScreen extends ConsumerWidget {
         visible = repo.requests.where((r) => r.dentistId == user.id).toList();
         break;
       case Role.lab:
-        // Lab: only labwork requests targeting this lab and awaiting acceptance
-        visible = repo.labInbox(labId: user.id);
+        // Lab: inbox (requested & targeted) + active cases (accepted/in progress)
+        final inbox = repo.labInbox(labId: user.id);
+        final cases = repo.labCases(labId: user.id);
+        visible = [...inbox, ...cases];
         break;
       case Role.supplier:
-        // Supplier: open, unassigned materials RFQs
-        visible = repo.supplierRfqFeed(supplierId: user.id);
+        // Supplier: open RFQs + my accepted orders
+        final rfqs = repo.supplierRfqFeed(supplierId: user.id);
+        final orders = repo.supplierOrders(supplierId: user.id);
+        visible = [...rfqs, ...orders];
         break;
     }
 
     visible.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    assert(() {
+      debugPrint('[Inbox] role=${user.role} visible=${visible.length}');
+      if (user.role == Role.lab) {
+        debugPrint('[Inbox] labInbox=${repo.labInbox(labId: user.id).length} labCases=${repo.labCases(labId: user.id).length}');
+      }
+      if (user.role == Role.supplier) {
+        debugPrint('[Inbox] supplierRFQs=${repo.supplierRfqFeed(supplierId: user.id).length} supplierOrders=${repo.supplierOrders(supplierId: user.id).length}');
+      }
+      return true;
+    }());
 
     return Scaffold(
       appBar: AppBar(
@@ -97,12 +111,40 @@ class RequestsInboxScreen extends ConsumerWidget {
                     context.push('/request/$id', extra: {'backTo': backTo});
                   },
                 )
-              : Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text('requestsInbox.noRequestsYet'.tr()),
-                  ),
-                ))
+              : (user.role == Role.lab
+                  ? Builder(builder: (context) {
+                      final allLabworkOpen = repo.requests
+                          .where((r) => r.type == RequestType.labwork && r.status == RequestStatus.requested)
+                          .toList();
+                      return Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('No requests for this lab.', style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 8),
+                            Text('You are logged in as Lab ID: ${user.id}'),
+                            const SizedBox(height: 8),
+                            if (allLabworkOpen.isEmpty)
+                              const Text('There are no open labwork requests in the system.')
+                            else ...[
+                              Text('Open labwork requests (up to 5):'),
+                              const SizedBox(height: 6),
+                              for (final r in allLabworkOpen.take(5))
+                                Text('• ${r.id.substring(0,6)} → targetId=${r.targetId ?? "—"}'),
+                            ],
+                            const SizedBox(height: 12),
+                            const Text('Tip: You must be the targeted lab (targetId must equal your Lab ID).'),
+                          ],
+                        ),
+                      );
+                    })
+                  : Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text('requestsInbox.noRequestsYet'.tr()),
+                      ),
+                    )))
           : ListView.separated(
         padding: const EdgeInsets.all(12),
         itemCount: visible.length,

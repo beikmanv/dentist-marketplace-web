@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+import '../../../core/i18n.dart';
+
+class FilesTab extends StatelessWidget {
+  const FilesTab({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(t('detail.tabs.files'), style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.upload_file),
+            title: const Text('Dosya yükleme (Upload) — Demo'),
+            subtitle: const Text('Full: STL/PLY/DICOM upload, preview, versioning'),
+            trailing: FilledButton.tonal(
+              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Upload disabled (demo)'))),
+              child: const Text('Upload'),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

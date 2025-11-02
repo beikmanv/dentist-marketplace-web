@@ -28,7 +28,7 @@ List<Widget> appActions(
   void chatHint() {
     // Chat is per-request; show a small tip if pressed globally
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('snack.openRequestToChat'.tr())),
+      const SnackBar(content: Text('Open a request to chat.')),
     );
   }
 
@@ -45,7 +45,7 @@ List<Widget> appActions(
 
     // Switch role
     IconButton(
-      tooltip: 'action.switchRole'.tr(),
+      tooltip: 'Switch role',
       icon: const Icon(Icons.switch_account_outlined),
       onPressed: () => showRoleSelectorSheet(context, ref),
     ),
@@ -53,7 +53,7 @@ List<Widget> appActions(
     // Map
     if (includeMap)
       IconButton(
-        tooltip: 'action.map'.tr(),
+        tooltip: 'Map',
         icon: const Icon(Icons.map_outlined),
         onPressed: () => context.push('/map'),
       ),
@@ -61,7 +61,7 @@ List<Widget> appActions(
     // Inbox (role-aware)
     if (includeInbox)
       IconButton(
-        tooltip: 'action.inbox'.tr(),
+        tooltip: 'Inbox',
         icon: const Icon(Icons.inbox_outlined),
         onPressed: openInbox,
       ),
@@ -69,7 +69,7 @@ List<Widget> appActions(
     // Chat (global)
     if (includeChat)
       IconButton(
-        tooltip: 'action.chat'.tr(),
+        tooltip: 'Chat',
         icon: const Icon(Icons.chat_bubble_outline),
         onPressed: chatHint,
       ),

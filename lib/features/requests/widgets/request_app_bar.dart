@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/i18n.dart';
+import '../../../core/app_actions.dart';
+import '../../../data/models.dart';
+
+class RequestAppBar extends ConsumerWidget implements PreferredSizeWidget {
+  const RequestAppBar({super.key, required this.r, required this.backTo});
+  final RequestItem r;
+  final String? backTo;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 48);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AppBar(
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        tooltip: 'Back',
+        onPressed: () {
+          final router = GoRouter.of(context);
+          if (router.canPop()) {
+            router.pop();
+          } else if (backTo != null && backTo!.isNotEmpty) {
+            router.go(backTo!);
+          } else {
+            router.go('/dentist/home');
+          }
+        },
+      ),
+      title: Text('${t('detail.title.prefix')}${r.id.substring(0, 6)}'),
+      actions: appActions(context, ref, includeInbox: true, includeMap: false, includeChat: true),
+      bottom: TabBar(tabs: [
+        Tab(text: t('detail.tabs.details')),
+        Tab(text: t('detail.tabs.bids')),
+        Tab(text: t('detail.tabs.files')),
+      ]),
+    );
+  }
+}

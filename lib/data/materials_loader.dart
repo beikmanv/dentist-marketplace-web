@@ -18,7 +18,7 @@ class MaterialNode {
 }
 
 Future<List<MaterialItem>> loadAllMaterials({String locale = 'en'}) async {
-  final raw = await rootBundle.loadString('assets/materials_catalog.json');
+  final raw = await rootBundle.loadString('assets/material_categories.json');
   final data = jsonDecode(raw) as List<dynamic>;
   final nodes = data.map((e) => MaterialNode.fromJson(e)).toList();
 

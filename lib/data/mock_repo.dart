@@ -197,6 +197,7 @@ class MockRepo {
     required String labId,
     required double maxDistanceKm,
     String? note,
+    int? pickupEtaHours, // optional: planned pickup ETA in hours (stored later if needed)
   }) {
     final id = _uuid.v4();
     _requests.add(RequestItem(
