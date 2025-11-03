@@ -14,7 +14,27 @@ class RequestsInboxScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
-    final user = ref.watch(currentUserProvider)!;
+    final user = ref.watch(currentUserProvider);
+    if (user == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text('requestsInbox.title'.tr())),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.lock_outline, size: 48),
+              const SizedBox(height: 12),
+              Text('auth.required'.tr()),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => context.go('/auth'),
+                child: Text('auth.signIn'.tr()),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     // Role-aware feeds (include active work so accepted items remain visible)
     List<RequestItem> visible;

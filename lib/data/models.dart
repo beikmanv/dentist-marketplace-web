@@ -2,6 +2,7 @@ import 'package:latlong2/latlong.dart';
 
 /// ---------- Enums ----------
 enum Role { dentist, supplier, lab }
+
 enum RequestStatus {
   requested,   // created and awaiting action (bids or lab acceptance)
   accepted,    // accepted (supplier chosen or lab accepted)
@@ -10,25 +11,83 @@ enum RequestStatus {
   delivered,   // delivered/received
   completed,   // closed with rating/payment done
   cancelled,   // optionally used by admin/dentist
-}enum RequestType { materials, labwork }
+}
+
+enum RequestType { materials, labwork }
 
 /// ---------- Core Users ----------
 class AppUser {
   final String id;
   final String name;
+  final String email;        // non-null email used throughout the app
   final Role role;
-  final LatLng location;
-  final double rating;
+  final LatLng location;     // guaranteed non-null (fallback in fromMap)
+  final double? rating;      // nullable to avoid double? -> double issues
   final String? about;
 
   const AppUser({
     required this.id,
     required this.name,
+    required this.email,
     required this.role,
     required this.location,
-    this.rating = 0,
+    this.rating,
     this.about,
   });
+
+  /// Build from Firestore map
+  factory AppUser.fromMap(String id, Map<String, dynamic> m) {
+    final roleStr = (m['role'] as String?)?.toLowerCase() ?? 'dentist';
+    final role = Role.values.firstWhere(
+      (r) => r.name == roleStr,
+      orElse: () => Role.dentist,
+    );
+
+    // Defensive parsing of lat/lng that might be null/missing
+    final double? lat = (m['lat'] as num?)?.toDouble();
+    final double? lng = (m['lng'] as num?)?.toDouble();
+
+    return AppUser(
+      id: id,
+      name: (m['name'] as String?) ?? 'User',
+      email: (m['email'] as String?) ?? '',
+      role: role,
+      location: (lat != null && lng != null)
+          ? LatLng(lat, lng)
+          : const LatLng(41.0082, 28.9784), // fallback: Istanbul
+      rating: (m['rating'] is num) ? (m['rating'] as num).toDouble() : null,
+      about: m['about'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+        'name': name,
+        'email': email,
+        'role': role.name,
+        'lat': location.latitude,
+        'lng': location.longitude,
+        if (rating != null) 'rating': rating,
+        if (about != null) 'about': about,
+      };
+
+  AppUser copyWith({
+    String? name,
+    String? email,
+    Role? role,
+    LatLng? location,
+    double? rating,
+    String? about,
+  }) {
+    return AppUser(
+      id: id,
+      name: name ?? this.name,
+      email: email ?? this.email,
+      role: role ?? this.role,
+      location: location ?? this.location,
+      rating: rating ?? this.rating,
+      about: about ?? this.about,
+    );
+  }
 }
 
 /// ---------- Materials ----------
@@ -39,9 +98,9 @@ class MaterialItem {
   const MaterialItem(this.id, this.name);
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-  };
+        'id': id,
+        'name': name,
+      };
 }
 
 /// ---------- Lab Services & Portfolio ----------
@@ -88,13 +147,13 @@ class Bid {
   });
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'requestId': requestId,
-    'supplierId': supplierId,
-    'price': price,
-    'eta': eta,
-    'createdAt': createdAt.toIso8601String(),
-  };
+        'id': id,
+        'requestId': requestId,
+        'supplierId': supplierId,
+        'price': price,
+        'eta': eta,
+        'createdAt': createdAt.toIso8601String(),
+      };
 }
 
 /// ---------- Chat ----------
@@ -114,12 +173,12 @@ class ChatMessage {
   });
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'requestId': requestId,
-    'userId': userId,
-    'text': text,
-    'sentAt': sentAt.toIso8601String(),
-  };
+        'id': id,
+        'requestId': requestId,
+        'userId': userId,
+        'text': text,
+        'sentAt': sentAt.toIso8601String(),
+      };
 }
 
 /// ---------- Requests (Materials & Labwork) ----------
@@ -153,7 +212,7 @@ class RequestItem {
   RequestItem copyWith({
     String? acceptedSupplierId,
     RequestStatus? status,
-    String? note, // <—
+    String? note,
   }) {
     return RequestItem(
       id: id,
@@ -171,20 +230,20 @@ class RequestItem {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'type': type.name,
-    'dentistId': dentistId,
-    'acceptedSupplierId': acceptedSupplierId,
-    'status': status.name,
-    'items': items.map((e) => e.toJson()).toList(),
-    'maxDistanceKm': maxDistanceKm,
-    'createdAt': createdAt.toIso8601String(),
-    'targetId': targetId,
-    'destination': destination == null
-        ? null
-        : {'lat': destination!.latitude, 'lng': destination!.longitude},
-    'note': note,
-  };
+        'id': id,
+        'type': type.name,
+        'dentistId': dentistId,
+        'acceptedSupplierId': acceptedSupplierId,
+        'status': status.name,
+        'items': items.map((e) => e.toJson()).toList(),
+        'maxDistanceKm': maxDistanceKm,
+        'createdAt': createdAt.toIso8601String(),
+        'targetId': targetId,
+        'destination': destination == null
+            ? null
+            : {'lat': destination!.latitude, 'lng': destination!.longitude},
+        'note': note,
+      };
 }
 
 /// ---------- Legacy compatibility ----------

@@ -13,9 +13,14 @@ class LabDirectoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
     // Adjust role check if your model differs
-    final labs = repo.users.where((u) => u.role == Role.lab).toList()
-      ..sort((a, b) => b.rating.compareTo(a.rating));
-
+    final labs = repo.users.where((u) => u.role == Role.lab).toList();
+    labs.sort((a, b) {
+      final ar = a.rating ?? 0;
+      final br = b.rating ?? 0;
+      final byRating = br.compareTo(ar);
+      if (byRating != 0) return byRating;
+      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    });
     return Scaffold(
       appBar: AppBar(
         title: Text('labs.title'.tr()), // i18n
@@ -35,15 +40,17 @@ class LabDirectoryPage extends ConsumerWidget {
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (_, i) {
           final lab = labs[i];
-          final subtitle = '★ ${lab.rating.toStringAsFixed(1)}';
+          final subtitle = '★ ${lab.rating != null ? lab.rating!.toStringAsFixed(1) : '—'}';
           return Card(
             child: ListTile(
               leading: const Icon(Icons.science_outlined),
               title: Text(lab.name),
               subtitle: Text(subtitle),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/labs/${lab.id}/confirm'),
-            ),
+              onTap: () {
+                debugPrint('🟦 [LabDirectory] tap → labId=${lab.id} name=${lab.name}');
+                context.push('/labs/${lab.id}/confirm');
+              },            ),
           );
         },
       ),

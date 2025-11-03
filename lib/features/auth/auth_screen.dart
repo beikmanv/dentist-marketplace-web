@@ -67,6 +67,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _error = null;
     });
     try {
+      print('🔐 Google sign-in started (kIsWeb=$kIsWeb)');
       User user;
       if (kIsWeb) {
         final cred = await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
@@ -74,8 +75,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       } else {
         final gUser = await GoogleSignIn().signIn();
         if (gUser == null) {
-          setState(() => _busy = false);
-          return;
+          print('ℹ️ Google sign-in cancelled by user');
+          return; // finally will reset _busy
         }
         final gAuth = await gUser.authentication;
         final credential = GoogleAuthProvider.credential(
@@ -86,13 +87,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         user = cred.user!;
       }
 
-      // Create /users/{uid} if missing (default role = dentist)
       await _ensureUserDoc(user, role: 'dentist');
+      print('✅ Google sign-in success: uid=${user.uid}');
 
-      // Let router redirect from /auth based on Firestore role
-      if (mounted) context.go('/auth');
+      // Let router/redirect handle role → go to the gate
+      if (mounted) context.go('/');
+    } on FirebaseAuthException catch (e) {
+      final msg = e.message ?? e.code;
+      print('❌ FirebaseAuth (google) error: ${e.code} — $msg');
+      if (mounted) setState(() => _error = msg);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      }
     } catch (e) {
-      setState(() => _error = e.toString());
+      print('❌ Google sign-in error: $e');
+      if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -104,40 +113,63 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       _error = null;
     });
     try {
-      if (_isRegister.value) {
-        if (_passCtrl.text != _confirmCtrl.text) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('auth.errors.passwordsDontMatch'.tr())),
-          );
+      final email = _emailCtrl.text.trim();
+      final pass = _passCtrl.text;
+      final confirm = _confirmCtrl.text;
+      final isRegister = _isRegister.value;
+
+      if (email.isEmpty || pass.isEmpty) {
+        final msg = tr('auth.errors.enterEmailFirst');
+        print('❌ Email/password missing');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        }
+        return;
+      }
+
+      if (isRegister) {
+        if (pass != confirm) {
+          final msg = tr('auth.errors.passwordsDontMatch');
+          print('❌ Passwords do not match');
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          }
           return;
         }
+        print('🔐 Registering $email as role=$_role');
         final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: _emailCtrl.text.trim(),
-          password: _passCtrl.text,
+          email: email,
+          password: pass,
         );
-        // Create user profile with chosen role
+
+        // Persist profile in Firestore with chosen role
         await _ensureUserDoc(
           cred.user!,
           name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
           role: _role,
         );
-        // Optional: verification (can be enabled later if needed)
-        // await cred.user!.sendEmailVerification();
+
+        // Optionally set displayName for convenience
+        if (cred.user != null && _nameCtrl.text.trim().isNotEmpty) {
+          await cred.user!.updateDisplayName(_nameCtrl.text.trim());
+        }
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('auth.accountCreated'.tr())),
+            SnackBar(content: Text(tr('auth.accountCreated'))),
           );
-          // Router will redirect from /auth based on role
-          context.go('/auth');
+          // Go to role gate; router redirect will place user on the right home
+          context.go('/');
         }
       } else {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: _emailCtrl.text.trim(),
-          password: _passCtrl.text,
+        print('🔐 Signing in $email');
+        final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: email,
+          password: pass,
         );
+        print('✅ Sign-in success: uid=${cred.user?.uid}');
         if (mounted) {
-          // Router will redirect from /auth based on role
-          context.go('/auth');
+          context.go('/');
         }
       }
     } on FirebaseAuthException catch (e) {
@@ -148,10 +180,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         'user-not-found' || 'wrong-password' => tr('auth.errors.wrongEmailOrPassword'),
         _ => e.message ?? e.code,
       };
-      setState(() => _error = msg);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-    } catch (e) {
-      setState(() => _error = e.toString());
+      print('❌ FirebaseAuth (email) error: ${e.code} — $msg');
+      if (mounted) {
+        setState(() => _error = msg);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      }
+    } catch (e, st) {
+      print('❌ Other email flow error: $e\n$st');
+      if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }

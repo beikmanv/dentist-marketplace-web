@@ -81,7 +81,7 @@ class LabProfileScreen extends ConsumerWidget {
                       children: [
                         const Icon(Icons.star_rate_rounded, size: 18),
                         const SizedBox(width: 4),
-                        Text(lab.rating.toStringAsFixed(1)),
+                        Text(lab.rating != null ? lab.rating!.toStringAsFixed(1) : '—'),
                       ],
                     ),
                   ],

@@ -127,6 +127,7 @@
   },
 
   "labs": {
+    "empty": "No laboratories available.",
     "title": "Confirm Laboratory",
     "caseNotes": "Case notes",
     "caseNotesHint": "Notes for the lab (shade, tooth #, pickup details, etc.)",
