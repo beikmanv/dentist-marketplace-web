@@ -23,7 +23,10 @@ class DetailsTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
-    final user = ref.watch(currentUserProvider)!;
+    final user = ref.watch(currentUserProvider);
+    if (user == null) {
+      return const SizedBox.shrink(); // or a gentle sign-in prompt
+    }
     final isLab = user.role == Role.lab;
 
     final matches = repo.users.where((u) => u.id == r.dentistId);

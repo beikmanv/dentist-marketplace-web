@@ -12,7 +12,8 @@ class RequestBottomActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
-    final user = ref.watch(currentUserProvider)!;
+    final user = ref.watch(currentUserProvider);
+    if (user == null) return const SizedBox.shrink();
     final isDentist = user.role == Role.dentist;
     final isLab = user.role == Role.lab;
 

@@ -24,7 +24,10 @@ class BidsTab extends ConsumerWidget {
       );
     }
     final repo = ref.watch(repoProvider);
-    final user = ref.watch(currentUserProvider)!;
+    final user = ref.watch(currentUserProvider);
+    if (user == null) {
+      return const Center(child: Text('Sign in to view bids'));
+    }
     final isDentist = user.role == Role.dentist;
 
     final bids = repo.bidsFor(r.id)..sort((a, b) => a.price.compareTo(b.price));

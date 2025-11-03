@@ -126,12 +126,13 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 children: [
                   Text('labs.pickupIn'.tr()),
                   const SizedBox(width: 12),
-                  Expanded(
+                  Flexible(
+                    fit: FlexFit.loose,
                     child: Slider(
                       value: _pickupInHours,
                       min: 0.5,
                       max: 72,
-                      divisions: 143, // 0.5h steps across 71.5h range
+                      divisions: 143,
                       label: '${_pickupInHours.toStringAsFixed(1)} h',
                       onChanged: (v) => setState(() => _pickupInHours = v),
                     ),
