@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_auth/firebase_auth.dart' show User;
 
 import '../../../../core/providers.dart';
 import '../../../../data/models.dart';
@@ -20,16 +21,65 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
   double _pickupInHours = 2.0;
   bool _submitting = false;
 
-  @override
-  void initState() {
-    super.initState();
-    debugPrint('🟦 [LabConfirm] opened → labId=${widget.labId}');
+  String _tOr(String key, String fallback) {
+    final s = key.tr();
+    return (s == key) ? fallback : s;
   }
 
-  @override
-  void dispose() {
-    noteCtrl.dispose();
-    super.dispose();
+  Future<void> _handleSubmit(User fbUser) async {
+    if (_submitting) {
+      debugPrint('⚠️ [LabConfirm] duplicate tap ignored');
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+    setState(() => _submitting = true);
+    try {
+      final labId = widget.labId;
+      if (labId.isEmpty) {
+        debugPrint('❌ [LabConfirm] empty labId');
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Invalid laboratory.')),
+        );
+        return;
+      }
+
+      const maxDistanceKm = 20.0; // MVP default
+      final note = noteCtrl.text.trim();
+      final pickupEtaHours = _pickupInHours.clamp(1.0, 72.0).round();
+
+      debugPrint(
+        '🧪 [LabConfirm] creating → dentist=${fbUser.uid} lab=$labId maxKm=$maxDistanceKm etaH=$pickupEtaHours note="${note.isEmpty ? '-' : note}"',
+      );
+
+      final repo = ref.read(repoProvider);
+      final requestId = await repo.createDirectLabRequest(
+        dentistId: fbUser.uid,
+        labId: labId,
+        maxDistanceKm: maxDistanceKm,
+        note: note.isEmpty ? null : note,
+        pickupEtaHours: pickupEtaHours,
+      );
+
+      debugPrint('✅ [LabConfirm] created: $requestId');
+      if (!mounted) return;
+
+      // Buffer for Firestore listeners to catch up (prevents "Request not found")
+      await Future.delayed(const Duration(milliseconds: 900));
+
+      context.go('/request/$requestId');
+    } catch (e, st) {
+      debugPrint('❌ [LabConfirm] createDirectLabRequest failed: $e\n$st');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Create failed: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+
   }
 
   @override
@@ -92,7 +142,7 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
               icon: const Icon(Icons.arrow_back),
               onPressed: () => context.pop(),
             ),
-            title: Text('labs.confirmTitle'.tr()),
+            title: Text(_tOr('labs.confirmTitle', 'Confirm Laboratory Request')),
             actions: appActions(
               context,
               ref,
@@ -110,7 +160,7 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 subtitle: Text(widget.labId),
               ),
               const Divider(height: 24),
-              Text('labs.caseNotes'.tr()),
+              Text(_tOr('labs.caseNotes', 'Case notes')),
               const SizedBox(height: 8),
               TextField(
                 controller: noteCtrl,
@@ -118,13 +168,13 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 maxLines: 6,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
-                  hintText: 'labs.caseNotesHint'.tr(),
+                  hintText: _tOr('labs.caseNotesHint', 'Add any special instructions for the lab…'),
                 ),
               ),
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Text('labs.pickupIn'.tr()),
+                  Text(_tOr('labs.pickupIn', 'Pickup in (hours)')),
                   const SizedBox(width: 12),
                   Flexible(
                     fit: FlexFit.loose,
@@ -149,59 +199,11 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                       )
                     : const Icon(Icons.check),
                 label: Text(
-                  _submitting ? 'common.pleaseWait'.tr() : 'labs.createRequest'.tr(),
+                  _submitting
+                      ? _tOr('common.pleaseWait', 'Please wait…')
+                      : _tOr('labs.createRequest', 'Create request'),
                 ),
-                onPressed: _submitting
-                    ? null
-                    : () async {
-                        debugPrint(
-                          '🟪 [LabConfirm] submit tap → dentistId=${fbUser.uid} labId=${widget.labId}',
-                        );
-
-                        final labId = widget.labId;
-                        if (labId.isEmpty) {
-                          debugPrint('❌ [LabConfirm] empty labId');
-                          if (!mounted) return;
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Invalid laboratory.')),
-                          );
-                          return;
-                        }
-
-                        const maxDistanceKm = 20.0; // MVP default
-                        final note = noteCtrl.text.trim();
-                        final pickupEtaHours = _pickupInHours.clamp(1.0, 72.0).round();
-
-                        debugPrint(
-                          '🧪 [LabConfirm] creating → dentist=${fbUser.uid} lab=$labId maxKm=$maxDistanceKm etaH=$pickupEtaHours note="${note.isEmpty ? '-' : note}"',
-                        );
-
-                        setState(() => _submitting = true);
-                        try {
-                          final repo = ref.read(repoProvider);
-                          final requestId = await repo.createDirectLabRequest(
-                            dentistId: fbUser.uid,
-                            labId: labId,
-                            maxDistanceKm: maxDistanceKm,
-                            note: note.isEmpty ? null : note,
-                            pickupEtaHours: pickupEtaHours,
-                          );
-
-                          debugPrint('✅ [LabConfirm] created: $requestId');
-                          if (!mounted) return;
-                          final backTo = GoRouterState.of(context).uri.toString();
-                          context.push('/request/$requestId', extra: {'backTo': backTo});
-                        } catch (e, st) {
-                          debugPrint('❌ [LabConfirm] createDirectLabRequest failed: $e\n$st');
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Create failed: $e')),
-                            );
-                          }
-                        } finally {
-                          if (mounted) setState(() => _submitting = false);
-                        }
-                      },
+                onPressed: _submitting ? null : () async => await _handleSubmit(fbUser),
               ),
             ],
           ),

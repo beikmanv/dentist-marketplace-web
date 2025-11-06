@@ -61,6 +61,29 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     }
   }
 
+  Future<String?> _chooseRoleDialog() async {
+    return showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text('auth.chooseRole'.tr()),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('dentist'),
+            child: const Text('Dentist'),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('lab'),
+            child: const Text('Laboratory'),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop('supplier'),
+            child: const Text('Supplier'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _googleSignIn() async {
     setState(() {
       _busy = true;
@@ -87,10 +110,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         user = cred.user!;
       }
 
-      await _ensureUserDoc(user, role: 'dentist');
       print('✅ Google sign-in success: uid=${user.uid}');
 
-      // Let router/redirect handle role → go to the gate
+      // Check if profile exists; if not, ask for a role first (do NOT default to dentist)
+      final users = FirebaseFirestore.instance.collection('users').doc(user.uid);
+      final snap = await users.get();
+      if (!snap.exists) {
+        final chosenRole = await _chooseRoleDialog();
+        if (chosenRole == null) {
+          // User dismissed dialog; keep them on auth screen
+          print('ℹ️ Role selection cancelled; staying on Auth.');
+          return;
+        }
+        await _ensureUserDoc(
+          user,
+          name: user.displayName,
+          role: chosenRole,
+        );
+        print('📝 Created user profile with role=$chosenRole');
+      }
+
+      // Let router redirect to the correct home based on stored role
       if (mounted) context.go('/');
     } on FirebaseAuthException catch (e) {
       final msg = e.message ?? e.code;

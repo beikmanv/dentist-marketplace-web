@@ -186,6 +186,7 @@ class RequestItem {
   final String id;
   final RequestType type;
   final String dentistId;
+  final String? acceptedLabId;
   final String? acceptedSupplierId; // supplier OR laboratory
   final RequestStatus status;
   final List<MaterialItem> items;
@@ -194,11 +195,14 @@ class RequestItem {
   final String? targetId; // for labwork (chosen laboratory)
   final LatLng? destination; // optional: used for map/location
   final String? note; // optional: dentist's note / case notes
+  final DateTime? requiredBy;
+  final String? idemKey;
 
   const RequestItem({
     required this.id,
     required this.type,
     required this.dentistId,
+    this.acceptedLabId,
     this.acceptedSupplierId,
     required this.status,
     required this.items,
@@ -207,9 +211,12 @@ class RequestItem {
     this.targetId,
     this.destination,
     this.note,
+    this.requiredBy,
+    this.idemKey,
   });
 
   RequestItem copyWith({
+    String? acceptedLabId,
     String? acceptedSupplierId,
     RequestStatus? status,
     String? note,
@@ -218,6 +225,7 @@ class RequestItem {
       id: id,
       type: type,
       dentistId: dentistId,
+      acceptedLabId: acceptedLabId ?? this.acceptedLabId,
       acceptedSupplierId: acceptedSupplierId ?? this.acceptedSupplierId,
       status: status ?? this.status,
       items: items,
@@ -226,6 +234,8 @@ class RequestItem {
       targetId: targetId,
       destination: destination,
       note: note ?? this.note,
+      requiredBy: requiredBy,
+      idemKey: idemKey,
     );
   }
 
@@ -233,6 +243,7 @@ class RequestItem {
         'id': id,
         'type': type.name,
         'dentistId': dentistId,
+        'acceptedLabId': acceptedLabId,
         'acceptedSupplierId': acceptedSupplierId,
         'status': status.name,
         'items': items.map((e) => e.toJson()).toList(),
@@ -243,6 +254,8 @@ class RequestItem {
             ? null
             : {'lat': destination!.latitude, 'lng': destination!.longitude},
         'note': note,
+        'requiredBy': requiredBy?.toIso8601String(),
+        'idemKey': idemKey,
       };
 }
 

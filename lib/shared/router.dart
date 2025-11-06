@@ -126,8 +126,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     orElse: () => null,
   );
 
+  String _roleHome(Role r) => switch (r) {
+    Role.dentist  => '/dentist/home',
+    Role.lab      => '/laboratory/home',
+    Role.supplier => '/supplier/home',
+  };
+
   return GoRouter(
-    initialLocation: '/dentist/home',
+    initialLocation: '/auth',
+    refreshListenable: GoRouterRefreshStream(authStream),
     routes: [
       // Auth
       GoRoute(path: '/auth', builder: (_, __) => const AuthScreen()),
@@ -211,23 +218,32 @@ final routerProvider = Provider<GoRouter>((ref) {
 
     ],
     redirect: (context, state) {
-      final atAuth = state.matchedLocation == '/auth';
+      final loc = state.matchedLocation;
+      final atAuth = loc == '/auth';
+      final atRoot = loc == '/' || loc == '/home';
 
-      // Not signed in → push to /auth (unless already there)
-      if (appUser == null) return atAuth ? null : '/auth';
-
-      // Signed in & at /auth → go to role home
-      if (atAuth) {
-        switch (appUser.role) {
-          case Role.dentist:
-            return '/dentist/home';
-          case Role.supplier:
-            return '/supplier/home';
-          case Role.lab:
-            return '/laboratory/home';
-        }
+      // Not signed in → go to /auth (but don't loop)
+      if (appUser == null) {
+        return atAuth ? null : '/auth';
       }
-      return null;
+
+      // Signed in → normalize entry points to the user's home
+      if (atAuth || atRoot) {
+        return _roleHome(appUser.role);
+      }
+
+      // Prevent visiting a different role's home; normalize to the correct one
+      if (loc.startsWith('/dentist') && appUser.role != Role.dentist) {
+        return _roleHome(appUser.role);
+      }
+      if (loc.startsWith('/laboratory') && appUser.role != Role.lab) {
+        return _roleHome(appUser.role);
+      }
+      if (loc.startsWith('/supplier') && appUser.role != Role.supplier) {
+        return _roleHome(appUser.role);
+      }
+
+      return null; // no redirect
     },
   );
 });

@@ -33,6 +33,20 @@ abstract class Repository {
 
   void acceptBid(String requestId, String supplierId);
 
+  // --- Lab bids (laboratory offers on labwork requests)
+  Future<String> submitLabBid({
+    required String requestId,
+    required String labId,
+    required double price,
+    required int etaHours,
+    String? note,
+  });
+
+  Future<void> acceptLabBid({
+    required String requestId,
+    required String bidId,
+  });
+
   Future<String> createDirectLabRequest({
     required String dentistId,
     required String labId,

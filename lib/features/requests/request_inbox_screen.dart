@@ -57,6 +57,12 @@ class RequestsInboxScreen extends ConsumerWidget {
         break;
     }
 
+    // De-dup: prevent the same request appearing twice when sources overlap
+    final byId = <String, RequestItem>{};
+    for (final r in visible) {
+      byId[r.id] = r; // last wins; ensures uniqueness by id
+    }
+    visible = byId.values.toList();
     visible.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     assert(() {
       debugPrint('[Inbox] role=${user.role} visible=${visible.length}');
@@ -239,10 +245,11 @@ class RequestsInboxScreen extends ConsumerWidget {
           },
             child: Card(
               child: ListTile(
+                key: ValueKey(r.id),
                 leading: const Icon(Icons.inventory_2_outlined),
                 title: Text(title),
                 subtitle: Text(
-                  '${'requestsInbox.by'.tr()} $dentist • ${r.status.name.toUpperCase()} • $created',
+                  '${r.id} ${'requestsInbox.by'.tr()} $dentist • ${r.status.name.toUpperCase()} • ${r.createdAt}',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -272,6 +279,7 @@ class RequestsInboxScreen extends ConsumerWidget {
                           if (ok == true) {
                             final repoW = ref.read(repoProvider);
                             repoW.deleteRequest(r.id);
+                            visible = visible.where((e) => e.id != r.id).toList();
                             final here = GoRouterState.of(context).uri.toString();
                             context.replace(here);
                             ScaffoldMessenger.of(context).showSnackBar(

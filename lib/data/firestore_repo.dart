@@ -101,34 +101,56 @@ class FirestoreRepo implements Repository {
     String? note,
     int? pickupEtaHours,
   }) async {
-    final id = _db.collection('requests').doc().id;
-    debugPrint('📝 createDirectLabRequest(id=$id, dentist=$dentistId → lab=$labId)');
+    // Idempotency: reuse the same doc if a duplicate call happens within ~30s
+    final bucket = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 30000; // 30s window
+    final idemKey = 'labreq:$dentistId:$labId:$bucket';
 
     try {
+      // 1) If a recent request with the same key exists, return it
+      final col = _db.collection('requests');
+      final existing = await col.where('idemKey', isEqualTo: idemKey).limit(1).get();
+      if (existing.docs.isNotEmpty) {
+        final reuseId = existing.docs.first.id;
+        debugPrint('🟨 [FirestoreRepo] idemKey hit → returning existing id=$reuseId');
+        return reuseId;
+      }
+
+      // 2) Otherwise create a new doc
+      final id = col.doc().id;
+      debugPrint('📝 createDirectLabRequest(id=$id, dentist=$dentistId → lab=$labId)');
+
       final now = DateTime.now();
-      final doc = _db.collection('requests').doc(id);
-      final payload = {
-        'id': id,
-        'type': 'labwork',
-        'dentistId': dentistId,
-        'targetId': labId,
-        'acceptedSupplierId': null,
-        'status': 'requested',
-        'items': const [],
-        'maxDistanceKm': maxDistanceKm,
-        'createdAt': now.toIso8601String(),
-        'note': note,
-        'pickupEtaHours': pickupEtaHours,
-      };
+      final requiredBy = now.add(Duration(hours: pickupEtaHours ?? 24));
+      final doc = col.doc(id);
+
+      // FIXME: Instantiate a RequestItem for type safety
+      final reqItem = RequestItem(id: id, type: RequestType.labwork, dentistId: dentistId, targetId: labId, acceptedSupplierId: null, status: RequestStatus.requested, items: const [], maxDistanceKm: maxDistanceKm, createdAt: now, note: note, requiredBy: requiredBy, idemKey: idemKey);
+      // FIXME: Convert to JSON for compatibility
+      final payload = reqItem.toJson();
+      // FIXME:
+
       await doc.set(payload).timeout(const Duration(seconds: 10));
-      debugPrint('🟢 [FirestoreRepo] created request docId=$id');
+      debugPrint('🟢 [FirestoreRepo] created request docId=$id idemKey=$idemKey');
       return id;
     } on TimeoutException {
-      debugPrint('⏳ [FirestoreRepo] createDirectLabRequest TIMEOUT (id=$id)');
-      return id; // Return id even on timeout so app doesn’t crash
+      debugPrint('⏳ [FirestoreRepo] createDirectLabRequest TIMEOUT (idemKey=$idemKey)');
+      // On timeout we cannot know if write succeeded; best effort: try to find it by idemKey
+      try {
+        final col = _db.collection('requests');
+        final retry = await col.where('idemKey', isEqualTo: idemKey).limit(1).get();
+        if (retry.docs.isNotEmpty) return retry.docs.first.id;
+      } catch (_) {}
+      // Fallback: return a synthetic id to avoid nulls
+      return 'pending';
     } catch (e, st) {
       debugPrint('🔴 [FirestoreRepo] createDirectLabRequest error: $e\n$st');
-      return id; // Return id to avoid null
+      // Best effort: see if a doc was created anyway (race with slow network)
+      try {
+        final col = _db.collection('requests');
+        final retry = await col.where('idemKey', isEqualTo: idemKey).limit(1).get();
+        if (retry.docs.isNotEmpty) return retry.docs.first.id;
+      } catch (_) {}
+      rethrow;
     }
   }
 
@@ -164,4 +186,70 @@ class FirestoreRepo implements Repository {
 
   @override List<AppUser> suppliersWithin(double km) =>
       users.where((u) => u.role == Role.supplier).toList();
+
+  // --- LAB BIDS ---
+  Future<String> submitLabBid({
+    required String requestId,
+    required String labId,
+    required double price,
+    required int etaHours,
+    String? note,
+  }) async {
+    final bidsCol = _db.collection('requests').doc(requestId).collection('bids');
+
+    // Idempotency within ~30s for same lab & request
+    final bucket = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 30000;
+    final idemKey = 'labbid:$requestId:$labId:$bucket';
+
+    // Reuse recent bid if exists
+    final existing = await bidsCol.where('idemKey', isEqualTo: idemKey).limit(1).get();
+    if (existing.docs.isNotEmpty) {
+      final id = existing.docs.first.id;
+      debugPrint('🟨 [FirestoreRepo] lab bid idemKey hit → $id');
+      return id;
+    }
+
+    final doc = bidsCol.doc();
+    final payload = {
+      'id': doc.id,
+      'requestId': requestId,
+      'bidderId': labId,
+      'role': 'lab',
+      'price': price,
+      'etaHours': etaHours,
+      'note': note,
+      'idemKey': idemKey,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    await doc.set(payload);
+    debugPrint('🟢 [FirestoreRepo] lab bid created id=${doc.id} for request=$requestId');
+    return doc.id;
+  }
+
+  Future<void> acceptLabBid({
+    required String requestId,
+    required String bidId,
+  }) async {
+    final reqRef = _db.collection('requests').doc(requestId);
+    final bidRef = reqRef.collection('bids').doc(bidId);
+
+    final bidSnap = await bidRef.get();
+    if (!bidSnap.exists) {
+      throw Exception('Bid not found');
+    }
+    final bid = bidSnap.data()!;
+    final price = (bid['price'] as num).toDouble();
+    final labId = bid['bidderId'] as String;
+
+    await reqRef.update({
+      'acceptedLabId': labId,
+      'acceptedBidId': bidId,
+      'acceptedPrice': price,
+      'status': 'accepted',
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+
+    debugPrint('✅ [FirestoreRepo] lab bid accepted bid=$bidId → request=$requestId');
+  }
 }

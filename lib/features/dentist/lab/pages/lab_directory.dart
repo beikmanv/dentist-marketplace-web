@@ -11,46 +11,48 @@ class LabDirectoryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(repoProvider);
-    // Adjust role check if your model differs
-    final labs = repo.users.where((u) => u.role == Role.lab).toList();
-    labs.sort((a, b) {
-      final ar = a.rating ?? 0;
-      final br = b.rating ?? 0;
-      final byRating = br.compareTo(ar);
-      if (byRating != 0) return byRating;
-      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-    });
+    final labsAsync = ref.watch(labsStreamProvider);
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('labs.title'.tr()), // i18n
-        actions: appActions(
-          context,
-          ref,
-          includeInbox: true,
-          includeMap: true,
-          includeChat: true,
-        ),
+        title: Text('labs.title'.tr()),
+        actions: appActions(context, ref, includeInbox: true, includeMap: true, includeChat: true),
       ),
-      body: labs.isEmpty
-          ? Center(child: Text('labs.empty'.tr()))
-          : ListView.separated(
-        padding: const EdgeInsets.all(12),
-        itemCount: labs.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 8),
-        itemBuilder: (_, i) {
-          final lab = labs[i];
-          final subtitle = '★ ${lab.rating != null ? lab.rating!.toStringAsFixed(1) : '—'}';
-          return Card(
-            child: ListTile(
-              leading: const Icon(Icons.science_outlined),
-              title: Text(lab.name),
-              subtitle: Text(subtitle),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                debugPrint('🟦 [LabDirectory] tap → labId=${lab.id} name=${lab.name}');
-                context.push('/labs/${lab.id}/confirm');
-              },            ),
+      body: labsAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, st) => Center(child: Text('Error: $e')),
+        data: (labs) {
+          if (labs.isEmpty) {
+            // optional: friendly empty — but usually there will be at least lab@gmail.com
+            return Center(child: Text('labs.empty'.tr()));
+          }
+          labs.sort((a, b) {
+            final ar = a.rating ?? 0;
+            final br = b.rating ?? 0;
+            final byRating = br.compareTo(ar);
+            if (byRating != 0) return byRating;
+            return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+          });
+          return ListView.separated(
+            padding: const EdgeInsets.all(12),
+            itemCount: labs.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (_, i) {
+              final lab = labs[i];
+              final subtitle = '★ ${lab.rating != null ? lab.rating!.toStringAsFixed(1) : '—'}';
+              return Card(
+                child: ListTile(
+                  leading: const Icon(Icons.science_outlined),
+                  title: Text(lab.name),
+                  subtitle: Text(subtitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    debugPrint('🟦 [LabDirectory] tap → labId=${lab.id} name=${lab.name}');
+                    context.push('/labs/${lab.id}/confirm');
+                  },
+                ),
+              );
+            },
           );
         },
       ),

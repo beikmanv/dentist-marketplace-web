@@ -9,7 +9,7 @@ class BidsTab extends ConsumerWidget {
   const BidsTab({super.key, required this.r});
   final RequestItem r;
 
-  String _supplierName(WidgetRef ref, String id) {
+  String _userNameById(WidgetRef ref, String id) {
     final repo = ref.read(repoProvider);
     final m = repo.users.where((u) => u.id == id);
     return m.isEmpty ? '—' : m.first.name;
@@ -17,12 +17,6 @@ class BidsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (r.type != RequestType.materials) {
-      return const Padding(
-        padding: EdgeInsets.all(16),
-        child: Text('Direct laboratory request. No bids for labwork.'),
-      );
-    }
     final repo = ref.watch(repoProvider);
     final user = ref.watch(currentUserProvider);
     if (user == null) {
@@ -39,7 +33,7 @@ class BidsTab extends ConsumerWidget {
         Row(children: [
           Text(t('detail.bids'), style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(width: 8),
-          if (accepted != null) Chip(label: Text('${t('detail.accepted')}: ${_supplierName(ref, accepted)}')),
+          if (accepted != null) Chip(label: Text('${t('detail.accepted')}: ${_userNameById(ref, accepted)}')),
         ]),
         const SizedBox(height: 8),
         if (bids.isEmpty) const Text('Henüz teklif yok. (No bids yet.)'),
@@ -47,20 +41,23 @@ class BidsTab extends ConsumerWidget {
           Card(
             child: ListTile(
               leading: const Icon(Icons.local_shipping),
-              title: Text(_supplierName(ref, b.supplierId)),
+              title: Text(_userNameById(ref, b.supplierId)),
               subtitle: Text('£${b.price.toStringAsFixed(2)} • ETA ${b.eta} • ${DateFormat('HH:mm').format(b.createdAt)}'),
               trailing: isDentist && r.acceptedSupplierId == null
                   ? FilledButton(
-                onPressed: () {
-                  repo.acceptBid(r.id, b.supplierId);
-                  ref.invalidate(requestsProvider);
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Teklif kabul edildi. (Bid accepted.)')));
-                },
-                child: Text(t('action.accept')),
-              )
+                      onPressed: () {
+                        // Reuse existing repo API that accepts by bidder id
+                        repo.acceptBid(r.id, b.supplierId);
+                        ref.invalidate(requestsProvider);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Teklif kabul edildi. (Bid accepted.)')),
+                        );
+                      },
+                      child: Text(t('action.accept')),
+                    )
                   : (r.acceptedSupplierId == b.supplierId
-                  ? const Icon(Icons.verified, color: Colors.green)
-                  : const SizedBox.shrink()),
+                      ? const Icon(Icons.verified, color: Colors.green)
+                      : const SizedBox.shrink()),
             ),
           ),
         if (user.role == Role.supplier &&

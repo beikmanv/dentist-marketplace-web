@@ -7,6 +7,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'core/providers.dart';
 import 'shared/app.dart';
 import 'shared/firebase_options.dart';
 import 'shared/router.dart';
@@ -52,6 +53,7 @@ class RootApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(authBinderProvider); // keep currentUserProvider in sync
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
