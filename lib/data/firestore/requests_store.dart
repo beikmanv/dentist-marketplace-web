@@ -129,6 +129,11 @@ class RequestsStore {
     await db.collection('requests').doc(requestId).update({'status': 'completed'});
   }
 
+  Future<void> declineLabRequest(String requestId) async {
+    await db.collection('requests').doc(requestId).update({'status': 'cancelled'});
+  }
+  
+
   Future<void> deleteRequest(String requestId) async {
     await db.collection('requests').doc(requestId).delete();
   }
