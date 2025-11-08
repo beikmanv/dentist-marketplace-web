@@ -172,7 +172,7 @@ class FirestoreRepo implements Repository {
   }
 
   @override void declineLabRequest(String requestId) =>
-      _requests.deleteRequest(requestId);
+      _requests.declineLabRequest(requestId);
 
   @override void addMessage({
     required String requestId,
