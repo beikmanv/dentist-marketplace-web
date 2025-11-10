@@ -53,9 +53,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final snap = await users.get();
     if (!snap.exists) {
       await users.set({
-        'name': name ?? fbUser.displayName ?? fbUser.email ?? '—',
+        'id': fbUser.uid,
+        'name': name ?? fbUser.displayName ?? '—',
         'role': (role ?? 'dentist'),
-        'about': fbUser.email,
+        'email': fbUser.email,
         'createdAt': FieldValue.serverTimestamp(),
       });
     }

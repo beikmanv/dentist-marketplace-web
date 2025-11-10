@@ -14,9 +14,18 @@
       }
     },
     "card": {
-      "material": { "title": "Malzeme Siparişi", "subtitle": "Malzemeleri seç, mesafeyi belirle, talep oluştur" },
-      "laboratory": { "title": "Laboratuvar Talebi", "subtitle": "İzlenim gönder / laboratuvar işi" },
-      "requests": { "title": "Taleplerim", "subtitle": "Durum takibi, sohbet, harita" }
+      "material": {
+        "title": "Malzeme Siparişi",
+        "subtitle": "Malzemeleri seç, mesafeyi belirle, talep oluştur"
+      },
+      "laboratory": {
+        "title": "Laboratuvar Talebi",
+        "subtitle": "İzlenim gönder / laboratuvar işi"
+      },
+      "requests": {
+        "title": "Taleplerim",
+        "subtitle": "Durum takibi, sohbet, harita"
+      }
     }
   },
 
@@ -60,6 +69,21 @@
     "deleteRequestContent": "Bu işlem talebi kalıcı olarak silecek.",
     "materials": "Malzemeler",
     "by": "Oluşturan"
+  },
+
+  "requestsBoard": {
+    "title": "Case management",
+    "noRequestsYet": "No requests yet",
+    "createDemoRequest": "Create demo request",
+    "newRequest": "New Request",
+    "materialOrder": "Material Order",
+    "materialOrderSubtitle": "Select items and post your material request",
+    "requestLaboratory": "Request Laboratory",
+    "requestLaboratorySubtitle": "Send lab work such as crowns or dentures",
+    "deleteRequestTitle": "Delete request?",
+    "deleteRequestContent": "This will permanently remove the request.",
+    "materials": "Materials",
+    "by": "By"
   },
 
   "detail": {

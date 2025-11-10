@@ -36,6 +36,7 @@ import '../features/supplier/pages/rfq_detail_supplier.dart';
 
 // Requests
 import '../features/requests/request_inbox_screen.dart';
+import '../features/requests/request_board_screen.dart';
 import '../features/requests/request_detail_screen.dart';
 
 // Map & Chat
@@ -177,6 +178,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/requests',
         builder: (_, __) => const RequestsInboxScreen(),
+      ),
+
+      GoRoute(
+        path: '/requests/board',
+        builder: (_, __) => const RequestsBoardScreen(),
       ),
 
       // Laboratory home
