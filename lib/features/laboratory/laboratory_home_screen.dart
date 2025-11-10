@@ -76,7 +76,7 @@ class LabHomeScreen extends ConsumerWidget {
                   subtitle: activeCount > 0
                       ? 'lab.home.board.active'.tr(namedArgs: {'count': activeCount.toString()})
                       : 'lab.home.board.empty'.tr(),
-                  onTap: () => context.push('/requests?lab=1'),
+                  onTap: () => context.push('/requests/board'),
                 ),
                 const SizedBox(height: 12),
 

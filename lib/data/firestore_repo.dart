@@ -24,42 +24,111 @@ class FirestoreRepo implements Repository {
   }
 
   // ---- Reads ----
-  @override List<AppUser> get users => _users.users;
-  @override List<RequestItem> get requests => _requests.requests;
-  @override List<Bid> bidsFor(String requestId) => _bids.bidsFor(requestId);
-  @override List<ChatMessage> chatFor(String requestId) => _chats.chatFor(requestId);
-  @override LabCaseStage labCaseStageOf(String requestId) => _requests.labCaseStageOf(requestId);
+  @override
+  List<AppUser> get users => _users.users;
+  @override
+  List<RequestItem> get requests => _requests.requests;
+  @override
+  List<Bid> bidsFor(String requestId) => _bids.bidsFor(requestId);
+  @override
+  List<ChatMessage> chatFor(String requestId) => _chats.chatFor(requestId);
+  @override
+  LabCaseStage labCaseStageOf(String requestId) =>
+      _requests.labCaseStageOf(requestId);
+  @override
+  String? getUserNameById(String userId) => _users.users.where((user) => user.id == userId).firstOrNull?.name;
+
 
   // Role-aware feeds (computed from requests)
-  @override List<RequestItem> supplierRfqFeed({required String supplierId}) =>
-      requests.where((r) =>
-      r.type == RequestType.materials &&
-          r.status == RequestStatus.requested &&
-          r.acceptedSupplierId == null).toList();
+  @override
+  List<RequestItem> supplierRfqFeed({required String supplierId}) => requests
+      .where(
+        (r) =>
+            r.type == RequestType.materials &&
+            r.status == RequestStatus.requested &&
+            r.acceptedSupplierId == null,
+      )
+      .toList();
 
-  @override List<RequestItem> supplierOrders({required String supplierId}) =>
-      (requests.where((r) =>
-      r.type == RequestType.materials &&
-          r.acceptedSupplierId == supplierId &&
-          r.status != RequestStatus.completed).toList()
+  @override
+  List<RequestItem> supplierOrders({required String supplierId}) =>
+      (requests
+          .where(
+            (r) =>
+                r.type == RequestType.materials &&
+                r.acceptedSupplierId == supplierId,
+          )
+          .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
 
-  @override List<RequestItem> labInbox({required String labId}) =>
-      (requests.where((r) =>
-      r.type == RequestType.labwork &&
-          r.targetId == labId &&
-          r.status == RequestStatus.requested).toList()
+  @override
+  List<RequestItem> labInbox({required String labId}) =>
+      (requests
+          .where(
+            (r) =>
+                r.type == RequestType.labwork &&
+                r.targetId == labId &&
+                r.status == RequestStatus.requested,
+          )
+          .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
 
-  @override List<RequestItem> labCases({required String labId}) =>
-      (requests.where((r) =>
-      r.type == RequestType.labwork &&
-          (r.targetId == labId || r.acceptedSupplierId == labId) &&
-          r.status != RequestStatus.completed).toList()
+  @override
+  List<RequestItem> labCases({required String labId}) =>
+      (requests
+          .where(
+            (r) =>
+                r.type == RequestType.labwork &&
+                (r.targetId == labId || r.acceptedSupplierId == labId),
+          )
+          .toList()
         ..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+
+  @override
+  Map<RequestStatus, List<RequestItem>> casesByStatus({
+    required AppUser user,
+    List<RequestStatus>? filters,
+  }) {
+    final Map<RequestStatus, List<RequestItem>> grouped = {
+      for (var item in filters ?? RequestStatus.values) item: [],
+    };
+    final Map<String, RequestItem> added = {};
+
+    for (var r in requests) {
+      if (user.role == Role.dentist && r.dentistId != user.id) {
+        continue;
+      }
+
+      if (user.role == Role.lab &&
+          !([r.targetId, r.acceptedSupplierId].contains(user.id) &&
+              r.type == RequestType.labwork)) {
+        continue;
+      }
+
+      if (user.role == Role.supplier &&
+          !([r.targetId, r.acceptedSupplierId].contains(user.id) &&
+              r.type == RequestType.materials)) {
+        continue;
+      }
+
+      if (added[r.id] != null || grouped[r.status] == null) {
+        continue;
+      }
+
+      grouped[r.status]?.add(r);
+      added[r.id] = r;
+    }
+
+    Map<RequestStatus, List<RequestItem>> sortedGroup = {
+      for (var k in grouped.keys) k: grouped[k]!..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
+    };
+
+    return sortedGroup;
+  }
 
   // ---- Writes (delegate) ----
-  @override String createMaterialsRequest({
+  @override
+  String createMaterialsRequest({
     required String dentistId,
     required List<MaterialItem> items,
     required double maxDistanceKm,
@@ -76,7 +145,8 @@ class FirestoreRepo implements Repository {
     return 'pending';
   }
 
-  @override void addBid({
+  @override
+  void addBid({
     required String requestId,
     required String supplierId,
     required double price,
@@ -90,7 +160,8 @@ class FirestoreRepo implements Repository {
     );
   }
 
-  @override void acceptBid(String requestId, String supplierId) =>
+  @override
+  void acceptBid(String requestId, String supplierId) =>
       _requests.acceptBid(requestId, supplierId);
 
   @override
@@ -102,42 +173,70 @@ class FirestoreRepo implements Repository {
     int? pickupEtaHours,
   }) async {
     // Idempotency: reuse the same doc if a duplicate call happens within ~30s
-    final bucket = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 30000; // 30s window
+    final bucket =
+        DateTime.now().toUtc().millisecondsSinceEpoch ~/ 30000; // 30s window
     final idemKey = 'labreq:$dentistId:$labId:$bucket';
 
     try {
       // 1) If a recent request with the same key exists, return it
       final col = _db.collection('requests');
-      final existing = await col.where('idemKey', isEqualTo: idemKey).limit(1).get();
+      final existing = await col
+          .where('idemKey', isEqualTo: idemKey)
+          .limit(1)
+          .get();
       if (existing.docs.isNotEmpty) {
         final reuseId = existing.docs.first.id;
-        debugPrint('🟨 [FirestoreRepo] idemKey hit → returning existing id=$reuseId');
+        debugPrint(
+          '🟨 [FirestoreRepo] idemKey hit → returning existing id=$reuseId',
+        );
         return reuseId;
       }
 
       // 2) Otherwise create a new doc
       final id = col.doc().id;
-      debugPrint('📝 createDirectLabRequest(id=$id, dentist=$dentistId → lab=$labId)');
+      debugPrint(
+        '📝 createDirectLabRequest(id=$id, dentist=$dentistId → lab=$labId)',
+      );
 
       final now = DateTime.now();
       final requiredBy = now.add(Duration(hours: pickupEtaHours ?? 24));
       final doc = col.doc(id);
 
       // FIXME: Instantiate a RequestItem for type safety
-      final reqItem = RequestItem(id: id, type: RequestType.labwork, dentistId: dentistId, targetId: labId, acceptedSupplierId: null, status: RequestStatus.requested, items: const [], maxDistanceKm: maxDistanceKm, createdAt: now, note: note, requiredBy: requiredBy, idemKey: idemKey);
+      final reqItem = RequestItem(
+        id: id,
+        type: RequestType.labwork,
+        dentistId: dentistId,
+        targetId: labId,
+        acceptedSupplierId: null,
+        status: RequestStatus.requested,
+        items: const [],
+        maxDistanceKm: maxDistanceKm,
+        createdAt: now,
+        note: note,
+        requiredBy: requiredBy,
+        idemKey: idemKey,
+      );
       // FIXME: Convert to JSON for compatibility
       final payload = reqItem.toJson();
       // FIXME:
 
       await doc.set(payload).timeout(const Duration(seconds: 10));
-      debugPrint('🟢 [FirestoreRepo] created request docId=$id idemKey=$idemKey');
+      debugPrint(
+        '🟢 [FirestoreRepo] created request docId=$id idemKey=$idemKey',
+      );
       return id;
     } on TimeoutException {
-      debugPrint('⏳ [FirestoreRepo] createDirectLabRequest TIMEOUT (idemKey=$idemKey)');
+      debugPrint(
+        '⏳ [FirestoreRepo] createDirectLabRequest TIMEOUT (idemKey=$idemKey)',
+      );
       // On timeout we cannot know if write succeeded; best effort: try to find it by idemKey
       try {
         final col = _db.collection('requests');
-        final retry = await col.where('idemKey', isEqualTo: idemKey).limit(1).get();
+        final retry = await col
+            .where('idemKey', isEqualTo: idemKey)
+            .limit(1)
+            .get();
         if (retry.docs.isNotEmpty) return retry.docs.first.id;
       } catch (_) {}
       // Fallback: return a synthetic id to avoid nulls
@@ -147,23 +246,30 @@ class FirestoreRepo implements Repository {
       // Best effort: see if a doc was created anyway (race with slow network)
       try {
         final col = _db.collection('requests');
-        final retry = await col.where('idemKey', isEqualTo: idemKey).limit(1).get();
+        final retry = await col
+            .where('idemKey', isEqualTo: idemKey)
+            .limit(1)
+            .get();
         if (retry.docs.isNotEmpty) return retry.docs.first.id;
       } catch (_) {}
       rethrow;
     }
   }
 
-  @override void acceptLabRequest(String requestId) =>
+  @override
+  void acceptLabRequest(String requestId) =>
       _requests.acceptLabRequestBy(requestId: requestId, labId: '');
 
-  @override void acceptLabRequestBy({required String requestId, required String labId}) =>
+  @override
+  void acceptLabRequestBy({required String requestId, required String labId}) =>
       _requests.acceptLabRequestBy(requestId: requestId, labId: labId);
 
-  @override void updateLabCaseStage(String requestId, LabCaseStage stage) =>
+  @override
+  void updateLabCaseStage(String requestId, LabCaseStage stage) =>
       _requests.updateLabCaseStage(requestId, stage);
 
-  @override void completeRequest(String requestId) =>
+  @override
+  void completeRequest(String requestId) =>
       _requests.completeRequest(requestId);
 
   @override
@@ -171,20 +277,24 @@ class FirestoreRepo implements Repository {
     _requests.deleteRequest(requestId);
   }
 
-  @override void declineLabRequest(String requestId) =>
+  @override
+  void declineLabRequest(String requestId) =>
       _requests.declineLabRequest(requestId);
 
-  @override void addMessage({
+  @override
+  void addMessage({
     required String requestId,
     required String userId,
     required String text,
   }) => _chats.addMessage(requestId: requestId, userId: userId, text: text);
 
   // Extra:
-  @override List<AppUser> labsWithin(double km) =>
+  @override
+  List<AppUser> labsWithin(double km) =>
       users.where((u) => u.role == Role.lab).toList();
 
-  @override List<AppUser> suppliersWithin(double km) =>
+  @override
+  List<AppUser> suppliersWithin(double km) =>
       users.where((u) => u.role == Role.supplier).toList();
 
   // --- LAB BIDS ---
@@ -195,14 +305,20 @@ class FirestoreRepo implements Repository {
     required int etaHours,
     String? note,
   }) async {
-    final bidsCol = _db.collection('requests').doc(requestId).collection('bids');
+    final bidsCol = _db
+        .collection('requests')
+        .doc(requestId)
+        .collection('bids');
 
     // Idempotency within ~30s for same lab & request
     final bucket = DateTime.now().toUtc().millisecondsSinceEpoch ~/ 30000;
     final idemKey = 'labbid:$requestId:$labId:$bucket';
 
     // Reuse recent bid if exists
-    final existing = await bidsCol.where('idemKey', isEqualTo: idemKey).limit(1).get();
+    final existing = await bidsCol
+        .where('idemKey', isEqualTo: idemKey)
+        .limit(1)
+        .get();
     if (existing.docs.isNotEmpty) {
       final id = existing.docs.first.id;
       debugPrint('🟨 [FirestoreRepo] lab bid idemKey hit → $id');
@@ -223,7 +339,9 @@ class FirestoreRepo implements Repository {
     };
 
     await doc.set(payload);
-    debugPrint('🟢 [FirestoreRepo] lab bid created id=${doc.id} for request=$requestId');
+    debugPrint(
+      '🟢 [FirestoreRepo] lab bid created id=${doc.id} for request=$requestId',
+    );
     return doc.id;
   }
 
@@ -250,6 +368,8 @@ class FirestoreRepo implements Repository {
       'updatedAt': FieldValue.serverTimestamp(),
     });
 
-    debugPrint('✅ [FirestoreRepo] lab bid accepted bid=$bidId → request=$requestId');
+    debugPrint(
+      '✅ [FirestoreRepo] lab bid accepted bid=$bidId → request=$requestId',
+    );
   }
 }

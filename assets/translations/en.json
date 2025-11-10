@@ -14,9 +14,18 @@
       }
     },
     "card": {
-      "material": { "title": "Material Order", "subtitle": "Select materials, set distance, post request" },
-      "laboratory": { "title": "Laboratory Request", "subtitle": "Send impression / lab work" },
-      "requests": { "title": "My Requests", "subtitle": "Track status, chat, map" }
+      "material": {
+        "title": "Material Order",
+        "subtitle": "Select materials, set distance, post request"
+      },
+      "laboratory": {
+        "title": "Laboratory Request",
+        "subtitle": "Send impression / lab work"
+      },
+      "requests": {
+        "title": "My Requests",
+        "subtitle": "Track status, chat, map"
+      }
     }
   },
 
@@ -49,6 +58,21 @@
 
   "requestsInbox": {
     "title": "Requests Inbox",
+    "noRequestsYet": "No requests yet",
+    "createDemoRequest": "Create demo request",
+    "newRequest": "New Request",
+    "materialOrder": "Material Order",
+    "materialOrderSubtitle": "Select items and post your material request",
+    "requestLaboratory": "Request Laboratory",
+    "requestLaboratorySubtitle": "Send lab work such as crowns or dentures",
+    "deleteRequestTitle": "Delete request?",
+    "deleteRequestContent": "This will permanently remove the request.",
+    "materials": "Materials",
+    "by": "By"
+  },
+
+  "requestsBoard": {
+    "title": "Case management",
     "noRequestsYet": "No requests yet",
     "createDemoRequest": "Create demo request",
     "newRequest": "New Request",

@@ -4,17 +4,22 @@ import 'models.dart';
 /// Common repo contract so we can swap MockRepo ↔ FirestoreRepo without UI changes.
 abstract class Repository {
   // ----- Read API -----
-  List<AppUser> get users;                 // ← NEW
+  List<AppUser> get users; // ← NEW
   List<RequestItem> get requests;
   List<Bid> bidsFor(String requestId);
   List<ChatMessage> chatFor(String requestId);
   LabCaseStage labCaseStageOf(String requestId);
+  String? getUserNameById(String userId);
 
   // Role-aware feeds
   List<RequestItem> supplierRfqFeed({required String supplierId});
   List<RequestItem> supplierOrders({required String supplierId});
   List<RequestItem> labInbox({required String labId});
   List<RequestItem> labCases({required String labId});
+  Map<RequestStatus, List<RequestItem>> casesByStatus({
+    required AppUser user,
+    List<RequestStatus>? filters,
+  });
 
   // ----- Mutations -----
   String createMaterialsRequest({
@@ -42,10 +47,7 @@ abstract class Repository {
     String? note,
   });
 
-  Future<void> acceptLabBid({
-    required String requestId,
-    required String bidId,
-  });
+  Future<void> acceptLabBid({required String requestId, required String bidId});
 
   Future<String> createDirectLabRequest({
     required String dentistId,

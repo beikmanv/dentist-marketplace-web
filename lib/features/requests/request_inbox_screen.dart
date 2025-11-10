@@ -177,8 +177,6 @@ class RequestsInboxScreen extends ConsumerWidget {
         separatorBuilder: (_, __) => const SizedBox(height: 8),
         itemBuilder: (context, i) {
           final r = visible[i];
-          final created = DateFormat('MMM d, HH:mm').format(r.createdAt);
-
           // Safe dentist name lookup
           final dentistMatches =
           repo.users.where((u) => u.id == r.dentistId);

@@ -73,6 +73,8 @@ class RootApp extends ConsumerWidget {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+    await EasyLocalization.ensureInitialized();
+
   // Global error logging
   FlutterError.onError = (details) {
     debugPrint('❌ [FlutterError] ${details.exception}');
@@ -84,7 +86,6 @@ Future<void> main() async {
     return true;
   };
 
-  await EasyLocalization.ensureInitialized();
   await initFirebase();
 
   runApp(
