@@ -2,7 +2,6 @@ import 'dart:core';
 import 'dart:math';
 
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/app_user_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,30 +11,21 @@ class RequestBoardItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dentistAsync = ref.watch(appUserById(item.dentistId));
     final String shortId = item.id.substring(0, 6);
     final GlobalKey draggableKey = GlobalKey();
 
-    return dentistAsync.when(
-      data: (dentist) {
-        if (dentist == null) return const SizedBox.shrink();
-
-        return LongPressDraggable<RequestItem>(
-          data: item,
-          dragAnchorStrategy: pointerDragAnchorStrategy,
-          feedback: DraggingRequestBoardItem(
-            dragKey: draggableKey,
-            shortId: shortId,
-            dentistName: dentist.name,
-          ),
-          child: RequestBoardItemContent(
-            shortId: shortId,
-            dentistName: dentist.name,
-          ),
-        );
-      },
-      loading: () => Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('Error: $e')),
+    return LongPressDraggable<RequestItem>(
+      data: item,
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      feedback: DraggingRequestBoardItem(
+        dragKey: draggableKey,
+        shortId: shortId,
+        dentistName: item.dentist.name,
+      ),
+      child: RequestBoardItemContent(
+        shortId: shortId,
+        dentistName: item.dentist.name,
+      ),
     );
   }
 }

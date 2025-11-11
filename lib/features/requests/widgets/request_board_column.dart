@@ -17,7 +17,7 @@ class RequestBoardColumn extends ConsumerWidget {
     required this.currentUser,
   });
 
-  final RequestStatus status;
+  final LabCaseStage status;
   final List<RequestItem> items;
   final AppUser currentUser;
 
@@ -67,14 +67,14 @@ class RequestBoardColumn extends ConsumerWidget {
     BuildContext context,
     RequestItem item,
   ) async {
-    if (item.status == status) {
+    if (item.labStage == status) {
       return;
     }
 
     final controller = ref.read(requestItemControllerProvider.notifier);
 
     try {
-      await controller.updateItemStatus(item, status, currentUser);
+      await controller.updateItemLabStage(item, status);
 
       if (context.mounted) {
         showSnackBar(context, 'Request updated!');
@@ -90,7 +90,7 @@ class RequestBoardColumn extends ConsumerWidget {
 class _RequestBoardColumnHeader extends StatelessWidget {
   const _RequestBoardColumnHeader({required this.status});
 
-  final RequestStatus status;
+  final LabCaseStage status;
 
   @override
   Widget build(BuildContext context) {

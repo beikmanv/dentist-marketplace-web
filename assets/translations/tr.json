@@ -98,7 +98,8 @@
     "materials": "Malzemeler",
     "bids": "Teklifler",
     "accepted": "Kabul Edildi",
-    "noteFromDentist": "Diş Hekiminden Not"
+    "noteFromDentist": "Diş Hekiminden Not",
+    "noBidsYet": "Henüz teklif yok"
   },
 
   "status": {

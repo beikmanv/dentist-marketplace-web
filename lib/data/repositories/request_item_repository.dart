@@ -11,6 +11,16 @@ class RequestItemRepository {
 
   RequestItemRepository(this._firestore);
 
+  Stream<RequestItem?> streamRequestItemById(String id) {
+    final docRef = _firestore.collection('requests').doc(id);
+
+    // Return a reactive stream of AppUser
+    return docRef.snapshots().map((snap) {
+      if (!snap.exists || snap.data() == null) return null;
+      return RequestItem.fromJson(snap.data()!);
+    });
+  }
+
   Stream<List<RequestItem>> streamRequestItemsForUser(AppUser user) {
     final col = _firestore.collection('requests');
 
@@ -18,18 +28,21 @@ class RequestItemRepository {
 
     switch (user.role) {
       case Role.dentist:
+        final dentistRef = FieldPath(['dentist', 'id']);
         query = col
-            .where('dentistId', isEqualTo: user.id)
+            .where(dentistRef, isEqualTo: user.id)
             .orderBy('createdAt', descending: true);
         break;
 
       case Role.lab:
+        final labRef = FieldPath(['acceptedLab', 'id']);
+        final targetRef = FieldPath(['target', 'id']);
         query = col
             .where(
               Filter.and(
                 Filter.or(
-                  Filter('acceptedLabId', isEqualTo: user.id),
-                  Filter('targetId', isEqualTo: user.id),
+                  Filter(labRef, isEqualTo: user.id),
+                  Filter(targetRef, isEqualTo: user.id),
                 ),
                 Filter('type', isEqualTo: RequestType.labwork.name),
               ),
@@ -38,12 +51,14 @@ class RequestItemRepository {
         break;
 
       case Role.supplier:
+        final supplierRef = FieldPath(['acceptedSupplier', 'id']);
+        final targetRef = FieldPath(['target', 'id']);
         query = col
             .where(
               Filter.and(
                 Filter.or(
-                  Filter('acceptedSupplierId', isEqualTo: user.id),
-                  Filter('targetId', isEqualTo: user.id),
+                  Filter(supplierRef, isEqualTo: user.id),
+                  Filter(targetRef, isEqualTo: user.id),
                 ),
                 Filter('type', isEqualTo: RequestType.materials.name),
               ),
@@ -72,14 +87,14 @@ class RequestItemRepository {
 
       for (final r in requests) {
         // Same role filtering logic (for redundancy/safety)
-        if (user.role == Role.dentist && r.dentistId != user.id) continue;
+        if (user.role == Role.dentist && r.dentist.id != user.id) continue;
         if (user.role == Role.lab &&
-            !([r.targetId, r.acceptedLabId].contains(user.id) &&
+            !([r.target?.id, r.acceptedLab?.id].contains(user.id) &&
                 r.type == RequestType.labwork)) {
           continue;
         }
         if (user.role == Role.supplier &&
-            !([r.targetId, r.acceptedSupplierId].contains(user.id) &&
+            !([r.target?.id, r.acceptedSupplier?.id].contains(user.id) &&
                 r.type == RequestType.materials)) {
           continue;
         }
@@ -99,6 +114,132 @@ class RequestItemRepository {
     });
   }
 
+  Stream<Map<LabCaseStage, List<RequestItem>>> streamLabStageRequestsForUser({
+    required AppUser user,
+    List<LabCaseStage>? statuses,
+  }) {
+    final effectiveStages = statuses ?? LabCaseStage.values;
+
+    return streamRequestItemsForUser(user).map((requests) {
+      final Map<LabCaseStage, List<RequestItem>> grouped = {
+        for (var stage in effectiveStages) stage: [],
+      };
+      final Map<String, RequestItem> added = {};
+
+      for (final r in requests) {
+        // Same role filtering logic (for redundancy/safety)
+        if (user.role == Role.dentist && r.dentist.id != user.id) continue;
+        if (user.role == Role.lab &&
+            !([r.target?.id, r.acceptedLab?.id].contains(user.id) &&
+                r.type == RequestType.labwork)) {
+          continue;
+        }
+        if (user.role == Role.supplier &&
+            !([r.target?.id, r.acceptedSupplier?.id].contains(user.id) &&
+                r.type == RequestType.materials)) {
+          continue;
+        }
+
+        if (added[r.id] != null || grouped[r.labStage] == null) continue;
+
+        grouped[r.labStage]!.add(r);
+        added[r.id] = r;
+      }
+
+      // Sort each group by createdAt descending
+      for (final k in grouped.keys) {
+        grouped[k]!.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      }
+
+      return grouped;
+    });
+  }
+
+  Future<String> requestMaterials({
+    required List<MaterialItem> materials,
+    required AppUser dentistUser,
+    required double maxDistanceKm,
+    String? note,
+  }) async {
+    final col = _firestore.collection('requests');
+
+    // Idempotency: reuse the same doc if a duplicate call happens within ~10s
+    final bucket =
+        DateTime.now().toUtc().millisecondsSinceEpoch ~/ 10; // 10s window
+    final idemKey = 'labreq:${dentistUser.id}:$bucket';
+    final existing = await col
+        .where('idemKey', isEqualTo: idemKey)
+        .limit(1)
+        .get();
+
+    if (existing.docs.isNotEmpty) {
+      throw FormatException('Slow down!');
+    }
+
+    final id = col.doc().id;
+    final requestItem = RequestItem(
+      id: id,
+      type: RequestType.materials,
+      dentist: dentistUser,
+      status: RequestStatus.requested,
+      items: materials,
+      maxDistanceKm: maxDistanceKm,
+      createdAt: DateTime.timestamp(),
+      idemKey: idemKey,
+    );
+    final payload = requestItem.toJson();
+    await col.doc(id).set(payload).timeout(const Duration(seconds: 10));
+    return id;
+  }
+
+  Future<String> requestLabwork({
+    required AppUser dentistUser,
+    required AppUser labUser,
+    required double maxDistanceKm,
+    String? note,
+    int? pickupEtaHours,
+  }) async {
+    final col = _firestore.collection('requests');
+
+    // Idempotency: reuse the same doc if a duplicate call happens within ~10s
+    final bucket =
+        DateTime.now().toUtc().millisecondsSinceEpoch ~/ 10; // 10s window
+    final idemKey = 'labreq:${dentistUser.id}:${labUser.id}:$bucket';
+    final existing = await col
+        .where('idemKey', isEqualTo: idemKey)
+        .limit(1)
+        .get();
+
+    if (existing.docs.isNotEmpty) {
+      throw FormatException('Slow down!');
+    }
+
+    final id = col.doc().id;
+    final now = DateTime.timestamp();
+    final requiredBy = now.add(Duration(hours: pickupEtaHours ?? 24));
+    final requestItem = RequestItem(
+      id: id,
+      type: RequestType.labwork,
+      dentist: dentistUser,
+      target: labUser,
+      status: RequestStatus.requested,
+      maxDistanceKm: maxDistanceKm,
+      createdAt: now,
+      note: note,
+      requiredBy: requiredBy,
+      idemKey: idemKey,
+      items: [],
+    );
+    final payload = requestItem.toJson();
+    await col.doc(id).set(payload).timeout(const Duration(seconds: 10));
+    return id;
+  }
+
+  Future<void> deleteRequest({required RequestItem item}) async {
+    final col = _firestore.collection('requests');
+    return await col.doc(item.id).delete();
+  }
+
   Future<void> updateItemStatus(
     RequestItem item,
     RequestStatus status,
@@ -109,13 +250,13 @@ class RequestItemRepository {
         case RequestType.labwork:
           await _firestore.collection('requests').doc(item.id).update({
             'status': status.name,
-            'acceptedLabId': user.id,
-            'labStage': LabCaseStage.pickup.name,
+            'acceptedLab': user.toJson(),
+            'labStage': LabCaseStage.backlog.name,
           });
         case RequestType.materials:
           await _firestore.collection('requests').doc(item.id).update({
             'status': status.name,
-            'acceptedLabId': user.id,
+            'acceptedSupplier': user.toJson(),
           });
       }
 
@@ -158,8 +299,8 @@ class RequestItemRepository {
     final doc = bidsCol.doc();
     final itemBid = Bid(
       id: doc.id,
-      requestId: item.id,
-      bidderId: labUser.id,
+      request: item,
+      bidder: labUser,
       price: price,
       createdAt: DateTime.timestamp(),
       deliveredBy: DateTime.timestamp().add(Duration(hours: etaHours)),
@@ -177,45 +318,32 @@ class RequestItemRepository {
     return doc.id;
   }
 
-  Future<String> requestMaterials({
-    required List<MaterialItem> materials,
-    required AppUser dentistUser,
-    required double maxDistanceKm,
-    String? note,
-  }) async {
-    final col = _firestore.collection('requests');
-
-    // Idempotency: reuse the same doc if a duplicate call happens within ~10s
-    final bucket =
-        DateTime.now().toUtc().millisecondsSinceEpoch ~/ 10; // 10s window
-    final idemKey = 'labreq:${dentistUser.id}:$bucket';
-    final existing = await col
-        .where('idemKey', isEqualTo: idemKey)
-        .limit(1)
-        .get();
-
-    if (existing.docs.isNotEmpty) {
-      throw FormatException('Slow down!');
+  Future<void> updateItemLabStage(RequestItem item, LabCaseStage stage) async {
+    switch (stage) {
+      case LabCaseStage.pickup:
+        await _firestore.collection('requests').doc(item.id).update({
+          'labStage': stage.name,
+          'status': RequestStatus.ready.name,
+        });
+      case LabCaseStage.inDesign:
+        await _firestore.collection('requests').doc(item.id).update({
+          'labStage': stage.name,
+          'status': RequestStatus.inProgress.name,
+        });
+      case LabCaseStage.ready:
+        await _firestore.collection('requests').doc(item.id).update({
+          'labStage': stage.name,
+          'status': RequestStatus.ready.name,
+        });
+      case LabCaseStage.delivered:
+        await _firestore.collection('requests').doc(item.id).update({
+          'labStage': stage.name,
+          'status': RequestStatus.delivered.name,
+        });
+      default:
+        await _firestore.collection('requests').doc(item.id).update({
+          'labStage': stage.name,
+        });
     }
-
-    final id = col.doc().id;
-    final requestItem = RequestItem(
-      id: id,
-      type: RequestType.materials,
-      dentistId: dentistUser.id,
-      status: RequestStatus.requested,
-      items: materials,
-      maxDistanceKm: maxDistanceKm,
-      createdAt: DateTime.timestamp(),
-      idemKey: idemKey,
-    );
-    final payload = requestItem.toJson();
-    await col.doc(id).set(payload).timeout(const Duration(seconds: 10));
-    return id;
-  }
-
-  Future<void> deleteRequest({required RequestItem item}) async {
-    final col = _firestore.collection('requests');
-    return await col.doc(item.id).delete();
   }
 }

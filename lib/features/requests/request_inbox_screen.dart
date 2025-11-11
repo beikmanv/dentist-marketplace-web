@@ -24,7 +24,7 @@ class RequestsInboxScreen extends ConsumerWidget {
         }
 
         // Watch grouped requests for the current user
-        final itemsAsync = ref.watch(requestItemsProvider(currentUser));
+        final itemsAsync = ref.watch(requestItemsProvider);
 
         return itemsAsync.when(
           data: (items) {

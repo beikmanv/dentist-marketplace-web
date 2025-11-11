@@ -24,11 +24,11 @@ class RequestsBoardScreen extends ConsumerWidget {
           }
 
         // Watch grouped requests for the current user
-        final groupedAsync = ref.watch(groupedRequestsProvider(currentUser));
+        final groupedAsync = ref.watch(labStageRequestsProvider);
 
         return groupedAsync.when(
           data: (groupedRequests) {
-            List<MapEntry<RequestStatus, List<RequestItem>>> columns =
+            List<MapEntry<LabCaseStage, List<RequestItem>>> columns =
                 groupedRequests.entries.toList();
 
             if (columns.isEmpty) {

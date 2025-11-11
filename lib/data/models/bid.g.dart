@@ -8,8 +8,8 @@ part of 'bid.dart';
 
 Bid _$BidFromJson(Map<String, dynamic> json) => Bid(
       id: json['id'] as String,
-      requestId: json['requestId'] as String,
-      bidderId: json['bidderId'] as String,
+      request: RequestItem.fromJson(json['request'] as Map<String, dynamic>),
+      bidder: AppUser.fromJson(json['bidder'] as Map<String, dynamic>),
       price: (json['price'] as num).toDouble(),
       deliveredBy: DateTime.parse(json['deliveredBy'] as String),
       createdAt: DateTime.parse(json['createdAt'] as String),
@@ -20,8 +20,8 @@ Bid _$BidFromJson(Map<String, dynamic> json) => Bid(
 
 Map<String, dynamic> _$BidToJson(Bid instance) => <String, dynamic>{
       'id': instance.id,
-      'requestId': instance.requestId,
-      'bidderId': instance.bidderId,
+      'request': instance.request.toJson(),
+      'bidder': instance.bidder.toJson(),
       'price': instance.price,
       'deliveredBy': instance.deliveredBy.toIso8601String(),
       'createdAt': instance.createdAt.toIso8601String(),

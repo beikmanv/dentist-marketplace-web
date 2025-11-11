@@ -98,7 +98,8 @@
     "materials": "Materials",
     "bids": "Bids",
     "accepted": "Accepted",
-    "noteFromDentist": "Note from Dentist"
+    "noteFromDentist": "Note from Dentist",
+    "noBidsYet": "No bids yet"
   },
 
   "status": {

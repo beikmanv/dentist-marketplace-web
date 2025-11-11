@@ -12,4 +12,4 @@ enum RequestStatus {
 
 enum RequestType { materials, labwork }
 
-enum LabCaseStage { pickup, inDesign, ready, delivered }
+enum LabCaseStage { backlog, pickup, inDesign, ready, delivered }

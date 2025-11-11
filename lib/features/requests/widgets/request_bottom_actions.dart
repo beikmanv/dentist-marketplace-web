@@ -27,7 +27,7 @@ class RequestBottomActions extends ConsumerWidget {
 
         final bool canMarkCompleted =
             isDentist &&
-            r.dentistId == currentUser.id &&
+            r.dentist.id == currentUser.id &&
             r.status == RequestStatus.delivered;
 
         // Lab can Accept/Decline if this request directly targets this lab
@@ -35,14 +35,14 @@ class RequestBottomActions extends ConsumerWidget {
             isLab &&
             r.type == RequestType.labwork &&
             r.status == RequestStatus.requested &&
-            r.targetId == currentUser.id;
+            r.target?.id == currentUser.id;
 
         // Lab can Bid (offer price) when it's an open labwork request (no specific lab targeted)
         final bool canLabBid =
             isLab &&
             r.type == RequestType.labwork &&
             r.status == RequestStatus.requested &&
-            (r.targetId == null || r.targetId!.isEmpty);
+            (r.target?.id == null || r.target!.id.isEmpty);
 
         return BottomAppBar(
           child: Padding(

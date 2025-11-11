@@ -1,4 +1,3 @@
-
 import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
 import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
 import 'package:dental_marketplace_mvp/features/requests/tabs/bids_tab.dart';
@@ -27,12 +26,10 @@ class RequestDetailScreen extends ConsumerWidget {
         }
 
         // Watch requests for the current user
-        final requestItems = ref.watch(requestItemsProvider(currentUser));
+        final requestItem = ref.watch(requestItemById(requestId));
 
-        return requestItems.when(
-          data: (items) {
-            final r = items.where((item) => item.id == requestId).firstOrNull;
-
+        return requestItem.when(
+          data: (r) {
             if (r == null) {
               return Scaffold(
                 body: Center(

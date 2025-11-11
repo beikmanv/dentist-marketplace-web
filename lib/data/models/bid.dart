@@ -1,13 +1,14 @@
 import 'package:dental_marketplace_mvp/data/enums.dart';
+import 'package:dental_marketplace_mvp/data/models/app_user.dart';
+import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'bid.g.dart';
 
 @JsonSerializable(explicitToJson: true)
-
 class Bid {
   final String id;
-  final String requestId;
-  final String bidderId;
+  final RequestItem request;
+  final AppUser bidder;
   final double price;
   final DateTime deliveredBy;
   final DateTime createdAt;
@@ -17,8 +18,8 @@ class Bid {
 
   const Bid({
     required this.id,
-    required this.requestId,
-    required this.bidderId,
+    required this.request,
+    required this.bidder,
     required this.price,
     required this.deliveredBy,
     required this.createdAt,
@@ -27,8 +28,7 @@ class Bid {
     this.note,
   });
 
-  factory Bid.fromJson(Map<String, dynamic> json) =>
-      _$BidFromJson(json);
+  factory Bid.fromJson(Map<String, dynamic> json) => _$BidFromJson(json);
 
   Map<String, dynamic> toJson() => _$BidToJson(this);
 }

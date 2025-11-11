@@ -9,9 +9,10 @@ class BidRepository {
 
   Stream<List<Bid>> streamBidsForRequestItem(RequestItem item) {
     final col = _firestore.collection('bids');
-
+    final requestRef = FieldPath(['request', 'id']);
+    
     return col
-        .where('requestId', isEqualTo: item.id)
+        .where(requestRef, isEqualTo: item.id)
         .orderBy('price')
         .snapshots()
         .map(

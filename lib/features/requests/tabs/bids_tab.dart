@@ -1,12 +1,16 @@
 import 'package:dental_marketplace_mvp/core/i18n.dart';
 import 'package:dental_marketplace_mvp/core/providers.dart';
 import 'package:dental_marketplace_mvp/data/enums.dart';
+import 'package:dental_marketplace_mvp/data/models/app_user.dart';
+import 'package:dental_marketplace_mvp/data/models/bid.dart';
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
 import 'package:dental_marketplace_mvp/data/providers/bid_providers.dart';
+import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 class BidsTab extends ConsumerWidget {
   const BidsTab({super.key, required this.r});
@@ -24,18 +28,11 @@ class BidsTab extends ConsumerWidget {
         }
 
         final isDentist = currentUser.role == Role.dentist;
-        final acceptedUserName = r.acceptedSupplierId != null
-            ? repo.getUserNameById(r.acceptedSupplierId!)
-            : "-";
         // Watch bids for the current item
         final bids = ref.watch(bidsProvider(r));
 
         return bids.when(
           data: (bids) {
-            DateFormat dateTimeFormat = DateFormat.yMMMMEEEEd(
-              Localizations.localeOf(context).toString(),
-            );
-
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -46,53 +43,21 @@ class BidsTab extends ConsumerWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(width: 8),
-                    if (r.acceptedSupplierId != null)
+                    if (r.acceptedSupplier != null)
                       Chip(
                         label: Text(
-                          '${t('detail.accepted')}: $acceptedUserName',
+                          '${t('detail.accepted')}: ${r.acceptedSupplier!.name}',
                         ),
                       ),
                   ],
                 ),
                 const SizedBox(height: 8),
-                if (bids.isEmpty)
-                  const Text('Henüz teklif yok. (No bids yet.)'),
-                for (final b in bids)
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.local_shipping),
-                      title: Text(repo.getUserNameById(b.bidderId) ?? "-"),
-                      subtitle: Text(
-                        '£${b.price.toStringAsFixed(2)} • Delivered by ${dateTimeFormat.format(b.deliveredBy.toLocal())} • ${dateTimeFormat.format(b.createdAt.toLocal())}}',
-                      ),
-                      trailing: isDentist && r.acceptedSupplierId == null
-                          ? FilledButton(
-                              onPressed: () {
-                                // Reuse existing repo API that accepts by bidder id
-                                repo.acceptBid(r.id, b.bidderId);
-                                ref.invalidate(requestsProvider);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Teklif kabul edildi. (Bid accepted.)',
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Text(t('action.accept')),
-                            )
-                          : (r.acceptedSupplierId == b.bidderId
-                                ? const Icon(
-                                    Icons.verified,
-                                    color: Colors.green,
-                                  )
-                                : const SizedBox.shrink()),
-                    ),
-                  ),
+                if (bids.isEmpty) Text('detail.noBidsYet'.tr()),
+                for (final b in bids) BidItem(b: b, isDentist: isDentist),
                 if (currentUser.role == Role.supplier &&
                     r.type == RequestType.materials &&
                     r.status == RequestStatus.requested &&
-                    r.acceptedSupplierId == null)
+                    r.acceptedSupplier == null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: _BidComposer(
@@ -174,5 +139,57 @@ class _BidComposerState extends ConsumerState<_BidComposer> {
         ),
       ],
     );
+  }
+}
+
+class BidItem extends ConsumerWidget {
+  final Bid b;
+  final bool isDentist;
+
+  const BidItem({super.key, required this.b, required this.isDentist});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    DateFormat dateTimeFormat = DateFormat.yMMMMEEEEd(
+      Localizations.localeOf(context).toString(),
+    );
+    return ListTile(
+      leading: const Icon(Icons.local_shipping),
+      title: Text(b.bidder.name),
+      subtitle: Text(
+        '£${b.price.toStringAsFixed(2)} • Delivered by ${dateTimeFormat.format(b.deliveredBy.toLocal())} • ${dateTimeFormat.format(b.createdAt.toLocal())}}',
+      ),
+      trailing: isDentist && b.request.acceptedSupplier == null
+          ? FilledButton(
+              onPressed: () async {
+                await _acceptBid(ref, context, b.request, b.bidder);
+              },
+              child: Text(t('action.accept')),
+            )
+          : (b.request.acceptedSupplier?.id == b.bidder.id
+                ? const Icon(Icons.verified, color: Colors.green)
+                : const SizedBox.shrink()),
+    );
+  }
+
+  Future<void> _acceptBid(
+    WidgetRef ref,
+    BuildContext context,
+    RequestItem item,
+    AppUser user,
+  ) async {
+    final controller = ref.read(requestItemControllerProvider.notifier);
+
+    try {
+      await controller.updateItemStatus(item, RequestStatus.accepted, user);
+
+      if (context.mounted) {
+        showSnackBar(context, 'detail.accepted'.tr());
+      }
+    } catch (e) {
+      if (context.mounted) {
+        showSnackBar(context, '$e');
+      }
+    }
   }
 }

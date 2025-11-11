@@ -1,7 +1,6 @@
 import 'package:dental_marketplace_mvp/data/enums.dart';
 import 'package:dental_marketplace_mvp/data/models/app_user.dart';
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/app_user_providers.dart';
 import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -17,7 +16,7 @@ class RequestInboxItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final canDismiss = user.role == Role.dentist && r.dentistId == user.id;
+    final canDismiss = user.role == Role.dentist && r.dentist.id == user.id;
 
     String title;
     if (r.type == RequestType.materials) {
@@ -75,7 +74,7 @@ class RequestInboxItem extends ConsumerWidget {
             leading: const Icon(Icons.inventory_2_outlined),
             title: Text(title),
             subtitle: Text(
-              '${r.id} ${'requestsInbox.by'.tr()} ${user.name} • ${r.status.name.toUpperCase()} • ${r.createdAt}',
+              '${r.id} ${'requestsInbox.by'.tr()} ${r.dentist.name} • ${r.status.name.toUpperCase()} • ${r.createdAt}',
             ),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
@@ -121,48 +120,39 @@ class RequestInboxItem extends ConsumerWidget {
       );
     }
 
-    final dentistAsync = ref.watch(appUserById(r.dentistId));
-    return dentistAsync.when(
-      data: (dentist) {
-        if (dentist == null) return const SizedBox.shrink();
-
-        return Dismissible(
+    return Dismissible(
+      key: ValueKey(r.id),
+      direction: DismissDirection.none,
+      background: Container(
+        color: Colors.red.withAlpha(27),
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: const Icon(Icons.delete, color: Colors.red),
+      ),
+      secondaryBackground: Container(
+        color: Colors.red.withAlpha(27),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: const Icon(Icons.delete, color: Colors.red),
+      ),
+      child: Card(
+        child: ListTile(
           key: ValueKey(r.id),
-          direction: DismissDirection.none,
-          background: Container(
-            color: Colors.red.withAlpha(27),
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: const Icon(Icons.delete, color: Colors.red),
+          leading: const Icon(Icons.inventory_2_outlined),
+          title: Text(title),
+          subtitle: Text(
+            '${r.id} ${'requestsInbox.by'.tr()} ${r.dentist.name} • ${r.status.name.toUpperCase()} • ${r.createdAt}',
           ),
-          secondaryBackground: Container(
-            color: Colors.red.withAlpha(27),
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: const Icon(Icons.delete, color: Colors.red),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [const Icon(Icons.chevron_right)],
           ),
-          child: Card(
-            child: ListTile(
-              key: ValueKey(r.id),
-              leading: const Icon(Icons.inventory_2_outlined),
-              title: Text(title),
-              subtitle: Text(
-                '${r.id} ${'requestsInbox.by'.tr()} ${dentist.name} • ${r.status.name.toUpperCase()} • ${r.createdAt}',
-              ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [const Icon(Icons.chevron_right)],
-              ),
-              onTap: () {
-                final backTo = GoRouterState.of(context).uri.toString();
-                context.push('/request/${r.id}', extra: {'backTo': backTo});
-              },
-            ),
-          ),
-        );
-      },
-      loading: () => Center(child: CircularProgressIndicator()),
-      error: (e, st) => Center(child: Text('Error: $e')),
+          onTap: () {
+            final backTo = GoRouterState.of(context).uri.toString();
+            context.push('/request/${r.id}', extra: {'backTo': backTo});
+          },
+        ),
+      ),
     );
   }
 
