@@ -1,5 +1,6 @@
 import 'package:dental_marketplace_mvp/data/enums.dart';
 import 'package:dental_marketplace_mvp/data/models/app_user.dart';
+import 'package:dental_marketplace_mvp/data/models/material_item.dart';
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:dental_marketplace_mvp/data/repositories/request_item_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,6 +26,31 @@ class RequestItemController extends AutoDisposeNotifier<void> {
 
   Future<void> updateItemStatus(RequestItem item, RequestStatus status, AppUser user) async {
     await _repo.updateItemStatus(item, status, user);
+  }
+
+  Future<String> submitLabBid({
+    required RequestItem item,
+    required AppUser labUser,
+    required double price,
+    required int etaHours,
+    String? note,
+  }) async {
+    return await _repo.submitLabBid(item: item, labUser: labUser, price: price, etaHours: etaHours);
+  }
+
+  Future<String> requestMaterials({
+    required List<MaterialItem> materials,
+    required AppUser dentistUser,
+    required double maxDistanceKm,
+    String? note,
+  }) async {
+    return await _repo.requestMaterials(materials: materials, dentistUser: dentistUser, maxDistanceKm: maxDistanceKm, note: note);
+  }
+
+  Future<void> deleteRequest({
+    required RequestItem item
+  }) async {
+    return await _repo.deleteRequest(item: item);
   }
 }
 

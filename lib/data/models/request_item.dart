@@ -6,7 +6,6 @@ import 'material_item.dart';
 
 part 'request_item.g.dart';
 
-
 @JsonSerializable(explicitToJson: true)
 class RequestItem {
   final String id;
@@ -23,6 +22,7 @@ class RequestItem {
   final String? note; // optional: dentist's note / case notes
   final DateTime? requiredBy;
   final String? idemKey;
+  final LabCaseStage? labStage;
 
   const RequestItem({
     required this.id,
@@ -39,6 +39,7 @@ class RequestItem {
     this.note,
     this.requiredBy,
     this.idemKey,
+    this.labStage,
   });
 
   factory RequestItem.fromJson(Map<String, dynamic> json) =>
@@ -67,6 +68,7 @@ class RequestItem {
       note: note ?? this.note,
       requiredBy: requiredBy,
       idemKey: idemKey,
+      labStage: labStage,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:dental_marketplace_mvp/data/enums.dart';
 import 'package:json_annotation/json_annotation.dart';
 part 'bid.g.dart';
 
@@ -6,18 +7,24 @@ part 'bid.g.dart';
 class Bid {
   final String id;
   final String requestId;
-  final String supplierId;
+  final String bidderId;
   final double price;
-  final String eta; // example: "24h", "Same day"
+  final DateTime deliveredBy;
   final DateTime createdAt;
+  final RequestType type;
+  final String idemKey;
+  final String? note;
 
   const Bid({
     required this.id,
     required this.requestId,
-    required this.supplierId,
+    required this.bidderId,
     required this.price,
-    required this.eta,
+    required this.deliveredBy,
     required this.createdAt,
+    required this.type,
+    required this.idemKey,
+    this.note,
   });
 
   factory Bid.fromJson(Map<String, dynamic> json) =>

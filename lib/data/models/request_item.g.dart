@@ -27,6 +27,7 @@ RequestItem _$RequestItemFromJson(Map<String, dynamic> json) => RequestItem(
           ? null
           : DateTime.parse(json['requiredBy'] as String),
       idemKey: json['idemKey'] as String?,
+      labStage: $enumDecodeNullable(_$LabCaseStageEnumMap, json['labStage']),
     );
 
 Map<String, dynamic> _$RequestItemToJson(RequestItem instance) =>
@@ -45,6 +46,7 @@ Map<String, dynamic> _$RequestItemToJson(RequestItem instance) =>
       'note': instance.note,
       'requiredBy': instance.requiredBy?.toIso8601String(),
       'idemKey': instance.idemKey,
+      'labStage': _$LabCaseStageEnumMap[instance.labStage],
     };
 
 const _$RequestTypeEnumMap = {
@@ -60,4 +62,11 @@ const _$RequestStatusEnumMap = {
   RequestStatus.delivered: 'delivered',
   RequestStatus.completed: 'completed',
   RequestStatus.cancelled: 'cancelled',
+};
+
+const _$LabCaseStageEnumMap = {
+  LabCaseStage.pickup: 'pickup',
+  LabCaseStage.inDesign: 'inDesign',
+  LabCaseStage.ready: 'ready',
+  LabCaseStage.delivered: 'delivered',
 };

@@ -1,5 +1,5 @@
+import 'package:dental_marketplace_mvp/core/i18n.dart';
 import 'package:flutter/material.dart';
-import '../../../core/i18n.dart';
 
 class FilesTab extends StatelessWidget {
   const FilesTab({super.key});

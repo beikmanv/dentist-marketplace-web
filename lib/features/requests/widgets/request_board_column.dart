@@ -5,6 +5,7 @@ import 'package:dental_marketplace_mvp/data/models/app_user.dart';
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_board_item.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -76,19 +77,13 @@ class RequestBoardColumn extends ConsumerWidget {
       await controller.updateItemStatus(item, status, currentUser);
 
       if (context.mounted) {
-        _showSnackBar(context, 'Request updated!');
+        showSnackBar(context, 'Request updated!');
       }
     } catch (e) {
       if (context.mounted) {
-        _showSnackBar(context, 'Error updating request: $e');
+        showSnackBar(context, 'Error updating request: $e');
       }
     }
-  }
-
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
