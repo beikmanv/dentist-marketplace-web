@@ -1,13 +1,12 @@
+
+import 'package:dental_marketplace_mvp/core/app_actions.dart';
+import 'package:dental_marketplace_mvp/shared/catalog/data/catalog_models.dart';
+import 'package:dental_marketplace_mvp/shared/catalog/providers.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../shared/catalog/providers.dart';
-import '../../../../shared/catalog/data/catalog_models.dart';
-import '../../../../core/app_actions.dart';
 
-/// STEP 1 — Browse catalog and select generic items.
-/// Passes the selected items to step 2 via GoRouter.extra.
 class MaterialsOneSelectPage extends ConsumerStatefulWidget {
   const MaterialsOneSelectPage({super.key});
   @override

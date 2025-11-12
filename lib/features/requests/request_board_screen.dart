@@ -5,9 +5,9 @@ import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
 import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_board_column.dart';
+import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 class RequestsBoardScreen extends ConsumerWidget {
@@ -20,32 +20,15 @@ class RequestsBoardScreen extends ConsumerWidget {
     return authUserAsync.when(
       data: (currentUser) {
         if (currentUser == null) {
-          return Scaffold(
-            appBar: AppBar(title: Text('requestsBoard.title'.tr())),
-            body: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.lock_outline, size: 48),
-                  const SizedBox(height: 12),
-                  Text('auth.required'.tr()),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => context.go('/auth'),
-                    child: Text('auth.signIn'.tr()),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
+          return SignInPrompt(title: 'requestsBoard.title'.tr());
+          }
 
         // Watch grouped requests for the current user
-        final groupedAsync = ref.watch(groupedRequestsProvider(currentUser));
+        final groupedAsync = ref.watch(labStageRequestsProvider);
 
         return groupedAsync.when(
           data: (groupedRequests) {
-            List<MapEntry<RequestStatus, List<RequestItem>>> columns =
+            List<MapEntry<LabCaseStage, List<RequestItem>>> columns =
                 groupedRequests.entries.toList();
 
             if (columns.isEmpty) {

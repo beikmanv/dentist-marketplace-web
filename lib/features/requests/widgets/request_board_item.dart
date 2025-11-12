@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:flutter/material.dart';
-import 'package:dental_marketplace_mvp/core/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class RequestBoardItem extends ConsumerWidget {
@@ -12,9 +11,7 @@ class RequestBoardItem extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(repoProvider);
     final String shortId = item.id.substring(0, 6);
-    final String? dentistName = repo.getUserNameById(item.dentistId);
     final GlobalKey draggableKey = GlobalKey();
 
     return LongPressDraggable<RequestItem>(
@@ -23,11 +20,11 @@ class RequestBoardItem extends ConsumerWidget {
       feedback: DraggingRequestBoardItem(
         dragKey: draggableKey,
         shortId: shortId,
-        dentistName: dentistName,
+        dentistName: item.dentist.name,
       ),
       child: RequestBoardItemContent(
         shortId: shortId,
-        dentistName: dentistName,
+        dentistName: item.dentist.name,
       ),
     );
   }

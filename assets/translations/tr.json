@@ -72,18 +72,18 @@
   },
 
   "requestsBoard": {
-    "title": "Case management",
-    "noRequestsYet": "No requests yet",
-    "createDemoRequest": "Create demo request",
-    "newRequest": "New Request",
-    "materialOrder": "Material Order",
-    "materialOrderSubtitle": "Select items and post your material request",
-    "requestLaboratory": "Request Laboratory",
-    "requestLaboratorySubtitle": "Send lab work such as crowns or dentures",
-    "deleteRequestTitle": "Delete request?",
-    "deleteRequestContent": "This will permanently remove the request.",
-    "materials": "Materials",
-    "by": "By"
+    "title": "Vaka yönetimi",
+    "noRequestsYet": "Henüz talep yok",
+    "createDemoRequest": "Demo talep oluştur",
+    "newRequest": "Yeni Talep",
+    "materialOrder": "Malzeme Siparişi",
+    "materialOrderSubtitle": "Öğeleri seçin ve malzeme talebi gönderin",
+    "requestLaboratory": "Laboratuvar Talebi",
+    "requestLaboratorySubtitle": "Kron veya protez gibi laboratuvar işlerini gönderin",
+    "deleteRequestTitle": "Talep silinsin mi?",
+    "deleteRequestContent": "Bu işlem talebi kalıcı olarak silecek.",
+    "materials": "Malzemeler",
+    "by": "Oluşturan"
   },
 
   "detail": {
@@ -98,7 +98,8 @@
     "materials": "Malzemeler",
     "bids": "Teklifler",
     "accepted": "Kabul Edildi",
-    "noteFromDentist": "Diş Hekiminden Not"
+    "noteFromDentist": "Diş Hekiminden Not",
+    "noBidsYet": "Henüz teklif yok"
   },
 
   "status": {
