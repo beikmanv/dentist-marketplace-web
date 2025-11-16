@@ -28,10 +28,14 @@ Future<List<MaterialItem>> loadAllMaterials({String locale = 'en'}) async {
     if (n.children.isEmpty) {
       out.add(MaterialItem(n.id, n.name[locale] ?? n.name['en'] ?? n.id));
     } else {
-      for (final c in n.children) walk(c);
+      for (final c in n.children) {
+        walk(c);
+      }
     }
   }
 
-  for (final n in nodes) walk(n);
+  for (final n in nodes) {
+    walk(n);
+  }
   return out;
 }

@@ -35,6 +35,7 @@ class RequestAppBar extends ConsumerWidget implements PreferredSizeWidget {
       bottom: TabBar(tabs: [
         Tab(text: t('detail.tabs.details')),
         Tab(text: t('detail.tabs.bids')),
+        Tab(text: t('detail.tabs.chat')),
         Tab(text: t('detail.tabs.files')),
       ]),
     );

@@ -21,15 +21,15 @@ class LabProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final repo = ref.watch(repoProvider);
     final me = ref.watch(currentUserProvider);
-    AppUser? _lab;
+    AppUser? lab0;
     if (labId == null) {
-      _lab = me;
+      lab0 = me;
     } else {
       final matches = repo.users.where((u) => u.id == labId && u.role == Role.lab);
-      _lab = matches.isEmpty ? null : matches.first;
+      lab0 = matches.isEmpty ? null : matches.first;
     }
 
-    if (_lab == null) {
+    if (lab0 == null) {
       return Scaffold(
         appBar: AppBar(title: Text('lab.profile.title'.tr())),
         body: Center(child: Text('lab.profile.notFound'.tr())),
@@ -37,7 +37,7 @@ class LabProfileScreen extends ConsumerWidget {
     }
 
     // Promote to non-null for the rest of the build method (safe due to early return)
-    final AppUser lab = _lab;
+    final AppUser lab = lab0;
     final isMine = (me?.id == lab.id);
 
     return Scaffold(
@@ -118,7 +118,7 @@ class LabProfileScreen extends ConsumerWidget {
                 height: 90,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  color: Theme.of(context).colorScheme.surfaceVariant,
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 ),
                 child: const Icon(Icons.image, size: 32),
               ),

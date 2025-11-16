@@ -6,6 +6,7 @@ import 'package:dental_marketplace_mvp/features/requests/tabs/files_tab.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_app_bar.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_bottom_actions.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
+import 'package:dental_marketplace_mvp/features/requests/tabs/chat_tab.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,7 +61,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 : null;
 
             return DefaultTabController(
-              length: 3,
+              length: 4,
               child: Scaffold(
                 appBar: RequestAppBar(r: r, backTo: backTo),
                 bottomNavigationBar: RequestBottomActions(r: r),
@@ -68,6 +69,7 @@ class RequestDetailScreen extends ConsumerWidget {
                   children: [
                     DetailsTab(r: r),
                     BidsTab(r: r),
+                    ChatTab(r: r),
                     const FilesTab(),
                   ],
                 ),

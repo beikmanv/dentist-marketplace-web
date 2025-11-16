@@ -291,7 +291,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                         ),
                         const SizedBox(height: 8),
                         DropdownButtonFormField<String>(
-                          value: _role,
+                          initialValue: _role,
                           items: const [
                             DropdownMenuItem(value: 'dentist', child: Text('Dentist')),
                             DropdownMenuItem(value: 'lab', child: Text('Laboratory')),

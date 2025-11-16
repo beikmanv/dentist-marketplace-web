@@ -7,7 +7,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'core/providers.dart';
-import 'shared/app.dart';
 import 'shared/firebase_options.dart';
 import 'shared/router.dart';
 

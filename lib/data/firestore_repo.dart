@@ -31,8 +31,6 @@ class FirestoreRepo implements Repository {
   @override
   List<Bid> bidsFor(String requestId) => _bids.bidsFor(requestId);
   @override
-  List<ChatMessage> chatFor(String requestId) => _chats.chatFor(requestId);
-  @override
   LabCaseStage labCaseStageOf(String requestId) =>
       _requests.labCaseStageOf(requestId);
   @override
@@ -298,6 +296,7 @@ class FirestoreRepo implements Repository {
       users.where((u) => u.role == Role.supplier).toList();
 
   // --- LAB BIDS ---
+  @override
   Future<String> submitLabBid({
     required String requestId,
     required String labId,
@@ -345,6 +344,7 @@ class FirestoreRepo implements Repository {
     return doc.id;
   }
 
+  @override
   Future<void> acceptLabBid({
     required String requestId,
     required String bidId,

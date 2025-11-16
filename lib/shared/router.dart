@@ -12,7 +12,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 // Core/providers (uses authStateProvider)
-import '../core/providers.dart';
 
 // Auth & role
 import '../features/auth/auth_screen.dart';
@@ -41,7 +40,6 @@ import '../features/requests/request_detail_screen.dart';
 
 // Map & Chat
 import '../features/map/map_screen.dart';
-import '../features/chat/chat_dialog.dart';
 
 /// Raw Firebase user stream (User?)
 final firebaseUserProvider = StreamProvider<User?>(
@@ -127,7 +125,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     orElse: () => null,
   );
 
-  String _roleHome(Role r) => switch (r) {
+  String roleHome(Role r) => switch (r) {
     Role.dentist  => '/dentist/home',
     Role.lab      => '/laboratory/home',
     Role.supplier => '/supplier/home',
@@ -159,10 +157,6 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Map & Chat
       GoRoute(path: '/map', builder: (_, __) => const MapScreen()),
-      GoRoute(
-        path: '/chat/:requestId',
-        builder: (_, s) => ChatDialog(requestId: s.pathParameters['requestId']!),
-      ),
 
       GoRoute(
         path: '/labs',
@@ -235,18 +229,18 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Signed in → normalize entry points to the user's home
       if (atAuth || atRoot) {
-        return _roleHome(appUser.role);
+        return roleHome(appUser.role);
       }
 
       // Prevent visiting a different role's home; normalize to the correct one
       if (loc.startsWith('/dentist') && appUser.role != Role.dentist) {
-        return _roleHome(appUser.role);
+        return roleHome(appUser.role);
       }
       if (loc.startsWith('/laboratory') && appUser.role != Role.lab) {
-        return _roleHome(appUser.role);
+        return roleHome(appUser.role);
       }
       if (loc.startsWith('/supplier') && appUser.role != Role.supplier) {
-        return _roleHome(appUser.role);
+        return roleHome(appUser.role);
       }
 
       return null; // no redirect

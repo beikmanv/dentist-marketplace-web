@@ -85,9 +85,6 @@ final requestsProvider = Provider<List<RequestItem>>(
 final bidsForProvider = Provider.family<List<Bid>, String>(
       (ref, requestId) => ref.read(repoProvider).bidsFor(requestId),
 );
-final chatForProvider = Provider.family<List<ChatMessage>, String>(
-      (ref, requestId) => ref.read(repoProvider).chatFor(requestId),
-);
 
 // Labs list (users with role == laboratory)
 final labsProvider = Provider<List<AppUser>>(

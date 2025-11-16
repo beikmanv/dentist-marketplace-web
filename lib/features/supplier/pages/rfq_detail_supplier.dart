@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
 
 import '../../../../core/providers.dart';
 import '../../../../core/app_actions.dart';
-import '../../../../data/models.dart';
 
 class RfqDetailSupplier extends ConsumerStatefulWidget {
   const RfqDetailSupplier({super.key, required this.requestId});

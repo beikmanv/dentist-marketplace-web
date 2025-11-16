@@ -7,7 +7,6 @@ abstract class Repository {
   List<AppUser> get users; // ← NEW
   List<RequestItem> get requests;
   List<Bid> bidsFor(String requestId);
-  List<ChatMessage> chatFor(String requestId);
   LabCaseStage labCaseStageOf(String requestId);
   String? getUserNameById(String userId);
 

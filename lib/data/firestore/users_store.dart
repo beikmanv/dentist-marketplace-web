@@ -18,7 +18,7 @@ class UsersStore {
       _users
         ..clear()
         ..addAll(snap.docs.map((d) {
-          final data = d.data() as Map<String, dynamic>;
+          final data = d.data();
 
           // Safe parsing for role
           final roleStr = (data['role'] as String?)?.toLowerCase() ?? 'dentist';

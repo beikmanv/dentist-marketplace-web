@@ -3,7 +3,6 @@ import 'package:dental_marketplace_mvp/data/models/app_user.dart';
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
 import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
-import 'package:dental_marketplace_mvp/features/chat/chat_dialog.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_detail_bottom_sheet.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -49,13 +48,6 @@ class RequestBottomActions extends ConsumerWidget {
             padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                FilledButton.tonal(
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (_) => ChatDialog(requestId: r.id),
-                  ),
-                  child: Text('action.chat'.tr()),
-                ),
                 const Spacer(),
 
                 // --- Lab bid (offer price) ---
