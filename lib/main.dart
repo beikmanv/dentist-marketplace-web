@@ -1,29 +1,49 @@
 import 'dart:ui' as ui;
+import 'package:dental_marketplace_mvp/providers/router_providers.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-
-import 'core/providers.dart';
-import 'shared/app.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'shared/firebase_options.dart';
-import 'shared/router.dart';
 
 /// Riverpod observer to log provider lifecycle and value changes
-class LogObserver extends ProviderObserver {
+final class LogObserver extends ProviderObserver {
   @override
-  void didUpdateProvider(ProviderBase provider, Object? previousValue, Object? newValue, ProviderContainer container) {
-    debugPrint('🟡 [Provider] ${provider.name ?? provider.runtimeType} -> $newValue');
+  void didUpdateProvider(
+    ProviderObserverContext context,
+    Object? previousValue,
+    Object? newValue,
+  ) {
+    debugPrint(
+      '🟡 [Provider] ${context.provider.name ?? context.runtimeType} -> $newValue',
+    );
   }
+
   @override
-  void didAddProvider(ProviderBase provider, Object? value, ProviderContainer container) {
-    debugPrint('🟢 [Provider add] ${provider.name ?? provider.runtimeType} -> $value');
+  void didAddProvider(ProviderObserverContext context, Object? value) {
+    debugPrint(
+      '🟢 [Provider add] ${context.provider.name ?? context.runtimeType} -> $value',
+    );
   }
+
   @override
-  void didDisposeProvider(ProviderBase provider, ProviderContainer container) {
-    debugPrint('🔴 [Provider dispose] ${provider.name ?? provider.runtimeType}');
+  void didDisposeProvider(ProviderObserverContext context) {
+    debugPrint(
+      '🔴 [Provider dispose] ${context.provider.name ?? context.provider.runtimeType}',
+    );
+  }
+
+  @override
+  void providerDidFail(
+    ProviderObserverContext context,
+    Object error,
+    StackTrace stackTrace,
+  ) {
+    debugPrint(
+      '🔴 [Provider fail] ${context.provider.name ?? context.provider.runtimeType} -> $error',
+    );
   }
 }
 
@@ -33,6 +53,7 @@ Future<void> initFirebase() async {
   // 👇 Toggle this for local testing
   const bool useEmulators = false; // set to true when using local emulators
 
+  // ignore: dead_code
   if (useEmulators) {
     const host = '127.0.0.1';
     assert(() {
@@ -52,7 +73,6 @@ class RootApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(authBinderProvider); // keep currentUserProvider in sync
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
@@ -62,10 +82,7 @@ class RootApp extends ConsumerWidget {
       locale: context.locale,
       supportedLocales: context.supportedLocales,
       localizationsDelegates: context.localizationDelegates,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.indigo,
-      ),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
     );
   }
 }
@@ -73,7 +90,7 @@ class RootApp extends ConsumerWidget {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-    await EasyLocalization.ensureInitialized();
+  await EasyLocalization.ensureInitialized();
 
   // Global error logging
   FlutterError.onError = (details) {
@@ -95,10 +112,7 @@ Future<void> main() async {
       fallbackLocale: const Locale('tr'),
       useOnlyLangCode: true,
       saveLocale: true,
-      child: ProviderScope(
-        observers: [LogObserver()],
-        child: RootApp(),
-      ),
+      child: ProviderScope(observers: [LogObserver()], child: RootApp()),
     ),
   );
 }

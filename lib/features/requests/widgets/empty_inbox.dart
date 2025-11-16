@@ -1,15 +1,16 @@
-import 'package:dental_marketplace_mvp/data/enums.dart';
-import 'package:dental_marketplace_mvp/data/models/app_user.dart';
-import 'package:dental_marketplace_mvp/data/models/material_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_models/models/enums.dart';
+import 'package:dental_marketplace_models/models/user.dart';
+import 'package:dental_marketplace_models/models/material.dart' as m;
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/v7.dart';
 
 class EmptyInbox extends ConsumerWidget {
-  final AppUser user;
+  final User user;
 
   const EmptyInbox({super.key, required this.user});
 
@@ -59,25 +60,25 @@ class EmptyInbox extends ConsumerWidget {
   Future<void> _requestMaterialDemo(
     WidgetRef ref,
     BuildContext context,
-    AppUser user,
+    User user,
   ) async {
-    if (user.role != Role.dentist) {
+    if (user.role != UserRole.dentist) {
       return;
     }
 
-    final controller = ref.read(requestItemControllerProvider.notifier);
-    final materials = [MaterialItem('demo-gi-cement', 'Glass Ionomer Cement')];
+    final controller = ref.read(materialsRequestControllerProvider.notifier);
+    final materials = [m.Material(id: 'demo-gi-cement', name: 'Glass Ionomer Cement', createdAt: DateTime.timestamp(), updatedAt: DateTime.timestamp(), docId: UuidV7().generate())];
 
     try {
       final id = await controller.requestMaterials(
         materials: materials,
-        dentistUser: user,
+        senderId: user.id,
         maxDistanceKm: 20.0,
       );
 
       if (context.mounted) {
         final backTo = GoRouterState.of(context).uri.toString();
-        context.push('/request/$id', extra: {'backTo': backTo});
+        context.replace('/request/$id', extra: {'backTo': backTo});
       }
     } catch (e) {
       if (context.mounted) {

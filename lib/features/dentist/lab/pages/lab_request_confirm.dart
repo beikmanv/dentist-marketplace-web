@@ -1,8 +1,8 @@
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
-import 'package:dental_marketplace_mvp/data/providers/app_user_providers.dart';
-import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
+import 'package:dental_marketplace_mvp/providers/user_providers.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,15 +21,9 @@ class LabRequestConfirmPage extends ConsumerStatefulWidget {
 class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
   @override
   Widget build(BuildContext context) {
-    final authUserAsync = ref.watch(authControllerProvider);
-
-    return authUserAsync.when(
-      data: (currentUser) {
-        if (currentUser == null) {
-          return SignInPrompt(title: '');
-        }
-
-        final labUserAsync = ref.watch(appUserById(widget.labId));
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final labUserAsync = ref.watch(userByIdProvider(widget.labId));
 
         return labUserAsync.when(
           data: (labUser) {
@@ -66,7 +60,7 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
               return (s == key) ? fallback : s;
             }
 
-            Future<void> handleSubmit() async {
+                        Future<void> handleSubmit() async {
               if (submitting) {
                 debugPrint('⚠️ [LabConfirm] duplicate tap ignored');
                 return;
@@ -80,11 +74,11 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
 
               try {
                 final controller = ref.read(
-                  requestItemControllerProvider.notifier,
+                  labworkRequestControllerProvider.notifier,
                 );
                 final requestId = await controller.requestLabwork(
-                  dentistUser: currentUser,
-                  labUser: labUser,
+                  senderId: u.id,
+                  recipientId: labUser.id,
                   maxDistanceKm: maxDistanceKm,
                   note: note.isEmpty ? null : note,
                   pickupEtaHours: pickupEtaHours,
@@ -93,10 +87,10 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 debugPrint('✅ [LabConfirm] created: $requestId');
 
                 // Buffer for Firestore listeners to catch up (prevents "Request not found")
-                await Future.delayed(const Duration(milliseconds: 900));
+                await Future.delayed(const Duration(seconds: 3));
 
                 if (context.mounted) {
-                  context.go('request/$requestId');
+                  context.replace('/request/$requestId');
                 }
               } catch (e, st) {
                 debugPrint(
@@ -109,6 +103,7 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 if (context.mounted) setState(() => submitting = false);
               }
             }
+
 
             return Scaffold(
               appBar: AppBar(
@@ -193,9 +188,7 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
               const Scaffold(body: Center(child: CircularProgressIndicator())),
         );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+      onUnAuthenticated: () => SignInPrompt(),
     );
   }
 }

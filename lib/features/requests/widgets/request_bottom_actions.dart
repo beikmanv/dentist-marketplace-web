@@ -2,6 +2,7 @@ import 'package:dental_marketplace_mvp/data/enums.dart';
 import 'package:dental_marketplace_mvp/data/models/app_user.dart';
 import 'package:dental_marketplace_mvp/data/models/request_item.dart';
 import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
+import 'package:dental_marketplace_mvp/data/providers/bid_providers.dart';
 import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
 import 'package:dental_marketplace_mvp/features/chat/chat_dialog.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_detail_bottom_sheet.dart';
@@ -183,7 +184,7 @@ class RequestBottomActions extends ConsumerWidget {
     int etaHours,
     String? note,
   ) async {
-    final controller = ref.read(requestItemControllerProvider.notifier);
+    final controller = ref.read(bidControllerProvider.notifier);
 
     try {
       await controller.submitLabBid(

@@ -1,8 +1,8 @@
+import 'package:dental_marketplace_mvp/core/app_actions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../core/app_actions.dart';
 
 class SupplierHomeScreen extends ConsumerWidget {
   const SupplierHomeScreen({super.key});

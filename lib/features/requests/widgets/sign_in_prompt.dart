@@ -4,17 +4,26 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class SignInPrompt extends StatelessWidget {
-  final String title;
+  final String? title;
 
   const SignInPrompt({
     super.key,
-    required this.title
+    this.title
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(title: title != null ? Text(title!) : null, leading: title != null ? null : IconButton(
+        icon: const Icon(Icons.arrow_back),
+        tooltip: 'Back',
+        onPressed: () {
+          final router = GoRouter.of(context);
+          if (router.canPop()) {
+            router.pop();
+          }
+        },
+      )),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

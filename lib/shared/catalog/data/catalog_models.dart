@@ -1,7 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:easy_localization/easy_localization.dart';
 
 /// Bilingual name holder (from JSON: {"en": "...", "tr": "..."})
 class L10nName {
@@ -63,6 +61,8 @@ class Localized {
       Localized(en: j['en'] as String, tr: j['tr'] as String);
 
   String text(String code) => code.startsWith('tr') ? tr : en;
+
+  Map<String, String> toMap() => <String, String>{"en": en, "tr": tr};
 }
 
 /// A concrete purchasable SKU under a material (auto-mocked if missing)

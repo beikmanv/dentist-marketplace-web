@@ -1,85 +1,102 @@
 import 'dart:math';
-
-import 'package:dental_marketplace_mvp/data/enums.dart';
-import 'package:dental_marketplace_mvp/data/models/request_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_board_column.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:go_router/go_router.dart';
 
 class RequestsBoardScreen extends ConsumerWidget {
   const RequestsBoardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final labworkRequests = ref.watch(groupedLabworkRequestsProvider);
+        final materialsRequests = ref.watch(groupedMaterialsRequestsProvider);
 
-    return authUserAsync.when(
-      data: (currentUser) {
-        if (currentUser == null) {
-          return SignInPrompt(title: 'requestsBoard.title'.tr());
-          }
+        final r = labworkRequests.value ?? materialsRequests.value;
 
-        // Watch grouped requests for the current user
-        final groupedAsync = ref.watch(labStageRequestsProvider);
+        final loading =
+            labworkRequests.isLoading || materialsRequests.isLoading;
+        final error = labworkRequests.hasError
+            ? labworkRequests.error
+            : materialsRequests.error;
 
-        return groupedAsync.when(
-          data: (groupedRequests) {
-            List<MapEntry<LabCaseStage, List<RequestItem>>> columns =
-                groupedRequests.entries.toList();
+        if (loading) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
-            if (columns.isEmpty) {
-              return Scaffold(
-                appBar: AppBar(title: Text('requestsBoard.title'.tr())),
-                body: Center(child: Text('requestsBoard.noRequestsYet'.tr())),
-              );
-            }
+        if (error != null) {
+          return Scaffold(body: Center(child: Text('Error: $error')));
+        }
 
-            double width = min(MediaQuery.sizeOf(context).width, 2140);
-            double height = min(MediaQuery.sizeOf(context).height, 1080);
+        final columns = r?.entries.toList();
 
-            return Scaffold(
-              appBar: AppBar(title: Text('requestsBoard.title'.tr())),
-              body: SizedBox(
-                width: width,
-                height: height,
-                child: Padding(
-                  padding: EdgeInsetsGeometry.directional(start: 64, end: 64),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemCount: columns.length,
-                          itemBuilder: (context, index) {
-                            final MapEntry(key: status, value: items) =
-                                columns[index];
-                            return RequestBoardColumn(
-                              status: status,
-                              items: items,
-                              currentUser: currentUser,
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+        if (columns == null || columns.isEmpty) {
+          return Scaffold(
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    size: 72,
+                    color: Colors.redAccent,
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  Text('requestsBoard.noRequestsYet'.tr()),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () => context.go('/'),
+                    child: const Text('OK'),
+                  ),
+                ],
               ),
-            );
-          },
-          loading: () =>
-              const Scaffold(body: Center(child: CircularProgressIndicator())),
-          error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+            ),
+          );
+        }
+
+        double width = min(MediaQuery.sizeOf(context).width, 2140);
+        double height = min(MediaQuery.sizeOf(context).height, 1080);
+
+        return Scaffold(
+          appBar: AppBar(title: Text('requestsBoard.title'.tr())),
+          body: SizedBox(
+            width: width,
+            height: height,
+            child: Padding(
+              padding: EdgeInsetsGeometry.directional(start: 64, end: 64),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
+                      itemCount: columns.length,
+                      itemBuilder: (context, index) {
+                        final MapEntry(key: status, value: items) =
+                            columns[index];
+                        return RequestBoardColumn(
+                          status: status,
+                          items: items,
+                          currentUser: u,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+      onUnAuthenticated: () => SignInPrompt(title: 'requestsBoard.title'.tr()),
     );
   }
 }

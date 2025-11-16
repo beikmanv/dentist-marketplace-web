@@ -1,11 +1,14 @@
+import 'package:dental_marketplace_models/models/material.dart' as m;
+import 'package:dental_marketplace_models/models/user.dart';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
-import 'package:dental_marketplace_mvp/core/providers.dart';
-import 'package:dental_marketplace_mvp/data/models/material_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
+import 'package:dental_marketplace_mvp/providers/material_providers.dart';
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
+import 'package:dental_marketplace_mvp/providers/user_providers.dart';
 import 'package:dental_marketplace_mvp/shared/catalog/data/catalog_models.dart'
     as cat;
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -45,16 +48,11 @@ class _MaterialsTwoConfirmPageState
 
   @override
   Widget build(BuildContext context) {
-    final lang = ref.watch(localeProvider).languageCode;
+    final lang = ref.watch(localeProvider);
+    final domainItems = ref.watch(normalizedMaterialsProvider(_items));
 
-    final authUserAsync = ref.watch(authControllerProvider);
-
-    return authUserAsync.when(
-      data: (currentUser) {
-        if (currentUser == null) {
-          return SignInPrompt(title: 'materials.confirm.title'.tr());
-        }
-
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
         return Scaffold(
           appBar: AppBar(
             title: Text('materials.confirm.title'.tr()),
@@ -217,13 +215,13 @@ class _MaterialsTwoConfirmPageState
                             child: ListView.separated(
                               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                               itemCount: _items.length,
-                              separatorBuilder: (_, __) =>
+                              separatorBuilder: (_, _) =>
                                   const SizedBox(height: 8),
                               itemBuilder: (_, i) {
                                 final m = _items[i];
                                 final q = _qty[m.id] ?? 1;
                                 return _CartRow(
-                                  title: m.name.text(lang),
+                                  title: m.name.text(lang.languageCode),
                                   subtitle: Text('ID: ${m.id}'),
                                   quantity: q,
                                   onMinus: () => setState(() {
@@ -249,42 +247,46 @@ class _MaterialsTwoConfirmPageState
               child: FilledButton.icon(
                 icon: const Icon(Icons.send),
                 label: Text('materials.confirm.post'.tr()),
-                onPressed: (_items.isEmpty)
-                    ? null
-                    : () {
-                        final domainItems = _items
-                            .expand(
-                              (m) => List.generate(
-                                _qty[m.id] ?? 1,
-                                (_) => MaterialItem(
-                                  m.id,
-                                  m.name.text(lang),
-                                ),
-                              ),
-                            )
-                            .toList(growable: false);
-
-                        final repo = ref.read(
-                          requestItemControllerProvider.notifier,
-                        );
-                        final id = repo.requestMaterials(
-                          dentistUser: currentUser,
-                          materials: domainItems,
-                          maxDistanceKm: _maxDistanceKm,
-                        );
-
-                        final backTo = GoRouterState.of(context).uri.toString();
-                        context.push('/request/$id', extra: {'backTo': backTo});
-                      },
+                onPressed: () async =>
+                    await _handleSubmit(ref, context, u, domainItems),
               ),
             ),
           ),
         );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+      onUnAuthenticated: () =>
+          SignInPrompt(title: 'materials.confirm.title'.tr()),
     );
+  }
+
+  Future<void> _handleSubmit(
+    WidgetRef ref,
+    BuildContext context,
+    User u,
+    List<m.Material> domainItems,
+  ) async {
+    if (_items.isEmpty) {
+      return;
+    }
+
+    final controller = ref.read(materialsRequestControllerProvider.notifier);
+
+    try {
+      final id = await controller.requestMaterials(
+        senderId: u.id,
+        materials: domainItems,
+        maxDistanceKm: _maxDistanceKm,
+      );
+
+      await Future.delayed(const Duration(seconds: 3));
+
+      if (context.mounted) {
+        final backTo = GoRouterState.of(context).uri.toString();
+        context.replace('/request/$id', extra: {'backTo': backTo});
+      }
+    } catch (e) {
+      if (context.mounted) showSnackBar(context, '$e');
+    }
   }
 }
 
