@@ -1,32 +1,35 @@
 import 'dart:core';
 import 'dart:math';
 
-import 'package:dental_marketplace_mvp/data/models/request_item.dart';
+import 'package:dental_marketplace_models/models/request.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/user_dependent_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class RequestBoardItem extends ConsumerWidget {
   const RequestBoardItem({super.key, required this.item});
-  final RequestItem item;
+  final BaseRequest item;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    return UserDependentBuilder(userId: item.senderId, onUserFound: (sender) {
     final String shortId = item.id.substring(0, 6);
     final GlobalKey draggableKey = GlobalKey();
 
-    return LongPressDraggable<RequestItem>(
+    return LongPressDraggable<BaseRequest>(
       data: item,
       dragAnchorStrategy: pointerDragAnchorStrategy,
       feedback: DraggingRequestBoardItem(
         dragKey: draggableKey,
         shortId: shortId,
-        dentistName: item.dentist.name,
+        dentistName: sender.name,
       ),
       child: RequestBoardItemContent(
         shortId: shortId,
-        dentistName: item.dentist.name,
+        dentistName: sender.name,
       ),
     );
+    });
   }
 }
 

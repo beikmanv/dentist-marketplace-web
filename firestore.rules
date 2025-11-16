@@ -1,22 +1,213 @@
-// Minimal MVP rules
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{db}/documents {
-    function authed() { return request.auth != null; }
-    function isSelf(uid) { return authed() && request.auth.uid == uid; }
+  match /databases/{database}/documents {
 
-    match /users/{uid} {
-      allow read: if authed();
-      allow create, update: if isSelf(uid);
-      allow delete: if false;
+    // Utility
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    match /locations/{uid} {
-      allow read: if authed();
-      allow create, update: if isSelf(uid);
-      allow delete: if false;
+    function uid() {
+      return request.auth.uid;
     }
 
+    // Fetch role from the User document
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(uid())).data.role;
+    }
+    function isDentist() { return userRole() == "dentist"; }
+    function isSupplier() { return userRole() == "supplier"; }
+    function isLab() { return userRole() == "lab"; }
+    function isSender() {
+      return (resource != null && resource.data.senderId == uid()) ||
+      (request.resource.data.senderId == uid());
+    }
+    function isRecipient() {
+      return (resource != null && resource.data.recipientId == uid()) ||
+      (request.resource.data.recipientId == uid());
+    }
+
+    function requestIsRequested() {
+      return resource != null && resource.data.status == "requested";
+    }
+    function requestIsCompleted() {
+      return resource != null && (resource.data.status == "completed" ||
+      resource.data.status == "delivered");
+    }
+
+    // Retrieve parent doc from wildcard path
+    function parentDoc(path) {
+      return get(/databases/$(database)/documents/$(path));
+    }
+    function parentRequestIsCompleted(path) {
+      let parent = parentDoc(path);
+      return parent != null &&
+      parent.data.recipientId != null &&
+      (parent.data.status == "completed" || parent.data.status == "delivered");
+    }
+    function isParentUser(path) {
+      let parent = parentDoc(path);
+      return parent != null && (parent.data.senderId == uid()
+        || parent.data.recipientId == uid());
+    }
+    function isBidRequestSender(reqId) {
+      return get(/databases/$(database)/documents/materials_requests/$(reqId)).data.senderId;
+    }
+    function isRatingParentUser(path) {
+      let parent = parentDoc(path);
+      return parent != null && (parent.data.authorId == uid()
+        || parent.data.recipientId == uid());
+    }
+    function isRatingParentSender(path) {
+      let parent = parentDoc(path);
+      return parent != null && parent.data.authorId == uid();
+    }
+
+    // Only allow status update from recipient
+    function isUpdatingReceivedRequestStatus() {
+      return request.resource.data.keys().hasOnly(["status", "updatedAt"]);
+    }
+
+    // Only allow the user to update certain profile fields
+    function isUpdatingOwnUserData() {
+      return request.resource.data.keys().hasOnly(["profile", "email", "role", "updatedAt", "lastLogin"]);
+    }
+
+    // Check that request for bid has "requested" status
+    function isRequestBiddable(reqId) {
+      return get(/databases/$(database)/documents/materials_requests/$(reqId)).data.status == "requested";
+    }
+
+    // Labwork Requests
+    match /labwork_requests/{id} {
+      allow read: if isSignedIn() &&
+      (isSender() || isRecipient());
+
+      // Dentists create and edit their requests
+      allow create, update: if isSignedIn() && isDentist() && isSender();
+
+      // Dentists can delete if not completed
+      allow delete: if isSignedIn() && isSender() && isDentist() && !requestIsCompleted();
+
+      // Lab can update status only
+      allow update: if isSignedIn()
+        && isLab()
+        && isRecipient()
+        && isUpdatingReceivedRequestStatus();
+    }
+
+    // Materials Requests
+    match /materials_requests/{id} {
+
+      allow read: if isSignedIn() && (
+      isSender() ||
+      isRecipient() ||
+      (isSupplier() && requestIsRequested())
+      );
+
+      // Dentists create their requests
+      allow create: if isSignedIn() && isDentist() && isSender();
+
+      // Dentists can delete if not completed
+      allow delete: if isSignedIn() && isSender() && isDentist() && !requestIsCompleted();
+
+      // Dentists edit their requests
+      allow update: if isSignedIn() && isDentist() && isSender();
+      // Suppliers can update status only
+      allow update: if isSignedIn()
+        && isSupplier()
+        && isRecipient()
+        && isUpdatingReceivedRequestStatus();
+    }
+
+    // Bids
+    match /materials_requests/{reqId}/bids/{bidId} {
+      allow read: if isSignedIn() && (isSender() || isRecipient());
+
+      // Only suppliers create bids, and only on requested items
+      allow create: if isSignedIn()
+        && isSupplier()
+        && isRequestBiddable(reqId);
+
+      // Suppliers may NOT edit bids after creation
+      allow update: if false;
+
+      // Suppliers may delete their own bid
+      allow delete: if isSignedIn()
+        && isSupplier()
+        && resource.data.senderId == uid()
+        && resource.data.status == "pending";
+
+      // Dentist (creator) may update bid status (accept/reject)
+      allow update: if isSignedIn()
+        && isDentist()
+        && isBidRequestSender(reqId)
+        && isUpdatingReceivedRequestStatus();
+    }
+
+    // Global messages on any request path
+    // dentist/supplier/lab allowed depending on sender/recipient relationship
+    match /{path=**}/messages/{messageId} {
+      allow read, create: if isSignedIn() && isParentUser(path);
+      allow update, delete: if isSignedIn() && isSender();
+    }
+
+    // Global ratings on any request path
+    // Sender is allowed full access
+    // Recipient is allowed read only access
+    match /{path=**}/ratings/{ratingId} {
+      allow read: if isSignedIn() && isRatingParentUser(path);
+
+      allow create, update, delete: if isSignedIn()
+        && isRatingParentSender(path)
+        && parentRequestIsCompleted(path);
+    }
+
+    // User read-only views
+    match /users/{userId}/labwork_requests/{doc} {
+      allow read: if isSignedIn() && uid() == userId;
+    }
+    match /users/{userId}/materials_requests/{doc} {
+      allow read: if isSignedIn() && uid() == userId;
+    }
+    match /users/{userId}/received_labwork_requests/{doc} {
+      allow read: if isSignedIn() && uid() == userId;
+    }
+    match /users/{userId}/received_materials_requests/{doc} {
+      allow read: if isSignedIn() && uid() == userId;
+    }
+
+    // User-scoped bids/messaging/rating mirrors:
+    match /users/{userId}/{path=**}/bids/{bidId} {
+      allow read: if isSignedIn() && uid() == userId;
+    }
+    match /users/{userId}/{path=**}/messages/{msg} {
+      allow read, create: if isSignedIn() && uid() == userId;
+      allow update, delete: if isSignedIn() && isSender();
+    }
+    match /users/{userId}/sent_ratings/{rid} {
+      allow read, write: if isSignedIn() && uid() == userId;
+    }
+    match /users/{userId}/received_ratings/{rid} {
+      allow read: if isSignedIn() && uid() == userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+
+      allow read, get, list: if true;
+
+      // user updating their own account
+      allow update: if isSignedIn()
+        && uid() == userId
+        && isUpdatingOwnUserData();
+
+      allow delete: if isSignedIn() && uid() == userId;
+
+      allow create: if isSignedIn() && uid() == userId;
+    }
+
+    // Deny everything else
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,3 +1,6 @@
+import 'package:dental_marketplace_models/models/enums.dart';
+import 'package:dental_marketplace_mvp/core/app_actions.dart';
+import 'package:dental_marketplace_mvp/providers/user_providers.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +9,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
-
-import '../../core/app_actions.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
@@ -25,8 +26,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   late final TextEditingController _emailCtrl;
   late final TextEditingController _passCtrl;
   late final TextEditingController _confirmCtrl;
-  late final ValueNotifier<bool> _isRegister; // false = sign in, true = register
-  String _role = 'dentist'; // dentist | lab | supplier
+  late final ValueNotifier<bool>
+  _isRegister; // false = sign in, true = register
+  UserRole _role = UserRole.dentist; // dentist | lab | supplier
 
   @override
   void initState() {
@@ -48,36 +50,32 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     super.dispose();
   }
 
-  Future<void> _ensureUserDoc(User fbUser, {String? name, String? role}) async {
-    final users = FirebaseFirestore.instance.collection('users').doc(fbUser.uid);
-    final snap = await users.get();
-    if (!snap.exists) {
-      await users.set({
-        'id': fbUser.uid,
-        'name': name ?? fbUser.displayName ?? '—',
-        'role': (role ?? 'dentist'),
-        'email': fbUser.email,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
-    }
+  Future<void> _ensureUserDoc(
+    WidgetRef ref,
+    User fbUser, {
+    String? name,
+    UserRole? role,
+  }) async {
+    final controller = ref.read(userControllerProvider.notifier);
+    await controller.fetchUser(fbUser, name: name, role: role);
   }
 
-  Future<String?> _chooseRoleDialog() async {
-    return showDialog<String>(
+  Future<UserRole?> _chooseRoleDialog() async {
+    return showDialog<UserRole>(
       context: context,
       builder: (context) => SimpleDialog(
         title: Text('auth.chooseRole'.tr()),
         children: [
           SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop('dentist'),
+            onPressed: () => Navigator.of(context).pop(UserRole.dentist),
             child: const Text('Dentist'),
           ),
           SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop('lab'),
+            onPressed: () => Navigator.of(context).pop(UserRole.lab),
             child: const Text('Laboratory'),
           ),
           SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop('supplier'),
+            onPressed: () => Navigator.of(context).pop(UserRole.supplier),
             child: const Text('Supplier'),
           ),
         ],
@@ -85,70 +83,82 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Future<void> _googleSignIn() async {
+  Future<void> _googleSignIn(WidgetRef ref) async {
+    if (_busy) return;
+
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      print('🔐 Google sign-in started (kIsWeb=$kIsWeb)');
+      debugPrint('🔐 Google sign-in started (kIsWeb=$kIsWeb)');
       User user;
       if (kIsWeb) {
-        final cred = await FirebaseAuth.instance.signInWithPopup(GoogleAuthProvider());
+        final cred = await FirebaseAuth.instance.signInWithPopup(
+          GoogleAuthProvider(),
+        );
         user = cred.user!;
       } else {
-        final gUser = await GoogleSignIn().signIn();
+        final gUser = await GoogleSignIn.instance
+            .attemptLightweightAuthentication();
         if (gUser == null) {
-          print('ℹ️ Google sign-in cancelled by user');
+          debugPrint('ℹ️ Google sign-in cancelled by user');
           return; // finally will reset _busy
         }
-        final gAuth = await gUser.authentication;
         final credential = GoogleAuthProvider.credential(
-          accessToken: gAuth.accessToken,
-          idToken: gAuth.idToken,
+          idToken: gUser.authentication.idToken,
         );
-        final cred = await FirebaseAuth.instance.signInWithCredential(credential);
+        final cred = await FirebaseAuth.instance.signInWithCredential(
+          credential,
+        );
         user = cred.user!;
       }
 
-      print('✅ Google sign-in success: uid=${user.uid}');
+      debugPrint('✅ Google sign-in success: uid=${user.uid}');
 
       // Check if profile exists; if not, ask for a role first (do NOT default to dentist)
-      final users = FirebaseFirestore.instance.collection('users').doc(user.uid);
+      final users = FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid);
       final snap = await users.get();
       if (!snap.exists) {
         final chosenRole = await _chooseRoleDialog();
         if (chosenRole == null) {
           // User dismissed dialog; keep them on auth screen
-          print('ℹ️ Role selection cancelled; staying on Auth.');
+          debugPrint('ℹ️ Role selection cancelled; staying on Auth.');
           return;
         }
         await _ensureUserDoc(
+          ref,
           user,
           name: user.displayName,
           role: chosenRole,
         );
-        print('📝 Created user profile with role=$chosenRole');
+        debugPrint('📝 Created user profile with role=$chosenRole');
       }
 
       // Let router redirect to the correct home based on stored role
       if (mounted) context.go('/');
     } on FirebaseAuthException catch (e) {
       final msg = e.message ?? e.code;
-      print('❌ FirebaseAuth (google) error: ${e.code} — $msg');
+      debugPrint('❌ FirebaseAuth (google) error: ${e.code} — $msg');
       if (mounted) setState(() => _error = msg);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
       }
     } catch (e) {
-      print('❌ Google sign-in error: $e');
+      debugPrint('❌ Google sign-in error: $e');
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
 
-  Future<void> _emailFlow() async {
+  Future<void> _emailFlow(WidgetRef ref) async {
+    if (_busy) return;
+
     setState(() {
       _busy = true;
       _error = null;
@@ -161,9 +171,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
       if (email.isEmpty || pass.isEmpty) {
         final msg = tr('auth.errors.enterEmailFirst');
-        print('❌ Email/password missing');
+        debugPrint('❌ Email/password missing');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(msg)));
         }
         return;
       }
@@ -171,13 +183,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       if (isRegister) {
         if (pass != confirm) {
           final msg = tr('auth.errors.passwordsDontMatch');
-          print('❌ Passwords do not match');
+          debugPrint('❌ Passwords do not match');
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(msg)));
           }
           return;
         }
-        print('🔐 Registering $email as role=$_role');
+        debugPrint('🔐 Registering $email as role=$_role');
         final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
           email: email,
           password: pass,
@@ -185,6 +199,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
         // Persist profile in Firestore with chosen role
         await _ensureUserDoc(
+          ref,
           cred.user!,
           name: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
           role: _role,
@@ -196,19 +211,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         }
 
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(tr('auth.accountCreated'))),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(tr('auth.accountCreated'))));
           // Go to role gate; router redirect will place user on the right home
           context.go('/');
         }
       } else {
-        print('🔐 Signing in $email');
+        debugPrint('🔐 Signing in $email');
         final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
           email: email,
           password: pass,
         );
-        print('✅ Sign-in success: uid=${cred.user?.uid}');
+        debugPrint('✅ Sign-in success: uid=${cred.user?.uid}');
         if (mounted) {
           context.go('/');
         }
@@ -218,16 +233,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         'email-already-in-use' => tr('auth.errors.emailInUse'),
         'invalid-email' => tr('auth.errors.invalidEmail'),
         'weak-password' => tr('auth.errors.weakPassword'),
-        'user-not-found' || 'wrong-password' => tr('auth.errors.wrongEmailOrPassword'),
+        'user-not-found' ||
+        'wrong-password' => tr('auth.errors.wrongEmailOrPassword'),
         _ => e.message ?? e.code,
       };
-      print('❌ FirebaseAuth (email) error: ${e.code} — $msg');
+      debugPrint('❌ FirebaseAuth (email) error: ${e.code} — $msg');
       if (mounted) {
         setState(() => _error = msg);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(msg)));
       }
     } catch (e, st) {
-      print('❌ Other email flow error: $e\n$st');
+      debugPrint('❌ Other email flow error: $e\n$st');
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -260,12 +278,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 if (_error != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                    child: Text(
+                      _error!,
+                      style: const TextStyle(color: Colors.red),
+                    ),
                   ),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.login),
-                  label: Text(_busy ? 'auth.google.signingIn'.tr() : 'auth.google.signIn'.tr()),
-                  onPressed: _busy ? null : _googleSignIn,
+                  label: Text(
+                    _busy
+                        ? 'auth.google.signingIn'.tr()
+                        : 'auth.google.signIn'.tr(),
+                  ),
+                  onPressed: () async => await _googleSignIn(ref),
                 ),
                 const SizedBox(height: 24),
                 ValueListenableBuilder<bool>(
@@ -278,8 +303,14 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           isSelected: [!reg, reg],
                           onPressed: (i) => _isRegister.value = (i == 1),
                           children: [
-                            Padding(padding: const EdgeInsets.all(8), child: Text('auth.tabs.signIn'.tr())),
-                            Padding(padding: const EdgeInsets.all(8), child: Text('auth.tabs.register'.tr())),
+                            Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Text('auth.tabs.signIn'.tr()),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.all(8),
+                              child: Text('auth.tabs.register'.tr()),
+                            ),
                           ],
                         ),
                       ),
@@ -287,61 +318,93 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       if (reg) ...[
                         TextField(
                           controller: _nameCtrl,
-                          decoration: InputDecoration(labelText: 'auth.name'.tr()),
+                          decoration: InputDecoration(
+                            labelText: 'auth.name'.tr(),
+                          ),
                         ),
                         const SizedBox(height: 8),
-                        DropdownButtonFormField<String>(
-                          value: _role,
+                        DropdownButtonFormField<UserRole>(
+                          initialValue: _role,
                           items: const [
-                            DropdownMenuItem(value: 'dentist', child: Text('Dentist')),
-                            DropdownMenuItem(value: 'lab', child: Text('Laboratory')),
-                            DropdownMenuItem(value: 'supplier', child: Text('Supplier')),
+                            DropdownMenuItem(
+                              value: UserRole.dentist,
+                              child: Text('Dentist'),
+                            ),
+                            DropdownMenuItem(
+                              value: UserRole.lab,
+                              child: Text('Laboratory'),
+                            ),
+                            DropdownMenuItem(
+                              value: UserRole.supplier,
+                              child: Text('Supplier'),
+                            ),
                           ],
-                          onChanged: (v) => setState(() => _role = v ?? 'dentist'),
-                          decoration: InputDecoration(labelText: 'auth.role'.tr()),
+                          onChanged: (v) =>
+                              setState(() => _role = v ?? UserRole.dentist),
+                          decoration: InputDecoration(
+                            labelText: 'auth.role'.tr(),
+                          ),
                         ),
                         const SizedBox(height: 8),
                       ],
                       TextField(
                         controller: _emailCtrl,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: InputDecoration(labelText: 'auth.email'.tr()),
+                        decoration: InputDecoration(
+                          labelText: 'auth.email'.tr(),
+                        ),
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: _passCtrl,
                         obscureText: true,
-                        decoration: InputDecoration(labelText: 'auth.password'.tr()),
+                        decoration: InputDecoration(
+                          labelText: 'auth.password'.tr(),
+                        ),
                       ),
                       if (reg) ...[
                         const SizedBox(height: 8),
                         TextField(
                           controller: _confirmCtrl,
                           obscureText: true,
-                          decoration: InputDecoration(labelText: 'auth.confirmPassword'.tr()),
+                          decoration: InputDecoration(
+                            labelText: 'auth.confirmPassword'.tr(),
+                          ),
                         ),
                       ],
                       const SizedBox(height: 12),
                       Row(
                         children: [
                           FilledButton(
-                            onPressed: _busy ? null : _emailFlow,
-                            child: Text(reg ? 'auth.createAccount'.tr() : 'auth.signIn'.tr()),
+                            onPressed: () async => _emailFlow(ref),
+                            child: Text(
+                              reg
+                                  ? 'auth.createAccount'.tr()
+                                  : 'auth.signIn'.tr(),
+                            ),
                           ),
                           const SizedBox(width: 12),
                           TextButton(
                             onPressed: () async {
                               if (_emailCtrl.text.isEmpty) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('auth.errors.enterEmailFirst'.tr())),
+                                  SnackBar(
+                                    content: Text(
+                                      'auth.errors.enterEmailFirst'.tr(),
+                                    ),
+                                  ),
                                 );
                                 return;
                               }
                               await FirebaseAuth.instance
-                                  .sendPasswordResetEmail(email: _emailCtrl.text.trim());
+                                  .sendPasswordResetEmail(
+                                    email: _emailCtrl.text.trim(),
+                                  );
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('auth.resetSent'.tr())),
+                                  SnackBar(
+                                    content: Text('auth.resetSent'.tr()),
+                                  ),
                                 );
                               }
                             },

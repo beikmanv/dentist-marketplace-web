@@ -1,8 +1,8 @@
+import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
-import 'package:dental_marketplace_mvp/data/enums.dart';
-import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -13,25 +13,18 @@ class LabHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
-
-    return authUserAsync.when(
-      data: (currentUser) {
-        if (currentUser == null) {
-          return SignInPrompt(title: 'lab.home.title'.tr());
-        }
-
-        // Watch grouped requests for the current user
-        final itemsAsync = ref.watch(requestItemsProvider);
+    return AuthDependentBuilder(onAuthenticated: (u) {
+       final itemsAsync = ref.watch(receivedLabworkRequestsProvider);
 
         return itemsAsync.when(
           data: (items) {
             final pendingCount = items
-                .where((r) => r.status == RequestStatus.requested)
-                .length;
+                ?.where((r) => r.status == LabworkStatus.requested)
+                .length ?? 0;
             final activeCount = items
-                .where((r) => r.status == RequestStatus.accepted)
-                .length;
+                ?.where((r) => ![LabworkStatus.rejected, LabworkStatus.requested, LabworkStatus.delivered].contains(r.status))
+                .length ?? 0;
+
             return Scaffold(
               appBar: AppBar(
                 title: Text('lab.home.title'.tr()),
@@ -54,7 +47,7 @@ class LabHomeScreen extends ConsumerWidget {
                       children: [
                         Text(
                           'lab.home.welcome'.tr(
-                            namedArgs: {'name': currentUser.name},
+                            namedArgs: {'name': u.name},
                           ),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium,
@@ -102,11 +95,7 @@ class LabHomeScreen extends ConsumerWidget {
               const Scaffold(body: Center(child: CircularProgressIndicator())),
           error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
         );
-      },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
-    );
+    }, onUnAuthenticated: () =>  SignInPrompt(title: 'lab.home.title'.tr()));
   }
 }
 
