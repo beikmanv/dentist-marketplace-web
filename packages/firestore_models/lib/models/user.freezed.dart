@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$User {
 
-@DocumentIdField() String get id; String get name; String get email; UserRole get role; DateTime get createdAt; DateTime get updatedAt; Profile get profile; DateTime? get lastLogin;
+@DocumentIdField() String get id; String get name; String get email; UserRole get role;@JsonKey(toJson: _profileToJson, fromJson: _profileFromJson) Profile get profile; DateTime? get createdAt; DateTime? get updatedAt; DateTime? get lastLogin;
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UserCopyWith<User> get copyWith => _$UserCopyWithImpl<User>(this as User, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.role, role) || other.role == role)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.lastLogin, lastLogin) || other.lastLogin == lastLogin));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.role, role) || other.role == role)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.lastLogin, lastLogin) || other.lastLogin == lastLogin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,email,role,createdAt,updatedAt,profile,lastLogin);
+int get hashCode => Object.hash(runtimeType,id,name,email,role,profile,createdAt,updatedAt,lastLogin);
 
 @override
 String toString() {
-  return 'User(id: $id, name: $name, email: $email, role: $role, createdAt: $createdAt, updatedAt: $updatedAt, profile: $profile, lastLogin: $lastLogin)';
+  return 'User(id: $id, name: $name, email: $email, role: $role, profile: $profile, createdAt: $createdAt, updatedAt: $updatedAt, lastLogin: $lastLogin)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UserCopyWith<$Res>  {
   factory $UserCopyWith(User value, $Res Function(User) _then) = _$UserCopyWithImpl;
 @useResult
 $Res call({
-@DocumentIdField() String id, String name, String email, UserRole role, DateTime createdAt, DateTime updatedAt, Profile profile, DateTime? lastLogin
+@DocumentIdField() String id, String name, String email, UserRole role,@JsonKey(toJson: _profileToJson, fromJson: _profileFromJson) Profile profile, DateTime? createdAt, DateTime? updatedAt, DateTime? lastLogin
 });
 
 
@@ -65,16 +65,16 @@ class _$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? email = null,Object? role = null,Object? createdAt = null,Object? updatedAt = null,Object? profile = null,Object? lastLogin = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? email = null,Object? role = null,Object? profile = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? lastLogin = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as UserRole,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,profile: null == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
-as Profile,lastLogin: freezed == lastLogin ? _self.lastLogin : lastLogin // ignore: cast_nullable_to_non_nullable
+as UserRole,profile: null == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
+as Profile,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastLogin: freezed == lastLogin ? _self.lastLogin : lastLogin // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }
@@ -169,10 +169,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  String email,  UserRole role,  DateTime createdAt,  DateTime updatedAt,  Profile profile,  DateTime? lastLogin)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  String email,  UserRole role, @JsonKey(toJson: _profileToJson, fromJson: _profileFromJson)  Profile profile,  DateTime? createdAt,  DateTime? updatedAt,  DateTime? lastLogin)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.id,_that.name,_that.email,_that.role,_that.createdAt,_that.updatedAt,_that.profile,_that.lastLogin);case _:
+return $default(_that.id,_that.name,_that.email,_that.role,_that.profile,_that.createdAt,_that.updatedAt,_that.lastLogin);case _:
   return orElse();
 
 }
@@ -190,10 +190,10 @@ return $default(_that.id,_that.name,_that.email,_that.role,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  String email,  UserRole role,  DateTime createdAt,  DateTime updatedAt,  Profile profile,  DateTime? lastLogin)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  String email,  UserRole role, @JsonKey(toJson: _profileToJson, fromJson: _profileFromJson)  Profile profile,  DateTime? createdAt,  DateTime? updatedAt,  DateTime? lastLogin)  $default,) {final _that = this;
 switch (_that) {
 case _User():
-return $default(_that.id,_that.name,_that.email,_that.role,_that.createdAt,_that.updatedAt,_that.profile,_that.lastLogin);case _:
+return $default(_that.id,_that.name,_that.email,_that.role,_that.profile,_that.createdAt,_that.updatedAt,_that.lastLogin);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -210,10 +210,10 @@ return $default(_that.id,_that.name,_that.email,_that.role,_that.createdAt,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String name,  String email,  UserRole role,  DateTime createdAt,  DateTime updatedAt,  Profile profile,  DateTime? lastLogin)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String name,  String email,  UserRole role, @JsonKey(toJson: _profileToJson, fromJson: _profileFromJson)  Profile profile,  DateTime? createdAt,  DateTime? updatedAt,  DateTime? lastLogin)?  $default,) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.id,_that.name,_that.email,_that.role,_that.createdAt,_that.updatedAt,_that.profile,_that.lastLogin);case _:
+return $default(_that.id,_that.name,_that.email,_that.role,_that.profile,_that.createdAt,_that.updatedAt,_that.lastLogin);case _:
   return null;
 
 }
@@ -225,16 +225,16 @@ return $default(_that.id,_that.name,_that.email,_that.role,_that.createdAt,_that
 @JsonSerializable()
 
 class _User implements User {
-  const _User({@DocumentIdField() required this.id, required this.name, required this.email, required this.role, required this.createdAt, required this.updatedAt, required this.profile, this.lastLogin});
+  const _User({@DocumentIdField() required this.id, required this.name, required this.email, required this.role, @JsonKey(toJson: _profileToJson, fromJson: _profileFromJson) required this.profile, this.createdAt, this.updatedAt, this.lastLogin});
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
 @override@DocumentIdField() final  String id;
 @override final  String name;
 @override final  String email;
 @override final  UserRole role;
-@override final  DateTime createdAt;
-@override final  DateTime updatedAt;
-@override final  Profile profile;
+@override@JsonKey(toJson: _profileToJson, fromJson: _profileFromJson) final  Profile profile;
+@override final  DateTime? createdAt;
+@override final  DateTime? updatedAt;
 @override final  DateTime? lastLogin;
 
 /// Create a copy of User
@@ -250,16 +250,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.role, role) || other.role == role)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.lastLogin, lastLogin) || other.lastLogin == lastLogin));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.role, role) || other.role == role)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.lastLogin, lastLogin) || other.lastLogin == lastLogin));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,email,role,createdAt,updatedAt,profile,lastLogin);
+int get hashCode => Object.hash(runtimeType,id,name,email,role,profile,createdAt,updatedAt,lastLogin);
 
 @override
 String toString() {
-  return 'User(id: $id, name: $name, email: $email, role: $role, createdAt: $createdAt, updatedAt: $updatedAt, profile: $profile, lastLogin: $lastLogin)';
+  return 'User(id: $id, name: $name, email: $email, role: $role, profile: $profile, createdAt: $createdAt, updatedAt: $updatedAt, lastLogin: $lastLogin)';
 }
 
 
@@ -270,7 +270,7 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
   factory _$UserCopyWith(_User value, $Res Function(_User) _then) = __$UserCopyWithImpl;
 @override @useResult
 $Res call({
-@DocumentIdField() String id, String name, String email, UserRole role, DateTime createdAt, DateTime updatedAt, Profile profile, DateTime? lastLogin
+@DocumentIdField() String id, String name, String email, UserRole role,@JsonKey(toJson: _profileToJson, fromJson: _profileFromJson) Profile profile, DateTime? createdAt, DateTime? updatedAt, DateTime? lastLogin
 });
 
 
@@ -287,16 +287,16 @@ class __$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? email = null,Object? role = null,Object? createdAt = null,Object? updatedAt = null,Object? profile = null,Object? lastLogin = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? email = null,Object? role = null,Object? profile = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? lastLogin = freezed,}) {
   return _then(_User(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as UserRole,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,profile: null == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
-as Profile,lastLogin: freezed == lastLogin ? _self.lastLogin : lastLogin // ignore: cast_nullable_to_non_nullable
+as UserRole,profile: null == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
+as Profile,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastLogin: freezed == lastLogin ? _self.lastLogin : lastLogin // ignore: cast_nullable_to_non_nullable
 as DateTime?,
   ));
 }

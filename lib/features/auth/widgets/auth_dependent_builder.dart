@@ -23,13 +23,14 @@ class AuthDependentBuilder extends ConsumerWidget {
           if (onUnAuthenticated != null) {
             return onUnAuthenticated!();
           }
-          return SizedBox.shrink();
+          return const Scaffold(body: SizedBox.shrink());
         }
 
         return onAuthenticated(user);
       },
-      error: (_,_) => const SizedBox.shrink(),
-      loading: () => const SizedBox.shrink(),
+      error: (_, _) => const Scaffold(body: SizedBox.shrink()),
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
     );
   }
 }

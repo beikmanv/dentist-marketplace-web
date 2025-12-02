@@ -13,12 +13,12 @@ abstract class Bid with _$Bid {
     required String requestId,
     required String senderId,
     required int subunitPrice,
-    @Default("usd") String currency,
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    required String currency,
     required DateTime dueAt,
     required String idemKey,
-    @Default(BidStatus.pending) required BidStatus status,
+    required BidStatus status,
+    DateTime? createdAt,
+    DateTime? updatedAt,
     String? note,
   }) = _Bid;
 

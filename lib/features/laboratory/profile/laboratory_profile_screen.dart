@@ -86,7 +86,10 @@ class LabProfileScreen extends ConsumerWidget {
                                 const Icon(Icons.star_rate_rounded, size: 18),
                                 const SizedBox(width: 4),
                                 Text(
-                                  lab.profile.averageRating.toStringAsFixed(2),
+                                  lab.profile.averageRating?.toStringAsFixed(
+                                        2,
+                                      ) ??
+                                      "0.00",
                                 ),
                               ],
                             ),
@@ -104,8 +107,8 @@ class LabProfileScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    lab.profile.about.isNotEmpty
-                        ? lab.profile.about
+                    lab.profile.about != null && lab.profile.about!.isNotEmpty
+                        ? lab.profile.about!
                         : 'lab.profile.noAbout'.tr(),
                   ),
                   const SizedBox(height: 16),

@@ -11,9 +11,13 @@ _PortfolioCase _$PortfolioCaseFromJson(Map<String, dynamic> json) =>
       id: json['id'] as String,
       name: json['name'] as String,
       subunitPrice: (json['subunitPrice'] as num).toInt(),
-      currency: json['currency'] as String? ?? "usd",
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
+      currency: json['currency'] as String,
+      createdAt: json['createdAt'] == null
+          ? null
+          : DateTime.parse(json['createdAt'] as String),
+      updatedAt: json['updatedAt'] == null
+          ? null
+          : DateTime.parse(json['updatedAt'] as String),
     );
 
 Map<String, dynamic> _$PortfolioCaseToJson(_PortfolioCase instance) =>
@@ -22,8 +26,8 @@ Map<String, dynamic> _$PortfolioCaseToJson(_PortfolioCase instance) =>
       'name': instance.name,
       'subunitPrice': instance.subunitPrice,
       'currency': instance.currency,
-      'createdAt': instance.createdAt.toIso8601String(),
-      'updatedAt': instance.updatedAt.toIso8601String(),
+      'createdAt': instance.createdAt?.toIso8601String(),
+      'updatedAt': instance.updatedAt?.toIso8601String(),
     };
 
 // **************************************************************************
@@ -59,13 +63,13 @@ class PortfolioCasePatchBuilder<$$T extends PortfolioCase?>
     toJson: (value) => (value as String),
   );
 
-  /// Update createdAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> createdAt = DateTimeFieldUpdate(
+  /// Update createdAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> createdAt = DateTimeFieldUpdate(
     field: path.append('createdAt'),
   );
 
-  /// Update updatedAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> updatedAt = DateTimeFieldUpdate(
+  /// Update updatedAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> updatedAt = DateTimeFieldUpdate(
     field: path.append('updatedAt'),
   );
 }
@@ -102,17 +106,19 @@ class PortfolioCaseFilterBuilder extends FilterBuilderNode {
       );
 
   /// Filter by createdAt
-  late final ComparableFilterField<DateTime> createdAt =
-      ComparableFilterField<DateTime>(
+  late final ComparableFilterField<DateTime?> createdAt =
+      ComparableFilterField<DateTime?>(
         field: path.append('createdAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
       );
 
   /// Filter by updatedAt
-  late final ComparableFilterField<DateTime> updatedAt =
-      ComparableFilterField<DateTime>(
+  late final ComparableFilterField<DateTime?> updatedAt =
+      ComparableFilterField<DateTime?>(
         field: path.append('updatedAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
       );
 }
 
@@ -153,13 +159,13 @@ class PortfolioCaseOrderByBuilder extends OrderByFieldNode {
   );
 
   /// Access nested createdAt for ordering
-  late final OrderByField<DateTime> createdAt = OrderByField<DateTime>(
+  late final OrderByField<DateTime?> createdAt = OrderByField<DateTime?>(
     field: path.append('createdAt'),
     context: $context,
   );
 
   /// Access nested updatedAt for ordering
-  late final OrderByField<DateTime> updatedAt = OrderByField<DateTime>(
+  late final OrderByField<DateTime?> updatedAt = OrderByField<DateTime?>(
     field: path.append('updatedAt'),
     context: $context,
   );

@@ -205,7 +205,10 @@ class _BidComposerState extends ConsumerState<_BidComposer> {
 
       if (context.mounted) {
         final backTo = GoRouterState.of(context).uri.toString();
-        context.replace('/request/$requestId', extra: {'backTo': backTo});
+        context.replace(
+          '/request/materials/$requestId',
+          extra: {'backTo': backTo},
+        );
       }
     } catch (e) {
       if (context.mounted) showSnackBar(context, '$e');
@@ -248,12 +251,18 @@ class BidItem extends ConsumerWidget {
               leading: const Icon(Icons.local_shipping),
               title: Text(b.senderId == currentUserId ? 'You' : u.name),
               subtitle: Text(
-                '${NumberFormat.simpleCurrency(name: b.currency.toUpperCase(), locale: context.locale.languageCode).format(b.subunitPrice / 100)} • Delivered by ${dateTimeFormat.format(b.dueAt.toLocal())} • ${dateTimeFormat.format(b.createdAt.toLocal())}',
+                '${NumberFormat.simpleCurrency(name: b.currency.toUpperCase(), locale: context.locale.languageCode).format(b.subunitPrice / 100)} • Delivered by ${dateTimeFormat.format(b.dueAt.toLocal())} • ${dateTimeFormat.format(b.createdAt!.toLocal())}',
               ),
               trailing: isDentist && request.recipientId == null
                   ? FilledButton(
                       onPressed: () async {
-                        await _acceptBid(ref, context, b.id, b.requestId, b.senderId);
+                        await _acceptBid(
+                          ref,
+                          context,
+                          b.id,
+                          b.requestId,
+                          b.senderId,
+                        );
                       },
                       child: Text(t('action.accept')),
                     )

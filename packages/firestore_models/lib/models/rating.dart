@@ -13,9 +13,9 @@ abstract class Rating with _$Rating {
     required String recipientId,
     required String authorId,
     required int score,
-    required DateTime createdAt,
-    required DateTime updatedAt,
     required String idemKey,
+    DateTime? createdAt,
+    DateTime? updatedAt,
     String? text,
   }) = _Rating;
 

@@ -116,7 +116,7 @@ class LabworkRequestInboxItem extends ConsumerWidget {
                 ),
                 onTap: () {
                   final backTo = GoRouterState.of(context).uri.toString();
-                  context.push('/request/${r.id}', extra: {'backTo': backTo});
+                  context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
                 },
               ),
             ),
@@ -152,7 +152,7 @@ class LabworkRequestInboxItem extends ConsumerWidget {
               ),
               onTap: () {
                 final backTo = GoRouterState.of(context).uri.toString();
-                context.push('/request/${r.id}', extra: {'backTo': backTo});
+                context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
               },
             ),
           ),
@@ -289,7 +289,7 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
                 ),
                 onTap: () {
                   final backTo = GoRouterState.of(context).uri.toString();
-                  context.push('/request/${r.id}', extra: {'backTo': backTo});
+                  context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
                 },
               ),
             ),
@@ -325,7 +325,7 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
               ),
               onTap: () {
                 final backTo = GoRouterState.of(context).uri.toString();
-                context.push('/request/${r.id}', extra: {'backTo': backTo});
+                context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
               },
             ),
           ),

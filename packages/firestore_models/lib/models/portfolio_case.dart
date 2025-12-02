@@ -11,9 +11,9 @@ abstract class PortfolioCase with _$PortfolioCase {
     @DocumentIdField() required String id,
     required String name,
     required int subunitPrice,
-    @Default("usd") String currency,
-    required DateTime createdAt,
-    required DateTime updatedAt,
+    required String currency,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) = _PortfolioCase;
 
   factory PortfolioCase.fromJson(Map<String, dynamic> json) => _$PortfolioCaseFromJson(json);

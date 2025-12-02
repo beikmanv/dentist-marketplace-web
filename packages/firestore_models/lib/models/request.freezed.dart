@@ -302,7 +302,7 @@ as String?,
 /// @nodoc
 mixin _$MaterialsRequest {
 
-@DocumentIdField() String get id; String get senderId; DateTime get createdAt; DateTime get updatedAt; DateTime get requiredAt; IList<Material> get materials; MaterialsStatus get status; String get idemKey; double get catchmentAreaKm; Location? get destination; String? get recipientId; String? get note;
+@DocumentIdField() String get id; String get senderId; DateTime get createdAt; DateTime get updatedAt; DateTime get requiredAt; MaterialsStatus get status; String get idemKey; List<MaterialOrder>? get materials; double get catchmentAreaKm;@JsonKey(toJson: locationToJson, fromJson: locationFromJson) Location? get destination; String? get recipientId; String? get note;
 /// Create a copy of MaterialsRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,16 +315,16 @@ $MaterialsRequestCopyWith<MaterialsRequest> get copyWith => _$MaterialsRequestCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MaterialsRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.requiredAt, requiredAt) || other.requiredAt == requiredAt)&&const DeepCollectionEquality().equals(other.materials, materials)&&(identical(other.status, status) || other.status == status)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.catchmentAreaKm, catchmentAreaKm) || other.catchmentAreaKm == catchmentAreaKm)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MaterialsRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.requiredAt, requiredAt) || other.requiredAt == requiredAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&const DeepCollectionEquality().equals(other.materials, materials)&&(identical(other.catchmentAreaKm, catchmentAreaKm) || other.catchmentAreaKm == catchmentAreaKm)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,senderId,createdAt,updatedAt,requiredAt,const DeepCollectionEquality().hash(materials),status,idemKey,catchmentAreaKm,destination,recipientId,note);
+int get hashCode => Object.hash(runtimeType,id,senderId,createdAt,updatedAt,requiredAt,status,idemKey,const DeepCollectionEquality().hash(materials),catchmentAreaKm,destination,recipientId,note);
 
 @override
 String toString() {
-  return 'MaterialsRequest(id: $id, senderId: $senderId, createdAt: $createdAt, updatedAt: $updatedAt, requiredAt: $requiredAt, materials: $materials, status: $status, idemKey: $idemKey, catchmentAreaKm: $catchmentAreaKm, destination: $destination, recipientId: $recipientId, note: $note)';
+  return 'MaterialsRequest(id: $id, senderId: $senderId, createdAt: $createdAt, updatedAt: $updatedAt, requiredAt: $requiredAt, status: $status, idemKey: $idemKey, materials: $materials, catchmentAreaKm: $catchmentAreaKm, destination: $destination, recipientId: $recipientId, note: $note)';
 }
 
 
@@ -335,7 +335,7 @@ abstract mixin class $MaterialsRequestCopyWith<$Res>  {
   factory $MaterialsRequestCopyWith(MaterialsRequest value, $Res Function(MaterialsRequest) _then) = _$MaterialsRequestCopyWithImpl;
 @useResult
 $Res call({
-@DocumentIdField() String id, String senderId, DateTime createdAt, DateTime updatedAt, DateTime requiredAt, IList<Material> materials, MaterialsStatus status, String idemKey, double catchmentAreaKm, Location? destination, String? recipientId, String? note
+@DocumentIdField() String id, String senderId, DateTime createdAt, DateTime updatedAt, DateTime requiredAt, MaterialsStatus status, String idemKey, List<MaterialOrder>? materials, double catchmentAreaKm,@JsonKey(toJson: locationToJson, fromJson: locationFromJson) Location? destination, String? recipientId, String? note
 });
 
 
@@ -352,17 +352,17 @@ class _$MaterialsRequestCopyWithImpl<$Res>
 
 /// Create a copy of MaterialsRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? senderId = null,Object? createdAt = null,Object? updatedAt = null,Object? requiredAt = null,Object? materials = null,Object? status = null,Object? idemKey = null,Object? catchmentAreaKm = null,Object? destination = freezed,Object? recipientId = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? senderId = null,Object? createdAt = null,Object? updatedAt = null,Object? requiredAt = null,Object? status = null,Object? idemKey = null,Object? materials = freezed,Object? catchmentAreaKm = null,Object? destination = freezed,Object? recipientId = freezed,Object? note = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,requiredAt: null == requiredAt ? _self.requiredAt : requiredAt // ignore: cast_nullable_to_non_nullable
-as DateTime,materials: null == materials ? _self.materials : materials // ignore: cast_nullable_to_non_nullable
-as IList<Material>,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MaterialsStatus,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
-as String,catchmentAreaKm: null == catchmentAreaKm ? _self.catchmentAreaKm : catchmentAreaKm // ignore: cast_nullable_to_non_nullable
+as String,materials: freezed == materials ? _self.materials : materials // ignore: cast_nullable_to_non_nullable
+as List<MaterialOrder>?,catchmentAreaKm: null == catchmentAreaKm ? _self.catchmentAreaKm : catchmentAreaKm // ignore: cast_nullable_to_non_nullable
 as double,destination: freezed == destination ? _self.destination : destination // ignore: cast_nullable_to_non_nullable
 as Location?,recipientId: freezed == recipientId ? _self.recipientId : recipientId // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable
@@ -463,10 +463,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String senderId,  DateTime createdAt,  DateTime updatedAt,  DateTime requiredAt,  IList<Material> materials,  MaterialsStatus status,  String idemKey,  double catchmentAreaKm,  Location? destination,  String? recipientId,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String senderId,  DateTime createdAt,  DateTime updatedAt,  DateTime requiredAt,  MaterialsStatus status,  String idemKey,  List<MaterialOrder>? materials,  double catchmentAreaKm, @JsonKey(toJson: locationToJson, fromJson: locationFromJson)  Location? destination,  String? recipientId,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MaterialsRequest() when $default != null:
-return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.requiredAt,_that.materials,_that.status,_that.idemKey,_that.catchmentAreaKm,_that.destination,_that.recipientId,_that.note);case _:
+return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.requiredAt,_that.status,_that.idemKey,_that.materials,_that.catchmentAreaKm,_that.destination,_that.recipientId,_that.note);case _:
   return orElse();
 
 }
@@ -484,10 +484,10 @@ return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String senderId,  DateTime createdAt,  DateTime updatedAt,  DateTime requiredAt,  IList<Material> materials,  MaterialsStatus status,  String idemKey,  double catchmentAreaKm,  Location? destination,  String? recipientId,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String senderId,  DateTime createdAt,  DateTime updatedAt,  DateTime requiredAt,  MaterialsStatus status,  String idemKey,  List<MaterialOrder>? materials,  double catchmentAreaKm, @JsonKey(toJson: locationToJson, fromJson: locationFromJson)  Location? destination,  String? recipientId,  String? note)  $default,) {final _that = this;
 switch (_that) {
 case _MaterialsRequest():
-return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.requiredAt,_that.materials,_that.status,_that.idemKey,_that.catchmentAreaKm,_that.destination,_that.recipientId,_that.note);case _:
+return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.requiredAt,_that.status,_that.idemKey,_that.materials,_that.catchmentAreaKm,_that.destination,_that.recipientId,_that.note);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -504,10 +504,10 @@ return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String senderId,  DateTime createdAt,  DateTime updatedAt,  DateTime requiredAt,  IList<Material> materials,  MaterialsStatus status,  String idemKey,  double catchmentAreaKm,  Location? destination,  String? recipientId,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String senderId,  DateTime createdAt,  DateTime updatedAt,  DateTime requiredAt,  MaterialsStatus status,  String idemKey,  List<MaterialOrder>? materials,  double catchmentAreaKm, @JsonKey(toJson: locationToJson, fromJson: locationFromJson)  Location? destination,  String? recipientId,  String? note)?  $default,) {final _that = this;
 switch (_that) {
 case _MaterialsRequest() when $default != null:
-return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.requiredAt,_that.materials,_that.status,_that.idemKey,_that.catchmentAreaKm,_that.destination,_that.recipientId,_that.note);case _:
+return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.requiredAt,_that.status,_that.idemKey,_that.materials,_that.catchmentAreaKm,_that.destination,_that.recipientId,_that.note);case _:
   return null;
 
 }
@@ -519,7 +519,7 @@ return $default(_that.id,_that.senderId,_that.createdAt,_that.updatedAt,_that.re
 @JsonSerializable()
 
 class _MaterialsRequest extends MaterialsRequest {
-  const _MaterialsRequest({@DocumentIdField() required this.id, required this.senderId, required this.createdAt, required this.updatedAt, required this.requiredAt, required this.materials, required this.status, required this.idemKey, this.catchmentAreaKm = 20.0, this.destination, this.recipientId, this.note}): super._();
+  const _MaterialsRequest({@DocumentIdField() required this.id, required this.senderId, required this.createdAt, required this.updatedAt, required this.requiredAt, required this.status, required this.idemKey, final  List<MaterialOrder>? materials = const [], this.catchmentAreaKm = 20.0, @JsonKey(toJson: locationToJson, fromJson: locationFromJson) this.destination, this.recipientId, this.note}): _materials = materials,super._();
   factory _MaterialsRequest.fromJson(Map<String, dynamic> json) => _$MaterialsRequestFromJson(json);
 
 @override@DocumentIdField() final  String id;
@@ -527,11 +527,19 @@ class _MaterialsRequest extends MaterialsRequest {
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
 @override final  DateTime requiredAt;
-@override final  IList<Material> materials;
 @override final  MaterialsStatus status;
 @override final  String idemKey;
+ final  List<MaterialOrder>? _materials;
+@override@JsonKey() List<MaterialOrder>? get materials {
+  final value = _materials;
+  if (value == null) return null;
+  if (_materials is EqualUnmodifiableListView) return _materials;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 @override@JsonKey() final  double catchmentAreaKm;
-@override final  Location? destination;
+@override@JsonKey(toJson: locationToJson, fromJson: locationFromJson) final  Location? destination;
 @override final  String? recipientId;
 @override final  String? note;
 
@@ -548,16 +556,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MaterialsRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.requiredAt, requiredAt) || other.requiredAt == requiredAt)&&const DeepCollectionEquality().equals(other.materials, materials)&&(identical(other.status, status) || other.status == status)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.catchmentAreaKm, catchmentAreaKm) || other.catchmentAreaKm == catchmentAreaKm)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MaterialsRequest&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.requiredAt, requiredAt) || other.requiredAt == requiredAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&const DeepCollectionEquality().equals(other._materials, _materials)&&(identical(other.catchmentAreaKm, catchmentAreaKm) || other.catchmentAreaKm == catchmentAreaKm)&&(identical(other.destination, destination) || other.destination == destination)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,senderId,createdAt,updatedAt,requiredAt,const DeepCollectionEquality().hash(materials),status,idemKey,catchmentAreaKm,destination,recipientId,note);
+int get hashCode => Object.hash(runtimeType,id,senderId,createdAt,updatedAt,requiredAt,status,idemKey,const DeepCollectionEquality().hash(_materials),catchmentAreaKm,destination,recipientId,note);
 
 @override
 String toString() {
-  return 'MaterialsRequest(id: $id, senderId: $senderId, createdAt: $createdAt, updatedAt: $updatedAt, requiredAt: $requiredAt, materials: $materials, status: $status, idemKey: $idemKey, catchmentAreaKm: $catchmentAreaKm, destination: $destination, recipientId: $recipientId, note: $note)';
+  return 'MaterialsRequest(id: $id, senderId: $senderId, createdAt: $createdAt, updatedAt: $updatedAt, requiredAt: $requiredAt, status: $status, idemKey: $idemKey, materials: $materials, catchmentAreaKm: $catchmentAreaKm, destination: $destination, recipientId: $recipientId, note: $note)';
 }
 
 
@@ -568,7 +576,7 @@ abstract mixin class _$MaterialsRequestCopyWith<$Res> implements $MaterialsReque
   factory _$MaterialsRequestCopyWith(_MaterialsRequest value, $Res Function(_MaterialsRequest) _then) = __$MaterialsRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@DocumentIdField() String id, String senderId, DateTime createdAt, DateTime updatedAt, DateTime requiredAt, IList<Material> materials, MaterialsStatus status, String idemKey, double catchmentAreaKm, Location? destination, String? recipientId, String? note
+@DocumentIdField() String id, String senderId, DateTime createdAt, DateTime updatedAt, DateTime requiredAt, MaterialsStatus status, String idemKey, List<MaterialOrder>? materials, double catchmentAreaKm,@JsonKey(toJson: locationToJson, fromJson: locationFromJson) Location? destination, String? recipientId, String? note
 });
 
 
@@ -585,17 +593,17 @@ class __$MaterialsRequestCopyWithImpl<$Res>
 
 /// Create a copy of MaterialsRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? senderId = null,Object? createdAt = null,Object? updatedAt = null,Object? requiredAt = null,Object? materials = null,Object? status = null,Object? idemKey = null,Object? catchmentAreaKm = null,Object? destination = freezed,Object? recipientId = freezed,Object? note = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? senderId = null,Object? createdAt = null,Object? updatedAt = null,Object? requiredAt = null,Object? status = null,Object? idemKey = null,Object? materials = freezed,Object? catchmentAreaKm = null,Object? destination = freezed,Object? recipientId = freezed,Object? note = freezed,}) {
   return _then(_MaterialsRequest(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
 as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,requiredAt: null == requiredAt ? _self.requiredAt : requiredAt // ignore: cast_nullable_to_non_nullable
-as DateTime,materials: null == materials ? _self.materials : materials // ignore: cast_nullable_to_non_nullable
-as IList<Material>,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MaterialsStatus,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
-as String,catchmentAreaKm: null == catchmentAreaKm ? _self.catchmentAreaKm : catchmentAreaKm // ignore: cast_nullable_to_non_nullable
+as String,materials: freezed == materials ? _self._materials : materials // ignore: cast_nullable_to_non_nullable
+as List<MaterialOrder>?,catchmentAreaKm: null == catchmentAreaKm ? _self.catchmentAreaKm : catchmentAreaKm // ignore: cast_nullable_to_non_nullable
 as double,destination: freezed == destination ? _self.destination : destination // ignore: cast_nullable_to_non_nullable
 as Location?,recipientId: freezed == recipientId ? _self.recipientId : recipientId // ignore: cast_nullable_to_non_nullable
 as String?,note: freezed == note ? _self.note : note // ignore: cast_nullable_to_non_nullable

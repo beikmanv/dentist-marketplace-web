@@ -56,84 +56,10 @@ final class MessageRepositoryProvider
 
 String _$messageRepositoryHash() => r'05e3c82460a9f219f7b4e2a0fe43eb70cc142466';
 
-@ProviderFor(messageById)
-const messageByIdProvider = MessageByIdFamily._();
+@ProviderFor(messagesForRequest)
+const messagesForRequestProvider = MessagesForRequestFamily._();
 
-final class MessageByIdProvider
-    extends
-        $FunctionalProvider<AsyncValue<Message?>, Message?, Stream<Message?>>
-    with $FutureModifier<Message?>, $StreamProvider<Message?> {
-  const MessageByIdProvider._({
-    required MessageByIdFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'messageByIdProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
-
-  static const $allTransitiveDependencies0 = messageRepositoryProvider;
-
-  @override
-  String debugGetCreateSourceHash() => _$messageByIdHash();
-
-  @override
-  String toString() {
-    return r'messageByIdProvider'
-        ''
-        '($argument)';
-  }
-
-  @$internal
-  @override
-  $StreamProviderElement<Message?> $createElement($ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
-
-  @override
-  Stream<Message?> create(Ref ref) {
-    final argument = this.argument as String;
-    return messageById(ref, argument);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is MessageByIdProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
-}
-
-String _$messageByIdHash() => r'4ecbba17c08d30f5ac3fc6e0d88eab310f2acd89';
-
-final class MessageByIdFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<Message?>, String> {
-  const MessageByIdFamily._()
-    : super(
-        retry: null,
-        name: r'messageByIdProvider',
-        dependencies: const <ProviderOrFamily>[messageRepositoryProvider],
-        $allTransitiveDependencies: const <ProviderOrFamily>[
-          MessageByIdProvider.$allTransitiveDependencies0,
-        ],
-        isAutoDispose: true,
-      );
-
-  MessageByIdProvider call(String id) =>
-      MessageByIdProvider._(argument: id, from: this);
-
-  @override
-  String toString() => r'messageByIdProvider';
-}
-
-@ProviderFor(messageForMaterialsRequest)
-const messageForMaterialsRequestProvider = MessageForMaterialsRequestFamily._();
-
-final class MessageForMaterialsRequestProvider
+final class MessagesForRequestProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<Message>?>,
@@ -141,12 +67,12 @@ final class MessageForMaterialsRequestProvider
           Stream<List<Message>?>
         >
     with $FutureModifier<List<Message>?>, $StreamProvider<List<Message>?> {
-  const MessageForMaterialsRequestProvider._({
-    required MessageForMaterialsRequestFamily super.from,
-    required String super.argument,
+  const MessagesForRequestProvider._({
+    required MessagesForRequestFamily super.from,
+    required (String, RequestKind) super.argument,
   }) : super(
          retry: null,
-         name: r'messageForMaterialsRequestProvider',
+         name: r'messagesForRequestProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
@@ -155,13 +81,13 @@ final class MessageForMaterialsRequestProvider
   static const $allTransitiveDependencies0 = messageRepositoryProvider;
 
   @override
-  String debugGetCreateSourceHash() => _$messageForMaterialsRequestHash();
+  String debugGetCreateSourceHash() => _$messagesForRequestHash();
 
   @override
   String toString() {
-    return r'messageForMaterialsRequestProvider'
+    return r'messagesForRequestProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -172,14 +98,13 @@ final class MessageForMaterialsRequestProvider
 
   @override
   Stream<List<Message>?> create(Ref ref) {
-    final argument = this.argument as String;
-    return messageForMaterialsRequest(ref, argument);
+    final argument = this.argument as (String, RequestKind);
+    return messagesForRequest(ref, argument.$1, argument.$2);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is MessageForMaterialsRequestProvider &&
-        other.argument == argument;
+    return other is MessagesForRequestProvider && other.argument == argument;
   }
 
   @override
@@ -188,27 +113,34 @@ final class MessageForMaterialsRequestProvider
   }
 }
 
-String _$messageForMaterialsRequestHash() =>
-    r'a14f3d5e99f38b214dad5e8cd1420c30ec8ae135';
+String _$messagesForRequestHash() =>
+    r'6f8317d382156c8337f206b4e5fdfa2e724af338';
 
-final class MessageForMaterialsRequestFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<Message>?>, String> {
-  const MessageForMaterialsRequestFamily._()
+final class MessagesForRequestFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<Message>?>,
+          (String, RequestKind)
+        > {
+  const MessagesForRequestFamily._()
     : super(
         retry: null,
-        name: r'messageForMaterialsRequestProvider',
+        name: r'messagesForRequestProvider',
         dependencies: const <ProviderOrFamily>[messageRepositoryProvider],
         $allTransitiveDependencies: const <ProviderOrFamily>[
-          MessageForMaterialsRequestProvider.$allTransitiveDependencies0,
+          MessagesForRequestProvider.$allTransitiveDependencies0,
         ],
         isAutoDispose: true,
       );
 
-  MessageForMaterialsRequestProvider call(String requestId) =>
-      MessageForMaterialsRequestProvider._(argument: requestId, from: this);
+  MessagesForRequestProvider call(String requestId, RequestKind requestKind) =>
+      MessagesForRequestProvider._(
+        argument: (requestId, requestKind),
+        from: this,
+      );
 
   @override
-  String toString() => r'messageForMaterialsRequestProvider';
+  String toString() => r'messagesForRequestProvider';
 }
 
 @ProviderFor(MessageController)
@@ -243,7 +175,7 @@ final class MessageControllerProvider
   }
 }
 
-String _$messageControllerHash() => r'1d7334f66ec561741d478b610280bd3acc564691';
+String _$messageControllerHash() => r'39db9be2537f0edc3aead7538e289f8d0f2fb2df';
 
 abstract class _$MessageController extends $Notifier<void> {
   void build();

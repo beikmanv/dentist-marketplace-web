@@ -1,4 +1,5 @@
 import 'package:dental_marketplace_models/models/enums.dart';
+import 'package:dental_marketplace_models/models/profile.dart';
 import 'package:dental_marketplace_mvp/providers/user_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -40,7 +41,7 @@ class MapScreen extends ConsumerWidget {
           MarkerLayer(
             markers: users.map(
               (u) => Marker(
-                point: u.profile.location.toLatLng(),
+                point: u.profile.location?.toLatLng() ?? istanbul.toLatLng(),
                 width: 36,
                 height: 36,
                 child: Icon(

@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
+import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
 import 'package:dental_marketplace_mvp/providers/dentist_ui_providers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -12,69 +14,75 @@ class DentistHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isWide = MediaQuery.of(context).size.width >= 1000;
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final isWide = MediaQuery.of(context).size.width >= 1000;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('home.title'.tr()),
-        actions: appActions(
-          context,
-          ref,
-          includeInbox: true,
-          includeMap: true,
-          includeChat: true,
-        ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(24),
-        children: [
-          // HERO / intro card
-          _HeroCard(isWide: isWide),
-
-          const SizedBox(height: 24),
-
-          // 3 feature cards row (wraps on small screens)
-          LayoutBuilder(
-            builder: (c, cons) {
-              final cardWidth = cons.maxWidth;
-              final itemWidth = cardWidth >= 1200
-                  ? (cardWidth - 32) / 3
-                  : cardWidth >= 800
-                  ? (cardWidth - 16) / 2
-                  : cardWidth;
-
-              return Wrap(
-                spacing: 16,
-                runSpacing: 16,
-                children: [
-                  _FeatureCard(
-                    width: itemWidth,
-                    icon: Icons.shopping_bag_outlined,
-                    title: 'home.card.material.title'.tr(),
-                    subtitle: 'home.card.material.subtitle'.tr(),
-                    onTap: () => context.push('/material/new'),
-                  ),
-                  _FeatureCard(
-                    width: itemWidth,
-                    icon: Icons.biotech_outlined,
-                    title: 'home.card.laboratory.title'.tr(),
-                    subtitle: 'home.card.laboratory.subtitle'.tr(),
-                    onTap: () => context.push('/labs'),
-                  ),
-                  _FeatureCard(
-                    width: itemWidth,
-                    icon: Icons.inbox_outlined,
-                    title: 'home.card.requests.title'.tr(),
-                    subtitle: 'home.card.requests.subtitle'.tr(),
-                    onTap: () => context.push('/requests?mine=1'),
-                  ),
-                ],
-              );
-            },
+        return Scaffold(
+          appBar: AppBar(
+            title: Text('home.title'.tr()),
+            actions: appActions(
+              context,
+              ref,
+              includeInbox: true,
+              includeMap: true,
+              includeChat: true,
+            ),
           ),
-        ],
-      ),
+          body: ListView(
+            padding: const EdgeInsets.all(24),
+            children: [
+              // HERO / intro card
+              _HeroCard(isWide: isWide),
+
+              const SizedBox(height: 24),
+
+              // 3 feature cards row (wraps on small screens)
+              LayoutBuilder(
+                builder: (c, cons) {
+                  final cardWidth = cons.maxWidth;
+                  final itemWidth = cardWidth >= 1200
+                      ? (cardWidth - 32) / 3
+                      : cardWidth >= 800
+                      ? (cardWidth - 16) / 2
+                      : cardWidth;
+
+                  return Wrap(
+                    spacing: 16,
+                    runSpacing: 16,
+                    children: [
+                      _FeatureCard(
+                        width: itemWidth,
+                        icon: Icons.shopping_bag_outlined,
+                        title: 'home.card.material.title'.tr(),
+                        subtitle: 'home.card.material.subtitle'.tr(),
+                        onTap: () => context.push('/dentist/materials/new'),
+                      ),
+                      _FeatureCard(
+                        width: itemWidth,
+                        icon: Icons.biotech_outlined,
+                        title: 'home.card.laboratory.title'.tr(),
+                        subtitle: 'home.card.laboratory.subtitle'.tr(),
+                        onTap: () => context.push('/dentist/labs'),
+                      ),
+                      _FeatureCard(
+                        width: itemWidth,
+                        icon: Icons.inbox_outlined,
+                        title: 'home.card.requests.title'.tr(),
+                        subtitle: 'home.card.requests.subtitle'.tr(),
+                        onTap: () => context.push('/requests?mine=1'),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        );
+      },
+      onUnAuthenticated: () => SignInPrompt(title: 'home.title'.tr()),
     );
+  
   }
 }
 

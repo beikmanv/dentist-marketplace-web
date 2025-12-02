@@ -91,8 +91,8 @@ class RfqFeedPage extends ConsumerWidget {
                         final created = dateTimeFormat.format(
                           r.createdAt.toLocal(),
                         );
-                        final items = r.materials.isNotEmpty
-                            ? r.materials.map((e) => e.name).join(', ')
+                        final items = r.materials!.isNotEmpty
+                            ? r.materials!.map((e) => e.itemName).join(', ')
                             : '—';
 
                         return UserDependentBuilder(

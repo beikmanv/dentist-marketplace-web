@@ -13,17 +13,28 @@ class LabHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AuthDependentBuilder(onAuthenticated: (u) {
-       final itemsAsync = ref.watch(receivedLabworkRequestsProvider);
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final itemsAsync = ref.watch(sentLabworkRequestsProvider);
 
         return itemsAsync.when(
           data: (items) {
-            final pendingCount = items
-                ?.where((r) => r.status == LabworkStatus.requested)
-                .length ?? 0;
-            final activeCount = items
-                ?.where((r) => ![LabworkStatus.rejected, LabworkStatus.requested, LabworkStatus.delivered].contains(r.status))
-                .length ?? 0;
+            final pendingCount =
+                items
+                    ?.where((r) => r.status == LabworkStatus.requested)
+                    .length ??
+                0;
+            final activeCount =
+                items
+                    ?.where(
+                      (r) => ![
+                        LabworkStatus.rejected,
+                        LabworkStatus.requested,
+                        LabworkStatus.delivered,
+                      ].contains(r.status),
+                    )
+                    .length ??
+                0;
 
             return Scaffold(
               appBar: AppBar(
@@ -46,9 +57,7 @@ class LabHomeScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'lab.home.welcome'.tr(
-                            namedArgs: {'name': u.name},
-                          ),
+                          'lab.home.welcome'.tr(namedArgs: {'name': u.name}),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
@@ -95,7 +104,9 @@ class LabHomeScreen extends ConsumerWidget {
               const Scaffold(body: Center(child: CircularProgressIndicator())),
           error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
         );
-    }, onUnAuthenticated: () =>  SignInPrompt(title: 'lab.home.title'.tr()));
+      },
+      onUnAuthenticated: () => SignInPrompt(title: 'lab.home.title'.tr()),
+    );
   }
 }
 

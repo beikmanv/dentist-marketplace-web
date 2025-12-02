@@ -7,18 +7,18 @@ part of 'profile.dart';
 // **************************************************************************
 
 _Profile _$ProfileFromJson(Map<String, dynamic> json) => _Profile(
-  name: json['name'] as String,
+  name: json['name'] as String? ?? '',
   about: json['about'] as String? ?? '',
   location: json['location'] == null
-      ? istanbul
-      : Location.fromJson(json['location'] as Map<String, dynamic>),
+      ? const Location(lat: 41.0082, lng: 28.978)
+      : locationFromJson(json['location'] as Map<String, dynamic>),
   averageRating: (json['averageRating'] as num?)?.toDouble() ?? 0.0,
 );
 
 Map<String, dynamic> _$ProfileToJson(_Profile instance) => <String, dynamic>{
   'name': instance.name,
   'about': instance.about,
-  'location': instance.location,
+  'location': locationToJson(instance.location),
   'averageRating': instance.averageRating,
 };
 

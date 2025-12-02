@@ -49,16 +49,17 @@ _MaterialsRequest _$MaterialsRequestFromJson(Map<String, dynamic> json) =>
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       requiredAt: DateTime.parse(json['requiredAt'] as String),
-      materials: IList<Material>.fromJson(
-        json['materials'],
-        (value) => Material.fromJson(value as Map<String, dynamic>),
-      ),
       status: $enumDecode(_$MaterialsStatusEnumMap, json['status']),
       idemKey: json['idemKey'] as String,
+      materials:
+          (json['materials'] as List<dynamic>?)
+              ?.map((e) => MaterialOrder.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
       catchmentAreaKm: (json['catchmentAreaKm'] as num?)?.toDouble() ?? 20.0,
-      destination: json['destination'] == null
-          ? null
-          : Location.fromJson(json['destination'] as Map<String, dynamic>),
+      destination: locationFromJson(
+        json['destination'] as Map<String, dynamic>,
+      ),
       recipientId: json['recipientId'] as String?,
       note: json['note'] as String?,
     );
@@ -70,11 +71,11 @@ Map<String, dynamic> _$MaterialsRequestToJson(_MaterialsRequest instance) =>
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
       'requiredAt': instance.requiredAt.toIso8601String(),
-      'materials': instance.materials.toJson((value) => value),
       'status': _$MaterialsStatusEnumMap[instance.status]!,
       'idemKey': instance.idemKey,
+      'materials': instance.materials?.map((e) => e.toJson()).toList(),
       'catchmentAreaKm': instance.catchmentAreaKm,
-      'destination': instance.destination,
+      'destination': locationToJson(instance.destination),
       'recipientId': instance.recipientId,
       'note': instance.note,
     };
@@ -355,13 +356,6 @@ class MaterialsRequestPatchBuilder<$$T extends MaterialsRequest?>
     field: path.append('requiredAt'),
   );
 
-  /// Update materials field `IList<Material>`
-  late final ListFieldUpdate<IList<Material>, Material, Map<String, dynamic>>
-  materials = ListFieldUpdate(
-    field: path.append('materials'),
-    elementToJson: (value) => (value.toJson() as Map<String, dynamic>),
-  );
-
   /// Update status field `MaterialsStatus`
   late final PatchBuilder<MaterialsStatus, String> status = PatchBuilder(
     field: path.append('status'),
@@ -382,6 +376,17 @@ class MaterialsRequestPatchBuilder<$$T extends MaterialsRequest?>
   late final PatchBuilder<String, String> idemKey = PatchBuilder(
     field: path.append('idemKey'),
     toJson: (value) => (value as String),
+  );
+
+  /// Update materials field `List<MaterialOrder>?`
+  late final ListFieldUpdate<
+    List<MaterialOrder>?,
+    MaterialOrder,
+    Map<String, dynamic>
+  >
+  materials = ListFieldUpdate(
+    field: path.append('materials'),
+    elementToJson: (value) => (value.toJson() as Map<String, dynamic>),
   );
 
   /// Update catchmentAreaKm field `double`
@@ -448,16 +453,6 @@ class MaterialsRequestFilterBuilder extends FilterBuilderNode {
         toJson: (value) => const DateTimeConverter().toJson(value),
       );
 
-  /// Filter by materials
-  late final ArrayFilterField<IList<Material>, Material, Map<String, dynamic>>
-  materials = ArrayFilterField<IList<Material>, Material, Map<String, dynamic>>(
-    field: path.append('materials'),
-    toJson: (value) =>
-        (value.toJson((value) => (value.toJson() as Map<String, dynamic>))
-            as List<Map<String, dynamic>>),
-    elementToJson: (value) => (value.toJson() as Map<String, dynamic>),
-  );
-
   /// Filter by status
   late final ComparableFilterField<MaterialsStatus> status =
       ComparableFilterField<MaterialsStatus>(
@@ -480,6 +475,28 @@ class MaterialsRequestFilterBuilder extends FilterBuilderNode {
       ComparableFilterField<String>(
         field: path.append('idemKey'),
         toJson: (value) => (value as String),
+      );
+
+  /// Filter by materials
+  late final ArrayFilterField<
+    List<MaterialOrder>?,
+    MaterialOrder,
+    Map<String, dynamic>
+  >
+  materials =
+      ArrayFilterField<
+        List<MaterialOrder>?,
+        MaterialOrder,
+        Map<String, dynamic>
+      >(
+        field: path.append('materials'),
+        toJson: (value) => value == null
+            ? null
+            : listToJson(
+                value!,
+                (value) => (value.toJson() as Map<String, dynamic>),
+              ),
+        elementToJson: (value) => (value.toJson() as Map<String, dynamic>),
       );
 
   /// Filter by catchmentAreaKm
@@ -551,13 +568,6 @@ class MaterialsRequestOrderByBuilder extends OrderByFieldNode {
     context: $context,
   );
 
-  /// Access nested materials for ordering
-  late final OrderByField<IList<Material>> materials =
-      OrderByField<IList<Material>>(
-        field: path.append('materials'),
-        context: $context,
-      );
-
   /// Access nested status for ordering
   late final OrderByField<MaterialsStatus> status =
       OrderByField<MaterialsStatus>(
@@ -571,6 +581,13 @@ class MaterialsRequestOrderByBuilder extends OrderByFieldNode {
     field: path.append('idemKey'),
     context: $context,
   );
+
+  /// Access nested materials for ordering
+  late final OrderByField<List<MaterialOrder>?> materials =
+      OrderByField<List<MaterialOrder>?>(
+        field: path.append('materials'),
+        context: $context,
+      );
 
   /// Access nested catchmentAreaKm for ordering
   late final OrderByField<double> catchmentAreaKm = OrderByField<double>(

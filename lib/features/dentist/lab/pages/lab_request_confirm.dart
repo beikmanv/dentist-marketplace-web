@@ -90,7 +90,7 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 await Future.delayed(const Duration(seconds: 3));
 
                 if (context.mounted) {
-                  context.replace('/request/$requestId');
+                  context.replace('/request/labwork/$requestId');
                 }
               } catch (e, st) {
                 debugPrint(

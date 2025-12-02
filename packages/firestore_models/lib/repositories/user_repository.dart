@@ -5,20 +5,24 @@ import 'package:dental_marketplace_models/schema.dart' show db, $AppSchemaODM;
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firestore_odm/firestore_odm.dart';
+import 'package:flutter/widgets.dart';
 
 class UserRepository {
   final _auth = FirebaseAuth.instance;
 
-  auth.User? get currentUser => _auth.currentUser;
+  u.FirebaseUser? get currentUser =>
+      _auth.currentUser == null ? null : u.FirebaseUser(_auth.currentUser!);
 
-  Stream<auth.User?> authStateChanges() => _auth.authStateChanges();
+  Stream<u.FirebaseUser?> authStateChanges() => _auth
+      .authStateChanges()
+      .asyncMap((raw) => raw == null ? null : u.FirebaseUser(raw));
 
   Stream<u.User?> streamUserById(String id) {
     return db.users(id).stream;
   }
 
-  Stream<u.User?> streamUser(auth.User user) {
-    return streamUserById(user.uid);
+  Stream<u.User?> streamUser(u.FirebaseUser user) {
+    return streamUserById(user.raw.uid);
   }
 
   Stream<List<u.User>?> streamDentists() {
@@ -43,32 +47,37 @@ class UserRepository {
   }
 
   Future<u.User?> fetchUser(
-    auth.User user, {
+    u.FirebaseUser user, {
     String? name,
     UserRole? role,
   }) async {
-    u.User? userDoc = await db.users(user.uid).get();
+    u.User? dbUser = await db.users(user.raw.uid).get();
 
-    if (userDoc == null) {
-      await db.users.insert(
-        u.User(
-          id: user.uid,
-          createdAt: FirestoreODM.serverTimestamp,
-          updatedAt: FirestoreODM.serverTimestamp,
-          name: name ?? user.displayName ?? "Anonymous user",
-          email: user.email ?? '',
-          role: role ?? UserRole.dentist,
-          profile: Profile(name: name ?? user.displayName ?? "Anonymous user"),
+    if (dbUser == null) {
+      await db.users.insert(u.User(
+        id: user.raw.uid,
+        createdAt: FirestoreODM.serverTimestamp,
+        updatedAt: FirestoreODM.serverTimestamp,
+        name: name ?? user.raw.displayName ?? "Anonymous user",
+        email: user.raw.email ?? '',
+        role: role ?? UserRole.dentist,
+        profile: Profile(
+          name: name ?? user.raw.displayName ?? "Anonymous user",
         ),
-      );
+        lastLogin: FirestoreODM.serverTimestamp,
+      ));
+    } else {
+      await db
+          .users(user.raw.uid)
+          .patch(($) => [$.lastLogin.serverTimestamp()]);
     }
 
     await Future.delayed(Duration(seconds: 3));
 
     // Fetch the document
-    userDoc = await db.users(user.uid).get();
+    dbUser = await db.users(user.raw.uid).get();
 
-    return userDoc;
+    return dbUser;
   }
 
   Future<void> updateUser({
@@ -90,11 +99,7 @@ class UserRepository {
     );
 
     if (cred.user != null) {
-      await fetchUser(cred.user!);
-      await Future.delayed(Duration(seconds: 3));
-      await db
-          .users(cred.user!.uid)
-          .patch(($) => [$.lastLogin.serverTimestamp()]);
+      await fetchUser(u.FirebaseUser(cred.user!));
     }
 
     return cred;

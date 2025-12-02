@@ -3,7 +3,7 @@ import 'package:dental_marketplace_models/models/material.dart';
 import 'package:dental_marketplace_models/models/request.dart';
 import 'package:dental_marketplace_models/repositories/request_repository.dart';
 import 'package:dental_marketplace_mvp/providers/user_providers.dart';
-import 'package:fast_immutable_collections/fast_immutable_collections.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'request_providers.g.dart';
@@ -71,10 +71,7 @@ Stream<Map<LabworkStatus, List<LabworkRequest>>> groupedLabworkRequests(
     data: (user) {
       if (user == null) return const Stream.empty();
 
-      return repo.streamGroupedLabworkRequestsForRecipient(
-        user.id,
-        statuses,
-      );
+      return repo.streamGroupedLabworkRequestsForRecipient(user.id, statuses);
     },
     loading: () => const Stream.empty(),
     error: (_, _) => const Stream.empty(),
@@ -184,10 +181,7 @@ Stream<Map<MaterialsStatus, List<MaterialsRequest>>> groupedMaterialsRequests(
     data: (user) {
       if (user == null) return const Stream.empty();
 
-      return repo.streamGroupedMaterialsRequestsForRecipient(
-        user.id,
-        statuses,
-      );
+      return repo.streamGroupedMaterialsRequestsForRecipient(user.id, statuses);
     },
     loading: () => const Stream.empty(),
     error: (_, _) => const Stream.empty(),
@@ -206,17 +200,18 @@ class MaterialsRequestController extends _$MaterialsRequestController {
   Future<String> requestMaterials({
     required String senderId,
     required double maxDistanceKm,
-    required List<Material> materials,
+    required List<MaterialOrder> materials,
+    required LatLng destination,
     String? note,
     int? pickupEtaHours,
   }) async {
-    final IList<Material> iMaterials = materials.lock;
     return await _repo.requestMaterials(
       senderId: senderId,
       maxDistanceKm: maxDistanceKm,
-      materials: iMaterials,
+      materials: materials,
       note: note,
       pickupEtaHours: pickupEtaHours,
+      destination: destination,
     );
   }
 

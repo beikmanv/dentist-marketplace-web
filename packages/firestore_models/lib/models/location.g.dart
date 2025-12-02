@@ -6,12 +6,12 @@ part of 'location.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_Location _$LocationFromJson(Map<String, dynamic> json) => _Location(
+Location _$LocationFromJson(Map<String, dynamic> json) => Location(
   lat: (json['lat'] as num).toDouble(),
   lng: (json['lng'] as num).toDouble(),
 );
 
-Map<String, dynamic> _$LocationToJson(_Location instance) => <String, dynamic>{
+Map<String, dynamic> _$LocationToJson(Location instance) => <String, dynamic>{
   'lat': instance.lat,
   'lng': instance.lng,
 };

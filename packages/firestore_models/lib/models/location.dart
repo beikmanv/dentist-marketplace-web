@@ -7,11 +7,17 @@ part 'location.g.dart';
 
 @freezed
 @firestoreOdm
-abstract class Location with _$Location {
-  const factory Location({
-    required double lat,
-    required double lng,
-  }) = _Location;
+@JsonSerializable(explicitToJson: true)
+class Location with _$Location {
+  const Location({
+    required this.lat,
+    required this.lng,
+  });
+
+  @override
+  final double lat;
+  @override
+  final double lng;
 
   factory Location.fromLatLng(LatLng value) =>
       Location(lat: value.latitude, lng: value.longitude);
@@ -20,4 +26,11 @@ abstract class Location with _$Location {
 
   factory Location.fromJson(Map<String, dynamic> json) =>
       _$LocationFromJson(json);
+
+  Map<String, Object?> toJson() => _$LocationToJson(this);
 }
+
+Map<String, Object?>? locationToJson(Location? loc) => loc?.toJson();
+
+Location locationFromJson(Map<String, dynamic> json) =>
+    Location.fromJson(json);

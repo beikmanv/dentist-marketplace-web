@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Profile {
 
- String get name; String get about; Location get location; double get averageRating;
+ String get name; String get about;@JsonKey(toJson: locationToJson, fromJson: locationFromJson) Location get location; double get averageRating;
 /// Create a copy of Profile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $ProfileCopyWith<$Res>  {
   factory $ProfileCopyWith(Profile value, $Res Function(Profile) _then) = _$ProfileCopyWithImpl;
 @useResult
 $Res call({
- String name, String about, Location location, double averageRating
+ String name, String about,@JsonKey(toJson: locationToJson, fromJson: locationFromJson) Location location, double averageRating
 });
 
 
@@ -165,7 +165,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String about,  Location location,  double averageRating)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String about, @JsonKey(toJson: locationToJson, fromJson: locationFromJson)  Location location,  double averageRating)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
 return $default(_that.name,_that.about,_that.location,_that.averageRating);case _:
@@ -186,7 +186,7 @@ return $default(_that.name,_that.about,_that.location,_that.averageRating);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String about,  Location location,  double averageRating)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String about, @JsonKey(toJson: locationToJson, fromJson: locationFromJson)  Location location,  double averageRating)  $default,) {final _that = this;
 switch (_that) {
 case _Profile():
 return $default(_that.name,_that.about,_that.location,_that.averageRating);case _:
@@ -206,7 +206,7 @@ return $default(_that.name,_that.about,_that.location,_that.averageRating);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String about,  Location location,  double averageRating)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String about, @JsonKey(toJson: locationToJson, fromJson: locationFromJson)  Location location,  double averageRating)?  $default,) {final _that = this;
 switch (_that) {
 case _Profile() when $default != null:
 return $default(_that.name,_that.about,_that.location,_that.averageRating);case _:
@@ -221,12 +221,12 @@ return $default(_that.name,_that.about,_that.location,_that.averageRating);case 
 @JsonSerializable()
 
 class _Profile implements Profile {
-  const _Profile({required this.name, this.about = '', this.location = istanbul, this.averageRating = 0.0});
+  const _Profile({this.name = '', this.about = '', @JsonKey(toJson: locationToJson, fromJson: locationFromJson) this.location = const Location(lat: 41.0082, lng: 28.978), this.averageRating = 0.0});
   factory _Profile.fromJson(Map<String, dynamic> json) => _$ProfileFromJson(json);
 
-@override final  String name;
+@override@JsonKey() final  String name;
 @override@JsonKey() final  String about;
-@override@JsonKey() final  Location location;
+@override@JsonKey(toJson: locationToJson, fromJson: locationFromJson) final  Location location;
 @override@JsonKey() final  double averageRating;
 
 /// Create a copy of Profile
@@ -262,7 +262,7 @@ abstract mixin class _$ProfileCopyWith<$Res> implements $ProfileCopyWith<$Res> {
   factory _$ProfileCopyWith(_Profile value, $Res Function(_Profile) _then) = __$ProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String about, Location location, double averageRating
+ String name, String about,@JsonKey(toJson: locationToJson, fromJson: locationFromJson) Location location, double averageRating
 });
 
 

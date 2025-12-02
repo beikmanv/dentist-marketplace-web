@@ -220,15 +220,23 @@
   "auth": {
     "title": "Sign In",
     "welcome": "Welcome",
-    "google": { "signIn": "Sign in with Google" },
+    "google": { "signIn": "Sign in with Google", "signingIn": "Signing in" },
     "tabs": {
       "signIn": "Sign in",
       "register": "Register"
     },
+    "errors": {
+      "passwordsDontMatch": "Unable to confirm password"
+    },
+    "createAccount": "Create account",
+    "name": "Name",
+    "role": "Role",
     "email": "Email",
     "password": "Password",
+    "confirmPassword": "Confirm password",
     "signIn": "Sign in",
-    "forgot": "Forgot password?"
+    "forgot": "Forgot password?",
+    "redirecting": "Redirecting"
   },
 
   "role": {

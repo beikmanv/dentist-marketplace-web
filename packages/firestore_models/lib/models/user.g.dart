@@ -11,9 +11,13 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   name: json['name'] as String,
   email: json['email'] as String,
   role: $enumDecode(_$UserRoleEnumMap, json['role']),
-  createdAt: DateTime.parse(json['createdAt'] as String),
-  updatedAt: DateTime.parse(json['updatedAt'] as String),
-  profile: Profile.fromJson(json['profile'] as Map<String, dynamic>),
+  profile: _profileFromJson(json['profile'] as Map<String, dynamic>),
+  createdAt: json['createdAt'] == null
+      ? null
+      : DateTime.parse(json['createdAt'] as String),
+  updatedAt: json['updatedAt'] == null
+      ? null
+      : DateTime.parse(json['updatedAt'] as String),
   lastLogin: json['lastLogin'] == null
       ? null
       : DateTime.parse(json['lastLogin'] as String),
@@ -24,9 +28,9 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'name': instance.name,
   'email': instance.email,
   'role': _$UserRoleEnumMap[instance.role]!,
-  'createdAt': instance.createdAt.toIso8601String(),
-  'updatedAt': instance.updatedAt.toIso8601String(),
-  'profile': instance.profile,
+  'profile': _profileToJson(instance.profile),
+  'createdAt': instance.createdAt?.toIso8601String(),
+  'updatedAt': instance.updatedAt?.toIso8601String(),
   'lastLogin': instance.lastLogin?.toIso8601String(),
 };
 
@@ -76,20 +80,20 @@ class UserPatchBuilder<$$T extends User?>
             as String),
   );
 
-  /// Update createdAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> createdAt = DateTimeFieldUpdate(
-    field: path.append('createdAt'),
-  );
-
-  /// Update updatedAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> updatedAt = DateTimeFieldUpdate(
-    field: path.append('updatedAt'),
-  );
-
   /// Update profile field `Profile`
   late final ProfilePatchBuilder<Profile> profile = ProfilePatchBuilder(
     field: path.append('profile'),
     toJson: (value) => (value.toJson() as Map<String, dynamic>),
+  );
+
+  /// Update createdAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> createdAt = DateTimeFieldUpdate(
+    field: path.append('createdAt'),
+  );
+
+  /// Update updatedAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> updatedAt = DateTimeFieldUpdate(
+    field: path.append('updatedAt'),
   );
 
   /// Update lastLogin field `DateTime?`
@@ -135,24 +139,26 @@ class UserFilterBuilder extends FilterBuilderNode {
                 as String),
       );
 
-  /// Filter by createdAt
-  late final ComparableFilterField<DateTime> createdAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('createdAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
-      );
-
-  /// Filter by updatedAt
-  late final ComparableFilterField<DateTime> updatedAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('updatedAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
-      );
-
   /// Filter by profile
   late final ProfileFilterBuilder profile = ProfileFilterBuilder(
     field: path.append('profile'),
   );
+
+  /// Filter by createdAt
+  late final ComparableFilterField<DateTime?> createdAt =
+      ComparableFilterField<DateTime?>(
+        field: path.append('createdAt'),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
+      );
+
+  /// Filter by updatedAt
+  late final ComparableFilterField<DateTime?> updatedAt =
+      ComparableFilterField<DateTime?>(
+        field: path.append('updatedAt'),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
+      );
 
   /// Filter by lastLogin
   late final ComparableFilterField<DateTime?> lastLogin =
@@ -199,21 +205,21 @@ class UserOrderByBuilder extends OrderByFieldNode {
     defaultValue: UserRole.dentist,
   );
 
+  /// Access nested profile for ordering
+  late final ProfileOrderByBuilder profile = ProfileOrderByBuilder(
+    field: path.append('profile'),
+    context: $context,
+  );
+
   /// Access nested createdAt for ordering
-  late final OrderByField<DateTime> createdAt = OrderByField<DateTime>(
+  late final OrderByField<DateTime?> createdAt = OrderByField<DateTime?>(
     field: path.append('createdAt'),
     context: $context,
   );
 
   /// Access nested updatedAt for ordering
-  late final OrderByField<DateTime> updatedAt = OrderByField<DateTime>(
+  late final OrderByField<DateTime?> updatedAt = OrderByField<DateTime?>(
     field: path.append('updatedAt'),
-    context: $context,
-  );
-
-  /// Access nested profile for ordering
-  late final ProfileOrderByBuilder profile = ProfileOrderByBuilder(
-    field: path.append('profile'),
     context: $context,
   );
 

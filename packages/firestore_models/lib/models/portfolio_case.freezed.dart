@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$PortfolioCase {
 
-@DocumentIdField() String get id; String get name; int get subunitPrice; String get currency; DateTime get createdAt; DateTime get updatedAt;
+@DocumentIdField() String get id; String get name; int get subunitPrice; String get currency; DateTime? get createdAt; DateTime? get updatedAt;
 /// Create a copy of PortfolioCase
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $PortfolioCaseCopyWith<$Res>  {
   factory $PortfolioCaseCopyWith(PortfolioCase value, $Res Function(PortfolioCase) _then) = _$PortfolioCaseCopyWithImpl;
 @useResult
 $Res call({
-@DocumentIdField() String id, String name, int subunitPrice, String currency, DateTime createdAt, DateTime updatedAt
+@DocumentIdField() String id, String name, int subunitPrice, String currency, DateTime? createdAt, DateTime? updatedAt
 });
 
 
@@ -65,15 +65,15 @@ class _$PortfolioCaseCopyWithImpl<$Res>
 
 /// Create a copy of PortfolioCase
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? subunitPrice = null,Object? currency = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? subunitPrice = null,Object? currency = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,subunitPrice: null == subunitPrice ? _self.subunitPrice : subunitPrice // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  int subunitPrice,  String currency,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  int subunitPrice,  String currency,  DateTime? createdAt,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PortfolioCase() when $default != null:
 return $default(_that.id,_that.name,_that.subunitPrice,_that.currency,_that.createdAt,_that.updatedAt);case _:
@@ -179,7 +179,7 @@ return $default(_that.id,_that.name,_that.subunitPrice,_that.currency,_that.crea
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  int subunitPrice,  String currency,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String name,  int subunitPrice,  String currency,  DateTime? createdAt,  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _PortfolioCase():
 return $default(_that.id,_that.name,_that.subunitPrice,_that.currency,_that.createdAt,_that.updatedAt);case _:
@@ -199,7 +199,7 @@ return $default(_that.id,_that.name,_that.subunitPrice,_that.currency,_that.crea
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String name,  int subunitPrice,  String currency,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String name,  int subunitPrice,  String currency,  DateTime? createdAt,  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _PortfolioCase() when $default != null:
 return $default(_that.id,_that.name,_that.subunitPrice,_that.currency,_that.createdAt,_that.updatedAt);case _:
@@ -214,15 +214,15 @@ return $default(_that.id,_that.name,_that.subunitPrice,_that.currency,_that.crea
 @JsonSerializable()
 
 class _PortfolioCase implements PortfolioCase {
-  const _PortfolioCase({@DocumentIdField() required this.id, required this.name, required this.subunitPrice, this.currency = "usd", required this.createdAt, required this.updatedAt});
+  const _PortfolioCase({@DocumentIdField() required this.id, required this.name, required this.subunitPrice, required this.currency, this.createdAt, this.updatedAt});
   factory _PortfolioCase.fromJson(Map<String, dynamic> json) => _$PortfolioCaseFromJson(json);
 
 @override@DocumentIdField() final  String id;
 @override final  String name;
 @override final  int subunitPrice;
-@override@JsonKey() final  String currency;
-@override final  DateTime createdAt;
-@override final  DateTime updatedAt;
+@override final  String currency;
+@override final  DateTime? createdAt;
+@override final  DateTime? updatedAt;
 
 /// Create a copy of PortfolioCase
 /// with the given fields replaced by the non-null parameter values.
@@ -257,7 +257,7 @@ abstract mixin class _$PortfolioCaseCopyWith<$Res> implements $PortfolioCaseCopy
   factory _$PortfolioCaseCopyWith(_PortfolioCase value, $Res Function(_PortfolioCase) _then) = __$PortfolioCaseCopyWithImpl;
 @override @useResult
 $Res call({
-@DocumentIdField() String id, String name, int subunitPrice, String currency, DateTime createdAt, DateTime updatedAt
+@DocumentIdField() String id, String name, int subunitPrice, String currency, DateTime? createdAt, DateTime? updatedAt
 });
 
 
@@ -274,15 +274,15 @@ class __$PortfolioCaseCopyWithImpl<$Res>
 
 /// Create a copy of PortfolioCase
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? subunitPrice = null,Object? currency = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? subunitPrice = null,Object? currency = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
   return _then(_PortfolioCase(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,subunitPrice: null == subunitPrice ? _self.subunitPrice : subunitPrice // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

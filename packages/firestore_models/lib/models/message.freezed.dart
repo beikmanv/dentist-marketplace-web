@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Message {
 
-@DocumentIdField() String get id; String get requestId; String get senderId; DateTime get createdAt; DateTime get updatedAt; MessageStatus get status; String get text; String? get replyToId;
+@DocumentIdField() String get id; String get requestId; String get senderId; MessageStatus get status; String get text; DateTime? get createdAt; DateTime? get updatedAt; String? get replyToId;
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $MessageCopyWith<Message> get copyWith => _$MessageCopyWithImpl<Message>(this as
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Message&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.text, text) || other.text == text)&&(identical(other.replyToId, replyToId) || other.replyToId == replyToId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Message&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.status, status) || other.status == status)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.replyToId, replyToId) || other.replyToId == replyToId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,requestId,senderId,createdAt,updatedAt,status,text,replyToId);
+int get hashCode => Object.hash(runtimeType,id,requestId,senderId,status,text,createdAt,updatedAt,replyToId);
 
 @override
 String toString() {
-  return 'Message(id: $id, requestId: $requestId, senderId: $senderId, createdAt: $createdAt, updatedAt: $updatedAt, status: $status, text: $text, replyToId: $replyToId)';
+  return 'Message(id: $id, requestId: $requestId, senderId: $senderId, status: $status, text: $text, createdAt: $createdAt, updatedAt: $updatedAt, replyToId: $replyToId)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $MessageCopyWith<$Res>  {
   factory $MessageCopyWith(Message value, $Res Function(Message) _then) = _$MessageCopyWithImpl;
 @useResult
 $Res call({
-@DocumentIdField() String id, String requestId, String senderId, DateTime createdAt, DateTime updatedAt, MessageStatus status, String text, String? replyToId
+@DocumentIdField() String id, String requestId, String senderId, MessageStatus status, String text, DateTime? createdAt, DateTime? updatedAt, String? replyToId
 });
 
 
@@ -65,16 +65,16 @@ class _$MessageCopyWithImpl<$Res>
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? createdAt = null,Object? updatedAt = null,Object? status = null,Object? text = null,Object? replyToId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? status = null,Object? text = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? replyToId = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MessageStatus,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,replyToId: freezed == replyToId ? _self.replyToId : replyToId // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,replyToId: freezed == replyToId ? _self.replyToId : replyToId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -160,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  DateTime createdAt,  DateTime updatedAt,  MessageStatus status,  String text,  String? replyToId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  MessageStatus status,  String text,  DateTime? createdAt,  DateTime? updatedAt,  String? replyToId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Message() when $default != null:
-return $default(_that.id,_that.requestId,_that.senderId,_that.createdAt,_that.updatedAt,_that.status,_that.text,_that.replyToId);case _:
+return $default(_that.id,_that.requestId,_that.senderId,_that.status,_that.text,_that.createdAt,_that.updatedAt,_that.replyToId);case _:
   return orElse();
 
 }
@@ -181,10 +181,10 @@ return $default(_that.id,_that.requestId,_that.senderId,_that.createdAt,_that.up
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  DateTime createdAt,  DateTime updatedAt,  MessageStatus status,  String text,  String? replyToId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  MessageStatus status,  String text,  DateTime? createdAt,  DateTime? updatedAt,  String? replyToId)  $default,) {final _that = this;
 switch (_that) {
 case _Message():
-return $default(_that.id,_that.requestId,_that.senderId,_that.createdAt,_that.updatedAt,_that.status,_that.text,_that.replyToId);case _:
+return $default(_that.id,_that.requestId,_that.senderId,_that.status,_that.text,_that.createdAt,_that.updatedAt,_that.replyToId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -201,10 +201,10 @@ return $default(_that.id,_that.requestId,_that.senderId,_that.createdAt,_that.up
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String requestId,  String senderId,  DateTime createdAt,  DateTime updatedAt,  MessageStatus status,  String text,  String? replyToId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String requestId,  String senderId,  MessageStatus status,  String text,  DateTime? createdAt,  DateTime? updatedAt,  String? replyToId)?  $default,) {final _that = this;
 switch (_that) {
 case _Message() when $default != null:
-return $default(_that.id,_that.requestId,_that.senderId,_that.createdAt,_that.updatedAt,_that.status,_that.text,_that.replyToId);case _:
+return $default(_that.id,_that.requestId,_that.senderId,_that.status,_that.text,_that.createdAt,_that.updatedAt,_that.replyToId);case _:
   return null;
 
 }
@@ -216,16 +216,16 @@ return $default(_that.id,_that.requestId,_that.senderId,_that.createdAt,_that.up
 @JsonSerializable()
 
 class _Message implements Message {
-  const _Message({@DocumentIdField() required this.id, required this.requestId, required this.senderId, required this.createdAt, required this.updatedAt, required this.status, required this.text, this.replyToId});
+  const _Message({@DocumentIdField() required this.id, required this.requestId, required this.senderId, required this.status, required this.text, this.createdAt, this.updatedAt, this.replyToId});
   factory _Message.fromJson(Map<String, dynamic> json) => _$MessageFromJson(json);
 
 @override@DocumentIdField() final  String id;
 @override final  String requestId;
 @override final  String senderId;
-@override final  DateTime createdAt;
-@override final  DateTime updatedAt;
 @override final  MessageStatus status;
 @override final  String text;
+@override final  DateTime? createdAt;
+@override final  DateTime? updatedAt;
 @override final  String? replyToId;
 
 /// Create a copy of Message
@@ -241,16 +241,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Message&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.text, text) || other.text == text)&&(identical(other.replyToId, replyToId) || other.replyToId == replyToId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Message&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.status, status) || other.status == status)&&(identical(other.text, text) || other.text == text)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.replyToId, replyToId) || other.replyToId == replyToId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,requestId,senderId,createdAt,updatedAt,status,text,replyToId);
+int get hashCode => Object.hash(runtimeType,id,requestId,senderId,status,text,createdAt,updatedAt,replyToId);
 
 @override
 String toString() {
-  return 'Message(id: $id, requestId: $requestId, senderId: $senderId, createdAt: $createdAt, updatedAt: $updatedAt, status: $status, text: $text, replyToId: $replyToId)';
+  return 'Message(id: $id, requestId: $requestId, senderId: $senderId, status: $status, text: $text, createdAt: $createdAt, updatedAt: $updatedAt, replyToId: $replyToId)';
 }
 
 
@@ -261,7 +261,7 @@ abstract mixin class _$MessageCopyWith<$Res> implements $MessageCopyWith<$Res> {
   factory _$MessageCopyWith(_Message value, $Res Function(_Message) _then) = __$MessageCopyWithImpl;
 @override @useResult
 $Res call({
-@DocumentIdField() String id, String requestId, String senderId, DateTime createdAt, DateTime updatedAt, MessageStatus status, String text, String? replyToId
+@DocumentIdField() String id, String requestId, String senderId, MessageStatus status, String text, DateTime? createdAt, DateTime? updatedAt, String? replyToId
 });
 
 
@@ -278,16 +278,16 @@ class __$MessageCopyWithImpl<$Res>
 
 /// Create a copy of Message
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? createdAt = null,Object? updatedAt = null,Object? status = null,Object? text = null,Object? replyToId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? status = null,Object? text = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? replyToId = freezed,}) {
   return _then(_Message(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
-as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MessageStatus,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String,replyToId: freezed == replyToId ? _self.replyToId : replyToId // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,replyToId: freezed == replyToId ? _self.replyToId : replyToId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

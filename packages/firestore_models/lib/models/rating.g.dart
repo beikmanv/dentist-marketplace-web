@@ -12,9 +12,13 @@ _Rating _$RatingFromJson(Map<String, dynamic> json) => _Rating(
   recipientId: json['recipientId'] as String,
   authorId: json['authorId'] as String,
   score: (json['score'] as num).toInt(),
-  createdAt: DateTime.parse(json['createdAt'] as String),
-  updatedAt: DateTime.parse(json['updatedAt'] as String),
   idemKey: json['idemKey'] as String,
+  createdAt: json['createdAt'] == null
+      ? null
+      : DateTime.parse(json['createdAt'] as String),
+  updatedAt: json['updatedAt'] == null
+      ? null
+      : DateTime.parse(json['updatedAt'] as String),
   text: json['text'] as String?,
 );
 
@@ -24,9 +28,9 @@ Map<String, dynamic> _$RatingToJson(_Rating instance) => <String, dynamic>{
   'recipientId': instance.recipientId,
   'authorId': instance.authorId,
   'score': instance.score,
-  'createdAt': instance.createdAt.toIso8601String(),
-  'updatedAt': instance.updatedAt.toIso8601String(),
   'idemKey': instance.idemKey,
+  'createdAt': instance.createdAt?.toIso8601String(),
+  'updatedAt': instance.updatedAt?.toIso8601String(),
   'text': instance.text,
 };
 
@@ -69,20 +73,20 @@ class RatingPatchBuilder<$$T extends Rating?>
     field: path.append('score'),
   );
 
-  /// Update createdAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> createdAt = DateTimeFieldUpdate(
-    field: path.append('createdAt'),
-  );
-
-  /// Update updatedAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> updatedAt = DateTimeFieldUpdate(
-    field: path.append('updatedAt'),
-  );
-
   /// Update idemKey field `String`
   late final PatchBuilder<String, String> idemKey = PatchBuilder(
     field: path.append('idemKey'),
     toJson: (value) => (value as String),
+  );
+
+  /// Update createdAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> createdAt = DateTimeFieldUpdate(
+    field: path.append('createdAt'),
+  );
+
+  /// Update updatedAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> updatedAt = DateTimeFieldUpdate(
+    field: path.append('updatedAt'),
   );
 
   /// Update text field `String?`
@@ -130,25 +134,27 @@ class RatingFilterBuilder extends FilterBuilderNode {
     toJson: (value) => (value as int),
   );
 
-  /// Filter by createdAt
-  late final ComparableFilterField<DateTime> createdAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('createdAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
-      );
-
-  /// Filter by updatedAt
-  late final ComparableFilterField<DateTime> updatedAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('updatedAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
-      );
-
   /// Filter by idemKey
   late final ComparableFilterField<String> idemKey =
       ComparableFilterField<String>(
         field: path.append('idemKey'),
         toJson: (value) => (value as String),
+      );
+
+  /// Filter by createdAt
+  late final ComparableFilterField<DateTime?> createdAt =
+      ComparableFilterField<DateTime?>(
+        field: path.append('createdAt'),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
+      );
+
+  /// Filter by updatedAt
+  late final ComparableFilterField<DateTime?> updatedAt =
+      ComparableFilterField<DateTime?>(
+        field: path.append('updatedAt'),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
       );
 
   /// Filter by text
@@ -201,21 +207,21 @@ class RatingOrderByBuilder extends OrderByFieldNode {
     context: $context,
   );
 
+  /// Access nested idemKey for ordering
+  late final OrderByField<String> idemKey = OrderByField<String>(
+    field: path.append('idemKey'),
+    context: $context,
+  );
+
   /// Access nested createdAt for ordering
-  late final OrderByField<DateTime> createdAt = OrderByField<DateTime>(
+  late final OrderByField<DateTime?> createdAt = OrderByField<DateTime?>(
     field: path.append('createdAt'),
     context: $context,
   );
 
   /// Access nested updatedAt for ordering
-  late final OrderByField<DateTime> updatedAt = OrderByField<DateTime>(
+  late final OrderByField<DateTime?> updatedAt = OrderByField<DateTime?>(
     field: path.append('updatedAt'),
-    context: $context,
-  );
-
-  /// Access nested idemKey for ordering
-  late final OrderByField<String> idemKey = OrderByField<String>(
-    field: path.append('idemKey'),
     context: $context,
   );
 

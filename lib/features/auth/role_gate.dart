@@ -30,9 +30,12 @@ class _UnauthRoleGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      context.pushReplacement('/auth');
+    });
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('role.selectTitle'.tr()),
         actions: appActions(
           context,
           ref,
@@ -61,6 +64,11 @@ class _AuthRoleGate extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      context.pushReplacement('/${u.role.name}/home');
+    });
+
+
     return Scaffold(
       appBar: AppBar(
         title: Text('role.selectTitle'.tr()),
@@ -94,7 +102,7 @@ class _AuthRoleGate extends ConsumerWidget {
 class SelectorSheetChild extends ConsumerWidget {
   const SelectorSheetChild({super.key});
 
-    @override
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AuthDependentBuilder(
       onAuthenticated: (u) => _AuthSelectorSheetChild(),
@@ -181,9 +189,7 @@ Future<void> showRoleSelectorSheet(BuildContext context, WidgetRef ref) async {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
     ),
-    builder: (_) => SafeArea(
-      child: SelectorSheetChild(),
-    ),
+    builder: (_) => SafeArea(child: SelectorSheetChild()),
   );
 }
 

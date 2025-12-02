@@ -1,25 +1,21 @@
 import 'package:dental_marketplace_models/models/message.dart';
 import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_models/repositories/message_repository.dart';
-import 'package:dental_marketplace_mvp/providers/user_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'chat_providers.g.dart';
 
 @riverpod
-MessageRepository messageRepository(Ref ref) =>
-    MessageRepository();
+MessageRepository messageRepository(Ref ref) => MessageRepository();
 
 @Riverpod(dependencies: [messageRepository])
-Stream<Message?> messageById(Ref ref, String id) {
+Stream<List<Message>?> messagesForRequest(
+  Ref ref,
+  String requestId,
+  RequestKind requestKind,
+) {
   final repo = ref.watch(messageRepositoryProvider);
-  return repo.streamMessageById(id);
-}
-
-@Riverpod(dependencies: [messageRepository])
-Stream<List<Message>?> messageForMaterialsRequest(Ref ref, String requestId) {
-  final repo = ref.watch(messageRepositoryProvider);
-  return repo.streamMessagesForRequest(requestId);
+  return repo.streamMessagesForRequest(requestId, requestKind);
 }
 
 @riverpod
@@ -31,19 +27,41 @@ class MessageController extends _$MessageController {
     _repo = ref.watch(messageRepositoryProvider);
   }
 
-Future<Message> sendMessage({
+  Future<Message> sendMessage({
     required String senderId,
+    required String recipientId,
     required String requestId,
+    required RequestKind requestKind,
     required String text,
     String? replyToId,
-  }) async => await _repo.sendMessage(senderId: senderId, requestId: requestId, text: text, replyToId: replyToId);
+  }) async => await _repo.sendMessage(
+    senderId: senderId,
+    recipientId: recipientId,
+    requestId: requestId,
+    requestKind: requestKind,
+    text: text,
+    replyToId: replyToId,
+  );
 
-  Future<void> deleteMessage(String id) async =>
-      await _repo.deleteMessage(id);
+  Future<void> deleteMessage({
+    required String id,
+    required String requestId,
+    required RequestKind requestKind,
+  }) async => await _repo.deleteMessage(
+    id: id,
+    requestId: requestId,
+    requestKind: requestKind,
+  );
 
   Future<void> updateMessage({
     required String id,
+    required String requestId,
+    required RequestKind requestKind,
     required MessageStatus status,
-    String? requestId
-  }) async => await _repo.updateMessage(id: id, status: status);
+  }) async => await _repo.updateMessage(
+    id: id,
+    status: status,
+    requestId: requestId,
+    requestKind: requestKind,
+  );
 }

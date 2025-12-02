@@ -7,29 +7,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'bid_providers.g.dart';
 
 @riverpod
-BidRepository bidRepository(Ref ref) =>
-    BidRepository();
+BidRepository bidRepository(Ref ref) => BidRepository();
 
 @Riverpod(dependencies: [bidRepository])
-Stream<Bid?> bidById(Ref ref, String id) {
+Stream<Bid?> bidById(Ref ref, String id, String requestId) {
   final repo = ref.watch(bidRepositoryProvider);
-  return repo.streamBidById(id);
-}
-
-@Riverpod(dependencies: [bidRepository, currentUser])
-Stream<List<Bid>?> sentBids(Ref ref) {
-  final repo = ref.watch(bidRepositoryProvider);
-  final currentUserAsync = ref.watch(currentUserProvider);
-
-  return currentUserAsync.when(
-    data: (user) {
-      if (user == null) return const Stream.empty();
-
-      return repo.streamBidsFromSender(user.id);
-    },
-    loading: () => const Stream.empty(),
-    error: (_, _) => const Stream.empty(),
-  );
+  return repo.streamBidById(id, requestId);
 }
 
 @Riverpod(dependencies: [bidRepository])
@@ -60,16 +43,21 @@ class BidController extends _$BidController {
     subunitPrice: subunitPrice,
     currency: currency.toLowerCase(),
     note: note,
-    pickupEtaHours: pickupEtaHours
+    pickupEtaHours: pickupEtaHours,
   );
 
-  Future<void> deleteBid(String id) async =>
-      await _repo.deleteBid(id);
+  Future<void> deleteBid(String id, String requestId) async =>
+      await _repo.deleteBid(id, requestId);
 
   Future<void> updateBid({
     required String id,
     required BidStatus status,
+    required String requestId,
     String? senderId,
-    String? requestId
-  }) async => await _repo.updateBid(id: id, status: status, senderId: senderId, requestId: requestId);
+  }) async => await _repo.updateBid(
+    id: id,
+    status: status,
+    senderId: senderId,
+    requestId: requestId,
+  );
 }

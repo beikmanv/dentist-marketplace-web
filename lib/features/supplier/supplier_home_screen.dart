@@ -37,12 +37,13 @@ class SupplierHomeScreen extends ConsumerWidget {
             onTap: () => context.push('/requests?mine=1'),
           ),
           const SizedBox(height: 12),
-          _Tile(
-            icon: Icons.storefront_outlined,
-            title: 'supplier.catalog.title'.tr(),
-            subtitle: 'supplier.catalog.subtitle'.tr(),
-            onTap: () {},
-          ),
+          // TODO: Custom supplies
+          // _Tile(
+          //   icon: Icons.storefront_outlined,
+          //   title: 'supplier.catalog.title'.tr(),
+          //   subtitle: 'supplier.catalog.subtitle'.tr(),
+          //   onTap: () {},
+          // ),
         ],
       ),
     );

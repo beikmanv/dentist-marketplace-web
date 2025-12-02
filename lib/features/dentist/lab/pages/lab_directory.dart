@@ -40,7 +40,7 @@ class LabDirectoryPage extends ConsumerWidget {
                 itemBuilder: (_, i) {
                   final lab = labs[i];
                   final subtitle =
-                      '★ ${lab.profile.averageRating.toStringAsFixed(2)}';
+                      '★ ${lab.profile.averageRating?.toStringAsFixed(2) ?? "0.00"}';
                   return Card(
                     child: ListTile(
                       leading: const Icon(Icons.science_outlined),

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Rating {
 
-@DocumentIdField() String get id; String get requestId; String get recipientId; String get authorId; int get score; DateTime get createdAt; DateTime get updatedAt; String get idemKey; String? get text;
+@DocumentIdField() String get id; String get requestId; String get recipientId; String get authorId; int get score; String get idemKey; DateTime? get createdAt; DateTime? get updatedAt; String? get text;
 /// Create a copy of Rating
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $RatingCopyWith<Rating> get copyWith => _$RatingCopyWithImpl<Rating>(this as Rat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Rating&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.score, score) || other.score == score)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.text, text) || other.text == text));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Rating&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.score, score) || other.score == score)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.text, text) || other.text == text));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,requestId,recipientId,authorId,score,createdAt,updatedAt,idemKey,text);
+int get hashCode => Object.hash(runtimeType,id,requestId,recipientId,authorId,score,idemKey,createdAt,updatedAt,text);
 
 @override
 String toString() {
-  return 'Rating(id: $id, requestId: $requestId, recipientId: $recipientId, authorId: $authorId, score: $score, createdAt: $createdAt, updatedAt: $updatedAt, idemKey: $idemKey, text: $text)';
+  return 'Rating(id: $id, requestId: $requestId, recipientId: $recipientId, authorId: $authorId, score: $score, idemKey: $idemKey, createdAt: $createdAt, updatedAt: $updatedAt, text: $text)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $RatingCopyWith<$Res>  {
   factory $RatingCopyWith(Rating value, $Res Function(Rating) _then) = _$RatingCopyWithImpl;
 @useResult
 $Res call({
-@DocumentIdField() String id, String requestId, String recipientId, String authorId, int score, DateTime createdAt, DateTime updatedAt, String idemKey, String? text
+@DocumentIdField() String id, String requestId, String recipientId, String authorId, int score, String idemKey, DateTime? createdAt, DateTime? updatedAt, String? text
 });
 
 
@@ -65,17 +65,17 @@ class _$RatingCopyWithImpl<$Res>
 
 /// Create a copy of Rating
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requestId = null,Object? recipientId = null,Object? authorId = null,Object? score = null,Object? createdAt = null,Object? updatedAt = null,Object? idemKey = null,Object? text = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requestId = null,Object? recipientId = null,Object? authorId = null,Object? score = null,Object? idemKey = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? text = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as String,recipientId: null == recipientId ? _self.recipientId : recipientId // ignore: cast_nullable_to_non_nullable
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
 as String,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
-as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
-as String,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as int,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -161,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String recipientId,  String authorId,  int score,  DateTime createdAt,  DateTime updatedAt,  String idemKey,  String? text)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String recipientId,  String authorId,  int score,  String idemKey,  DateTime? createdAt,  DateTime? updatedAt,  String? text)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Rating() when $default != null:
-return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.score,_that.createdAt,_that.updatedAt,_that.idemKey,_that.text);case _:
+return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.score,_that.idemKey,_that.createdAt,_that.updatedAt,_that.text);case _:
   return orElse();
 
 }
@@ -182,10 +182,10 @@ return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String recipientId,  String authorId,  int score,  DateTime createdAt,  DateTime updatedAt,  String idemKey,  String? text)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String recipientId,  String authorId,  int score,  String idemKey,  DateTime? createdAt,  DateTime? updatedAt,  String? text)  $default,) {final _that = this;
 switch (_that) {
 case _Rating():
-return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.score,_that.createdAt,_that.updatedAt,_that.idemKey,_that.text);case _:
+return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.score,_that.idemKey,_that.createdAt,_that.updatedAt,_that.text);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +202,10 @@ return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String requestId,  String recipientId,  String authorId,  int score,  DateTime createdAt,  DateTime updatedAt,  String idemKey,  String? text)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String requestId,  String recipientId,  String authorId,  int score,  String idemKey,  DateTime? createdAt,  DateTime? updatedAt,  String? text)?  $default,) {final _that = this;
 switch (_that) {
 case _Rating() when $default != null:
-return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.score,_that.createdAt,_that.updatedAt,_that.idemKey,_that.text);case _:
+return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.score,_that.idemKey,_that.createdAt,_that.updatedAt,_that.text);case _:
   return null;
 
 }
@@ -217,7 +217,7 @@ return $default(_that.id,_that.requestId,_that.recipientId,_that.authorId,_that.
 @JsonSerializable()
 
 class _Rating implements Rating {
-  const _Rating({@DocumentIdField() required this.id, required this.requestId, required this.recipientId, required this.authorId, required this.score, required this.createdAt, required this.updatedAt, required this.idemKey, this.text});
+  const _Rating({@DocumentIdField() required this.id, required this.requestId, required this.recipientId, required this.authorId, required this.score, required this.idemKey, this.createdAt, this.updatedAt, this.text});
   factory _Rating.fromJson(Map<String, dynamic> json) => _$RatingFromJson(json);
 
 @override@DocumentIdField() final  String id;
@@ -225,9 +225,9 @@ class _Rating implements Rating {
 @override final  String recipientId;
 @override final  String authorId;
 @override final  int score;
-@override final  DateTime createdAt;
-@override final  DateTime updatedAt;
 @override final  String idemKey;
+@override final  DateTime? createdAt;
+@override final  DateTime? updatedAt;
 @override final  String? text;
 
 /// Create a copy of Rating
@@ -243,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Rating&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.score, score) || other.score == score)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.text, text) || other.text == text));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Rating&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.recipientId, recipientId) || other.recipientId == recipientId)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.score, score) || other.score == score)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.text, text) || other.text == text));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,requestId,recipientId,authorId,score,createdAt,updatedAt,idemKey,text);
+int get hashCode => Object.hash(runtimeType,id,requestId,recipientId,authorId,score,idemKey,createdAt,updatedAt,text);
 
 @override
 String toString() {
-  return 'Rating(id: $id, requestId: $requestId, recipientId: $recipientId, authorId: $authorId, score: $score, createdAt: $createdAt, updatedAt: $updatedAt, idemKey: $idemKey, text: $text)';
+  return 'Rating(id: $id, requestId: $requestId, recipientId: $recipientId, authorId: $authorId, score: $score, idemKey: $idemKey, createdAt: $createdAt, updatedAt: $updatedAt, text: $text)';
 }
 
 
@@ -263,7 +263,7 @@ abstract mixin class _$RatingCopyWith<$Res> implements $RatingCopyWith<$Res> {
   factory _$RatingCopyWith(_Rating value, $Res Function(_Rating) _then) = __$RatingCopyWithImpl;
 @override @useResult
 $Res call({
-@DocumentIdField() String id, String requestId, String recipientId, String authorId, int score, DateTime createdAt, DateTime updatedAt, String idemKey, String? text
+@DocumentIdField() String id, String requestId, String recipientId, String authorId, int score, String idemKey, DateTime? createdAt, DateTime? updatedAt, String? text
 });
 
 
@@ -280,17 +280,17 @@ class __$RatingCopyWithImpl<$Res>
 
 /// Create a copy of Rating
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requestId = null,Object? recipientId = null,Object? authorId = null,Object? score = null,Object? createdAt = null,Object? updatedAt = null,Object? idemKey = null,Object? text = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requestId = null,Object? recipientId = null,Object? authorId = null,Object? score = null,Object? idemKey = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? text = freezed,}) {
   return _then(_Rating(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as String,recipientId: null == recipientId ? _self.recipientId : recipientId // ignore: cast_nullable_to_non_nullable
 as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
 as String,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
-as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
-as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
-as DateTime,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
-as String,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
+as int,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
+as String,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

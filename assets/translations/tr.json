@@ -219,15 +219,23 @@
   "auth": {
     "title": "Giriş Yap",
     "welcome": "Hoş Geldiniz",
-    "google": { "signIn": "Google ile giriş yap" },
+    "google": { "signIn": "Google ile giriş yap", "signingIn": "Oturum açma" },
     "tabs": {
       "signIn": "Giriş Yap",
       "register": "Kayıt Ol"
     },
+    "errors": {
+      "passwordsDontMatch": "Şifre onaylanamıyor"
+    },
+    "createAccount": "Hesap oluşturmak",
+    "name": "İsim",
+    "role": "Rol",
     "email": "E-posta",
     "password": "Şifre",
+    "confirmPassword": "Şifreyi onayla",
     "signIn": "Giriş Yap",
-    "forgot": "Şifremi unuttum"
+    "forgot": "Şifremi unuttum",
+    "redirecting": "Yönlendiriliyor"
   },
 
   "role": {

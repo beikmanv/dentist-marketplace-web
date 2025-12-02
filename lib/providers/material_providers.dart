@@ -1,51 +1,83 @@
 import 'package:dental_marketplace_models/models/material.dart';
 import 'package:dental_marketplace_models/repositories/material_repository.dart';
-import 'package:dental_marketplace_mvp/providers/user_providers.dart';
-import 'package:dental_marketplace_mvp/shared/catalog/data/catalog_models.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'material_providers.g.dart';
 
-final rawJson = rootBundle.loadString('assets/material_categories.json');
+@riverpod
+MaterialRepository materialRepository(Ref ref) => MaterialRepository();
+
+@Riverpod(dependencies: [materialRepository])
+Stream<List<Material>> materials(Ref ref) {
+  final repo = ref.watch(materialRepositoryProvider);
+  return repo.streamMaterials();
+}
+
+@Riverpod(dependencies: [materialRepository])
+Stream<Material?> materialById(Ref ref, String id) {
+  final repo = ref.watch(materialRepositoryProvider);
+  return repo.streamMaterialById(id);
+}
+
+@Riverpod(dependencies: [materialRepository])
+Stream<List<MaterialTree>> groupedMaterials(Ref ref) {
+  final repo = ref.watch(materialRepositoryProvider);
+  return repo.streamGroupedMaterials();
+}
 
 @riverpod
-Future<MaterialRepository> materialRepository(Ref ref) async {
-  final json = await rawJson;
-  return MaterialRepository(rawJson: json);
-}
+class MaterialOrderController extends _$MaterialOrderController {
+  @override
+  Map<String, MaterialOrder> build() {
+    return {};
+  }
 
-@Riverpod(dependencies: [materialRepository])
-List<Material> materials(Ref ref) {
-  final repoAsync = ref.watch(materialRepositoryProvider);
+  void addOrder(MaterialOrder m) {
+    final key = '${m.itemId}::${m.skuId}';
+    final existing = state[key];
 
-  return repoAsync.when(
-    data: (repo) => repo.loadMaterials(),
-    error: (_, _) => [],
-    loading: () => [],
-  );
-}
+    // MUST return a new map to trigger rebuilds
+    state = {
+      ...state,
+      key: existing == null
+          ? m
+          : existing.copyWith(quantity: existing.quantity + 1),
+    };
+  }
 
-@Riverpod(dependencies: [materialRepository])
-List<MaterialTreeNode> materialsTree(Ref ref) {
-  final repoAsync = ref.watch(materialRepositoryProvider);
+  void increaseQuantity(String itemId, String skuId) {
+    final key = '$itemId::$skuId';
+    final m = state[key];
 
-  return repoAsync.when(
-    data: (repo) => repo.loadTree(),
-    error: (_, _) => [],
-    loading: () => [],
-  );
-}
+    if (m == null) return;
 
-@Riverpod(dependencies: [materialRepository, locale])
-List<Material> normalizedMaterials(Ref ref, List<CatalogMaterial> items) {
-  final repoAsync = ref.watch(materialRepositoryProvider);
-  final lang = ref.watch(localeProvider.select((loc) => loc.languageCode));
+    state = {...state, key: m.copyWith(quantity: m.quantity + 1)};
+  }
 
-  return repoAsync.when(
-    data: (repo) => repo.normalizeToMaterials(items: items, idOf: (item) => item.id, nameOf: (item) => item.name.toMap(), lang: lang),
-    error: (_, _) => [],
-    loading: () => [],
-  );
+  void reduceQuantity(String itemId, String skuId) {
+    final key = '$itemId::$skuId';
+    final m = state[key];
+
+    if (m == null) return;
+
+    state = {...state, key: m.copyWith(quantity: m.quantity - 1)};
+  }
+
+  void removeOrder(String itemId, String skuId) {
+    final key = '$itemId::$skuId';
+    final m = state[key];
+
+    if (m == null) return;
+
+    if (m.quantity <= 1) {
+      final newState = {...state};
+      newState.remove(key);
+      state = newState;
+      return;
+    }
+
+    state = {...state, key: m.copyWith(quantity: m.quantity - 1)};
+  }
+
+  void clearOrders() => state = {};
 }

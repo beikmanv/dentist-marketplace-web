@@ -60,15 +60,20 @@ String _$userRepositoryHash() => r'b86c002c5bc4e02a58fc2910c490b50b441112db';
 const firebaseUserProvider = FirebaseUserProvider._();
 
 final class FirebaseUserProvider
-    extends $FunctionalProvider<AsyncValue<u.User?>, u.User?, Stream<u.User?>>
-    with $FutureModifier<u.User?>, $StreamProvider<u.User?> {
+    extends
+        $FunctionalProvider<
+          AsyncValue<u.FirebaseUser?>,
+          u.FirebaseUser?,
+          Stream<u.FirebaseUser?>
+        >
+    with $FutureModifier<u.FirebaseUser?>, $StreamProvider<u.FirebaseUser?> {
   const FirebaseUserProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'firebaseUserProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: const <ProviderOrFamily>[userRepositoryProvider],
         $allTransitiveDependencies: const <ProviderOrFamily>[
           FirebaseUserProvider.$allTransitiveDependencies0,
@@ -82,16 +87,17 @@ final class FirebaseUserProvider
 
   @$internal
   @override
-  $StreamProviderElement<u.User?> $createElement($ProviderPointer pointer) =>
-      $StreamProviderElement(pointer);
+  $StreamProviderElement<u.FirebaseUser?> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<u.User?> create(Ref ref) {
+  Stream<u.FirebaseUser?> create(Ref ref) {
     return firebaseUser(ref);
   }
 }
 
-String _$firebaseUserHash() => r'b3f83d40d2a3f40cfed079561fb240d498c20c9d';
+String _$firebaseUserHash() => r'd02523c9d78ff945db72f8f76daba3a7874f2c67';
 
 @ProviderFor(currentUser)
 const currentUserProvider = CurrentUserProvider._();
@@ -105,7 +111,7 @@ final class CurrentUserProvider
         argument: null,
         retry: null,
         name: r'currentUserProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: const <ProviderOrFamily>[
           userRepositoryProvider,
           firebaseUserProvider,
@@ -133,7 +139,7 @@ final class CurrentUserProvider
   }
 }
 
-String _$currentUserHash() => r'9b59400a7fb7b1751ca2fba0eb109468c72ca0ab';
+String _$currentUserHash() => r'37aa7708f6a0c9d963b28273470994826f325f8a';
 
 @ProviderFor(userById)
 const userByIdProvider = UserByIdFamily._();
@@ -401,7 +407,7 @@ final class UserControllerProvider
   UserController create() => UserController();
 }
 
-String _$userControllerHash() => r'eee3be2c8f37f0e9edbd200a609742cfc906a646';
+String _$userControllerHash() => r'0058f35660343daedd0bf8507bc65c516f4e1d40';
 
 abstract class _$UserController extends $AsyncNotifier<u.User?> {
   FutureOr<u.User?> build();

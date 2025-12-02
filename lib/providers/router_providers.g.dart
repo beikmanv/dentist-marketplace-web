@@ -21,10 +21,20 @@ final class RouterProvider
         argument: null,
         retry: null,
         name: r'routerProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+        dependencies: const <ProviderOrFamily>[currentUserProvider],
+        $allTransitiveDependencies: const <ProviderOrFamily>[
+          RouterProvider.$allTransitiveDependencies0,
+          RouterProvider.$allTransitiveDependencies1,
+          RouterProvider.$allTransitiveDependencies2,
+        ],
       );
+
+  static const $allTransitiveDependencies0 = currentUserProvider;
+  static const $allTransitiveDependencies1 =
+      CurrentUserProvider.$allTransitiveDependencies0;
+  static const $allTransitiveDependencies2 =
+      CurrentUserProvider.$allTransitiveDependencies1;
 
   @override
   String debugGetCreateSourceHash() => _$routerHash();
@@ -48,4 +58,4 @@ final class RouterProvider
   }
 }
 
-String _$routerHash() => r'7d0d61f5c8485e5a7ed329a5b8d2f047d4921993';
+String _$routerHash() => r'd10fc2225aaad543f955330ec440875812adf913';

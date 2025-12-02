@@ -11,14 +11,16 @@ _Bid _$BidFromJson(Map<String, dynamic> json) => _Bid(
   requestId: json['requestId'] as String,
   senderId: json['senderId'] as String,
   subunitPrice: (json['subunitPrice'] as num).toInt(),
-  currency: json['currency'] as String? ?? "usd",
-  createdAt: DateTime.parse(json['createdAt'] as String),
-  updatedAt: DateTime.parse(json['updatedAt'] as String),
+  currency: json['currency'] as String,
   dueAt: DateTime.parse(json['dueAt'] as String),
   idemKey: json['idemKey'] as String,
-  status:
-      $enumDecodeNullable(_$BidStatusEnumMap, json['status']) ??
-      BidStatus.pending,
+  status: $enumDecode(_$BidStatusEnumMap, json['status']),
+  createdAt: json['createdAt'] == null
+      ? null
+      : DateTime.parse(json['createdAt'] as String),
+  updatedAt: json['updatedAt'] == null
+      ? null
+      : DateTime.parse(json['updatedAt'] as String),
   note: json['note'] as String?,
 );
 
@@ -28,11 +30,11 @@ Map<String, dynamic> _$BidToJson(_Bid instance) => <String, dynamic>{
   'senderId': instance.senderId,
   'subunitPrice': instance.subunitPrice,
   'currency': instance.currency,
-  'createdAt': instance.createdAt.toIso8601String(),
-  'updatedAt': instance.updatedAt.toIso8601String(),
   'dueAt': instance.dueAt.toIso8601String(),
   'idemKey': instance.idemKey,
   'status': _$BidStatusEnumMap[instance.status]!,
+  'createdAt': instance.createdAt?.toIso8601String(),
+  'updatedAt': instance.updatedAt?.toIso8601String(),
   'note': instance.note,
 };
 
@@ -81,16 +83,6 @@ class BidPatchBuilder<$$T extends Bid?>
     toJson: (value) => (value as String),
   );
 
-  /// Update createdAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> createdAt = DateTimeFieldUpdate(
-    field: path.append('createdAt'),
-  );
-
-  /// Update updatedAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> updatedAt = DateTimeFieldUpdate(
-    field: path.append('updatedAt'),
-  );
-
   /// Update dueAt field `DateTime`
   late final DateTimeFieldUpdate<DateTime> dueAt = DateTimeFieldUpdate(
     field: path.append('dueAt'),
@@ -112,6 +104,16 @@ class BidPatchBuilder<$$T extends Bid?>
               BidStatus.rejected: 'rejected',
             }[value]
             as String),
+  );
+
+  /// Update createdAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> createdAt = DateTimeFieldUpdate(
+    field: path.append('createdAt'),
+  );
+
+  /// Update updatedAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> updatedAt = DateTimeFieldUpdate(
+    field: path.append('updatedAt'),
   );
 
   /// Update note field `String?`
@@ -160,20 +162,6 @@ class BidFilterBuilder extends FilterBuilderNode {
         toJson: (value) => (value as String),
       );
 
-  /// Filter by createdAt
-  late final ComparableFilterField<DateTime> createdAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('createdAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
-      );
-
-  /// Filter by updatedAt
-  late final ComparableFilterField<DateTime> updatedAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('updatedAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
-      );
-
   /// Filter by dueAt
   late final ComparableFilterField<DateTime> dueAt =
       ComparableFilterField<DateTime>(
@@ -199,6 +187,22 @@ class BidFilterBuilder extends FilterBuilderNode {
                   BidStatus.rejected: 'rejected',
                 }[value]
                 as String),
+      );
+
+  /// Filter by createdAt
+  late final ComparableFilterField<DateTime?> createdAt =
+      ComparableFilterField<DateTime?>(
+        field: path.append('createdAt'),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
+      );
+
+  /// Filter by updatedAt
+  late final ComparableFilterField<DateTime?> updatedAt =
+      ComparableFilterField<DateTime?>(
+        field: path.append('updatedAt'),
+        toJson: (value) =>
+            value == null ? null : const DateTimeConverter().toJson(value!),
       );
 
   /// Filter by note
@@ -250,18 +254,6 @@ class BidOrderByBuilder extends OrderByFieldNode {
     context: $context,
   );
 
-  /// Access nested createdAt for ordering
-  late final OrderByField<DateTime> createdAt = OrderByField<DateTime>(
-    field: path.append('createdAt'),
-    context: $context,
-  );
-
-  /// Access nested updatedAt for ordering
-  late final OrderByField<DateTime> updatedAt = OrderByField<DateTime>(
-    field: path.append('updatedAt'),
-    context: $context,
-  );
-
   /// Access nested dueAt for ordering
   late final OrderByField<DateTime> dueAt = OrderByField<DateTime>(
     field: path.append('dueAt'),
@@ -279,6 +271,18 @@ class BidOrderByBuilder extends OrderByFieldNode {
     field: path.append('status'),
     context: $context,
     defaultValue: BidStatus.pending,
+  );
+
+  /// Access nested createdAt for ordering
+  late final OrderByField<DateTime?> createdAt = OrderByField<DateTime?>(
+    field: path.append('createdAt'),
+    context: $context,
+  );
+
+  /// Access nested updatedAt for ordering
+  late final OrderByField<DateTime?> updatedAt = OrderByField<DateTime?>(
+    field: path.append('updatedAt'),
+    context: $context,
   );
 
   /// Access nested note for ordering

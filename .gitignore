@@ -11,6 +11,7 @@
 .svn/
 .swiftpm/
 migrate_working_dir/
+.env
 
 # IntelliJ related
 *.iml
@@ -33,6 +34,7 @@ migrate_working_dir/
 **/build/
 **/coverage/
 **/custom_lint.log
+**/googleServiceAccount.json
 
 # Symbolication related
 app.*.symbols
@@ -44,3 +46,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Node.js
+node_modules
+package*.json

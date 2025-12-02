@@ -11,10 +11,12 @@ const Location istanbul = Location(lat: 41.0082, lng: 28.978);
 @firestoreOdm
 abstract class Profile with _$Profile {
   const factory Profile({
-    required String name,
+    @Default('') String name,
     @Default('') String about,
-    @Default(istanbul) Location location,
-    @Default(0.0) double averageRating
+    @JsonKey(toJson: locationToJson, fromJson: locationFromJson)
+    @Default(Location(lat: 41.0082, lng: 28.978))
+    Location location,
+    @Default(0.0) double averageRating,
   }) = _Profile;
 
   factory Profile.fromJson(Map<String, dynamic> json) =>

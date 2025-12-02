@@ -22,8 +22,6 @@ mixin _$Location {
 @pragma('vm:prefer-inline')
 $LocationCopyWith<Location> get copyWith => _$LocationCopyWithImpl<Location>(this as Location, _$identity);
 
-  /// Serializes this Location to a JSON map.
-  Map<String, dynamic> toJson();
 
 
 @override
@@ -66,7 +64,7 @@ class _$LocationCopyWithImpl<$Res>
 /// Create a copy of Location
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? lat = null,Object? lng = null,}) {
-  return _then(_self.copyWith(
+  return _then(Location(
 lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
 as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
 as double,
@@ -90,11 +88,10 @@ extension LocationPatterns on Location {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Location value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _Location() when $default != null:
-return $default(_that);case _:
+case _:
   return orElse();
 
 }
@@ -112,11 +109,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Location value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(){
 final _that = this;
 switch (_that) {
-case _Location():
-return $default(_that);case _:
+case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -133,11 +129,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Location value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(){
 final _that = this;
 switch (_that) {
-case _Location() when $default != null:
-return $default(_that);case _:
+case _:
   return null;
 
 }
@@ -154,10 +149,9 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( double lat,  double lng)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _Location() when $default != null:
-return $default(_that.lat,_that.lng);case _:
+case _:
   return orElse();
 
 }
@@ -175,10 +169,9 @@ return $default(_that.lat,_that.lng);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( double lat,  double lng)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>() {final _that = this;
 switch (_that) {
-case _Location():
-return $default(_that.lat,_that.lng);case _:
+case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,85 +188,13 @@ return $default(_that.lat,_that.lng);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( double lat,  double lng)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>() {final _that = this;
 switch (_that) {
-case _Location() when $default != null:
-return $default(_that.lat,_that.lng);case _:
+case _:
   return null;
 
 }
 }
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _Location implements Location {
-  const _Location({required this.lat, required this.lng});
-  factory _Location.fromJson(Map<String, dynamic> json) => _$LocationFromJson(json);
-
-@override final  double lat;
-@override final  double lng;
-
-/// Create a copy of Location
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$LocationCopyWith<_Location> get copyWith => __$LocationCopyWithImpl<_Location>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$LocationToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Location&&(identical(other.lat, lat) || other.lat == lat)&&(identical(other.lng, lng) || other.lng == lng));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode => Object.hash(runtimeType,lat,lng);
-
-@override
-String toString() {
-  return 'Location(lat: $lat, lng: $lng)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$LocationCopyWith<$Res> implements $LocationCopyWith<$Res> {
-  factory _$LocationCopyWith(_Location value, $Res Function(_Location) _then) = __$LocationCopyWithImpl;
-@override @useResult
-$Res call({
- double lat, double lng
-});
-
-
-
-
-}
-/// @nodoc
-class __$LocationCopyWithImpl<$Res>
-    implements _$LocationCopyWith<$Res> {
-  __$LocationCopyWithImpl(this._self, this._then);
-
-  final _Location _self;
-  final $Res Function(_Location) _then;
-
-/// Create a copy of Location
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lat = null,Object? lng = null,}) {
-  return _then(_Location(
-lat: null == lat ? _self.lat : lat // ignore: cast_nullable_to_non_nullable
-as double,lng: null == lng ? _self.lng : lng // ignore: cast_nullable_to_non_nullable
-as double,
-  ));
-}
-
 
 }
 

@@ -16,8 +16,9 @@ class LabworkRequestBottomActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AuthDependentBuilder(onAuthenticated: (u) {
-      final isDentist = u.role == UserRole.dentist;
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final isDentist = u.role == UserRole.dentist;
         final isLab = u.role == UserRole.lab;
 
         final bool canMarkCompleted =
@@ -39,7 +40,11 @@ class LabworkRequestBottomActions extends ConsumerWidget {
                 FilledButton.tonal(
                   onPressed: () => showDialog(
                     context: context,
-                    builder: (_) => ChatDialog(requestId: r.id),
+                    builder: (_) => ChatDialog(
+                      requestId: r.id,
+                      recipientId: r.recipientId,
+                      requestKind: r.kind.name,
+                    ),
                   ),
                   child: Text('action.chat'.tr()),
                 ),
@@ -49,7 +54,13 @@ class LabworkRequestBottomActions extends ConsumerWidget {
                 if (canMarkCompleted)
                   FilledButton(
                     onPressed: () async {
-                      await _updateRequest(ref, context, r.id, LabworkStatus.delivered, 'action.completed'.tr());
+                      await _updateRequest(
+                        ref,
+                        context,
+                        r.id,
+                        LabworkStatus.delivered,
+                        'action.completed'.tr(),
+                      );
                     },
                     child: Text('action.markCompleted'.tr()),
                   ),
@@ -61,14 +72,26 @@ class LabworkRequestBottomActions extends ConsumerWidget {
                     children: [
                       FilledButton(
                         onPressed: () async {
-                          await _updateRequest(ref, context, r.id, LabworkStatus.backlog, 'action.accept'.tr());
+                          await _updateRequest(
+                            ref,
+                            context,
+                            r.id,
+                            LabworkStatus.backlog,
+                            'action.accept'.tr(),
+                          );
                         },
                         child: Text('action.accept'.tr()),
                       ),
                       const SizedBox(width: 8),
                       FilledButton.tonal(
                         onPressed: () async {
-                          await _updateRequest(ref, context, r.id, LabworkStatus.rejected, 'action.decline'.tr());
+                          await _updateRequest(
+                            ref,
+                            context,
+                            r.id,
+                            LabworkStatus.rejected,
+                            'action.decline'.tr(),
+                          );
                         },
                         child: Text('action.decline'.tr()),
                       ),
@@ -78,7 +101,8 @@ class LabworkRequestBottomActions extends ConsumerWidget {
             ),
           ),
         );
-    });
+      },
+    );
   }
 
   Future<void> _updateRequest(
@@ -110,8 +134,9 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return AuthDependentBuilder(onAuthenticated: (u) {
-      final isDentist = u.role == UserRole.dentist;
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final isDentist = u.role == UserRole.dentist;
         final isSupplier = u.role == UserRole.supplier;
 
         final bool canMarkCompleted =
@@ -130,14 +155,20 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
             padding: const EdgeInsets.all(8.0),
             child: Row(
               children: [
-                FilledButton.tonal(
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (_) => ChatDialog(requestId: r.id),
+                if (r.recipientId != null && r.recipientId!.isNotEmpty) ...[
+                  FilledButton.tonal(
+                    onPressed: () => showDialog(
+                      context: context,
+                      builder: (_) => ChatDialog(
+                        requestId: r.id,
+                        recipientId: r.recipientId!,
+                        requestKind: r.kind.name,
+                      ),
+                    ),
+                    child: Text('action.chat'.tr()),
                   ),
-                  child: Text('action.chat'.tr()),
-                ),
-                const Spacer(),
+                  const Spacer(),
+                ],
 
                 // --- Lab bid (offer price) ---
                 if (canSupplierBid)
@@ -191,7 +222,13 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
                 if (canMarkCompleted)
                   FilledButton(
                     onPressed: () async {
-                      await _updateRequest(ref, context, r.id, MaterialsStatus.completed, 'action.completed'.tr());
+                      await _updateRequest(
+                        ref,
+                        context,
+                        r.id,
+                        MaterialsStatus.completed,
+                        'action.completed'.tr(),
+                      );
                     },
                     child: Text('action.markCompleted'.tr()),
                   ),
@@ -199,7 +236,8 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
             ),
           ),
         );
-    });
+      },
+    );
   }
 
   Future<void> _updateRequest(
@@ -242,7 +280,7 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
         subunitPrice: (price * 100).ceil(),
         pickupEtaHours: etaHours,
         currency: "usd",
-        note: note
+        note: note,
       );
 
       if (context.mounted) {

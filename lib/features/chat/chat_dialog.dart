@@ -1,4 +1,4 @@
-import 'package:dental_marketplace_models/models/user.dart';
+import 'package:dental_marketplace_models/firestore_models.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/providers/chat_providers.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class ChatDialog extends ConsumerStatefulWidget {
   final String requestId;
-  const ChatDialog({super.key, required this.requestId});
+  final String recipientId;
+  final String requestKind;
+  const ChatDialog({
+    super.key,
+    required this.requestId,
+    required this.recipientId,
+    required this.requestKind,
+  });
 
   @override
   ConsumerState<ChatDialog> createState() => _ChatDialogState();
@@ -16,13 +23,19 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
   final _ctrl = TextEditingController();
   final _scrollCtrl = ScrollController(); // optional: auto-scroll
 
-  void _send(User user) {
+  void _send(User user, RequestKind requestKind) {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
 
     final controller = ref.read(messageControllerProvider.notifier);
 
-    controller.sendMessage(senderId: user.id, requestId: widget.requestId, text: text);
+    controller.sendMessage(
+      senderId: user.id,
+      requestId: widget.requestId,
+      text: text,
+      recipientId: widget.recipientId,
+      requestKind: requestKind,
+    );
 
     _ctrl.clear();
 
@@ -49,8 +62,14 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final requestKind =
+        RequestKind.values
+            .where((r) => r.name == widget.requestKind)
+            .firstOrNull ??
+        RequestKind.labwork;
+
     final messagesAsync = ref.watch(
-      messageForMaterialsRequestProvider(widget.requestId),
+      messagesForRequestProvider(widget.requestId, requestKind),
     );
 
     return messagesAsync.when(
@@ -98,12 +117,14 @@ class _ChatDialogState extends ConsumerState<ChatDialog> {
                       ),
                       textInputAction:
                           TextInputAction.send, // shows “Send” on mobile
-                      onSubmitted: (_) => _send(u), // Enter triggers send
+                      onSubmitted: (_) =>
+                          _send(u, requestKind), // Enter triggers send
                     ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.send),
-                    onPressed: () => _send(u), // Click triggers send
+                    onPressed: () =>
+                        _send(u, requestKind), // Click triggers send
                   ),
                 ],
               ),

@@ -850,7 +850,7 @@ final class MaterialsRequestControllerProvider
 }
 
 String _$materialsRequestControllerHash() =>
-    r'ebb08a756c155d392b2455147ca568c26c5fe085';
+    r'6e60bf32743679dbbc061bc0e8f0a8cb9b53b8a4';
 
 abstract class _$MaterialsRequestController extends $Notifier<void> {
   void build();

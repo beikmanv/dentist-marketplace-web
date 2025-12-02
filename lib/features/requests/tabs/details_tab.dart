@@ -5,6 +5,7 @@ import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_buil
 import 'package:dental_marketplace_mvp/features/auth/widgets/user_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/info_badge.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/progress_row.dart';
+import 'package:dental_marketplace_mvp/utils/map_apis.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -149,7 +150,7 @@ class MaterialsDetailTab extends ConsumerWidget {
               Wrap(
                 spacing: 8,
                 children: r.materials
-                    .map((e) => Chip(label: Text(e.name)))
+                    !.map((e) => Chip(label: Text('${e.itemName.tr(context)} - ${e.skuName.tr(context)} (${e.quantity})')))
                     .toList(),
               ),
               if (u.role == UserRole.supplier &&

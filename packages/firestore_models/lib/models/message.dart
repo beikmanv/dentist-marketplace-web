@@ -12,10 +12,10 @@ abstract class Message with _$Message {
     @DocumentIdField() required String id,
     required String requestId,
     required String senderId,
-    required DateTime createdAt,
-    required DateTime updatedAt,
     required MessageStatus status,
     required String text,
+    DateTime? createdAt,
+    DateTime? updatedAt,
     String? replyToId,
   }) = _Message;
 

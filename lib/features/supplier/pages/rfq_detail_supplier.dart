@@ -120,8 +120,8 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
 
                 final myBid = bids?.where((b) => b.senderId == u.id).toList();
 
-                final items = r.materials.isNotEmpty
-                    ? r.materials.map((e) => e.name).join(', ')
+                final items = r.materials!.isNotEmpty
+                    ? r.materials!.map((e) => e.itemName).join(', ')
                     : '—';
 
                 return Scaffold(
@@ -154,7 +154,7 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
                               context,
                             ).uri.toString();
                             context.push(
-                              '/request/${r.id}',
+                              '/request/materials/${r.id}',
                               extra: {'backTo': backTo},
                             );
                           },
@@ -312,7 +312,7 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
 
       if (context.mounted) {
         final backTo = GoRouterState.of(context).uri.toString();
-        context.replace('/request/$requestId', extra: {'backTo': backTo});
+        context.replace('/request/materials/$requestId', extra: {'backTo': backTo});
       }
     } catch (e) {
       if (context.mounted) showSnackBar(context, '$e');
