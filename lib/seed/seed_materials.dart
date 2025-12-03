@@ -6,7 +6,7 @@ import 'package:googleapis/firestore/v1.dart';
 import 'configuration.dart';
 import 'material.dart';
 
-final projectId = Configurations.firebaseConfig["projectId"];
+final projectId = Configurations.firebaseConfig['projectId'];
 final databasePath = 'projects/$projectId/databases/(default)';
 
 String _buildDocumentPath({required String collection, required String id}) =>

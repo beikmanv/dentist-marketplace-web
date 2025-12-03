@@ -1,12 +1,15 @@
 import 'package:dental_marketplace_models/models/bid.dart';
 import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
-import 'package:dental_marketplace_mvp/features/auth/role_gate.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/user_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
+import 'package:dental_marketplace_mvp/features/supplier/widgets/bad_role.dart';
 import 'package:dental_marketplace_mvp/providers/bid_providers.dart';
 import 'package:dental_marketplace_mvp/providers/request_providers.dart';
+import 'package:dental_marketplace_mvp/utils/date_time_apis.dart';
+import 'package:dental_marketplace_mvp/utils/int_apis.dart';
+import 'package:dental_marketplace_mvp/utils/map_apis.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +26,7 @@ class RfqDetailSupplier extends ConsumerStatefulWidget {
 
 class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
   final priceCtrl = TextEditingController();
-  final etaCtrl = TextEditingController(text: '2h');
+  final etaCtrl = TextEditingController(text: '2');
 
   @override
   void dispose() {
@@ -37,47 +40,7 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
     return AuthDependentBuilder(
       onAuthenticated: (u) {
         if (u.role != UserRole.supplier) {
-          return Scaffold(
-            appBar: AppBar(
-              title: const Text('RFQ Feed'),
-              actions: appActions(
-                context,
-                ref,
-                includeInbox: true,
-                includeMap: true,
-                includeChat: true,
-              ),
-            ),
-            body: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.store_mall_directory_outlined, size: 48),
-                    const SizedBox(height: 12),
-                    Text(
-                      // Use existing generic inbox empty key if available
-                      'inbox.empty'.tr(),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Sign in as a Supplier (or switch role) to see open RFQs near you.',
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      icon: const Icon(Icons.switch_account),
-                      onPressed: () => showRoleSelectorSheet(context, ref),
-                      label: const Text('Switch role'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
+          return BadRole();
         }
 
         final requestAsync = ref.watch(
@@ -109,19 +72,19 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
                 ),
               );
             }
-            final bidsAsync = ref.watch(bidForMaterialsRequestProvider(r.id));
+            final bidsAsync = ref.watch(bidForRequestProvider(r.id, r.kind));
 
             return bidsAsync.when(
               data: (bids) {
-                DateFormat dateTimeFormat = DateFormat.yMMMMEEEEd(
-                  Localizations.localeOf(context).toString(),
-                ).add_Hm();
-                final created = dateTimeFormat.format(r.createdAt.toLocal());
+                final created = r.createdAt.toLocalFull(context);
 
-                final myBid = bids?.where((b) => b.senderId == u.id).toList();
+                final myBid = bids
+                    ?.where((b) => b.senderId == u.id)
+                    .toList()
+                    .firstOrNull;
 
                 final items = r.materials!.isNotEmpty
-                    ? r.materials!.map((e) => e.itemName).join(', ')
+                    ? r.materials!.map((e) => e.itemName.tr(context)).join(', ')
                     : '—';
 
                 return Scaffold(
@@ -144,17 +107,21 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
                         leading: const Icon(Icons.inventory_2_outlined),
                         title: Text(items),
                         subtitle: Text(
-                          'Radius ${r.catchmentAreaKm.toStringAsFixed(2)} km • $created',
+                          '${'detail.radius'.tr()} ${r.catchmentAreaKm.toStringAsFixed(2)} km • $created',
                         ),
                         trailing: IconButton(
-                          tooltip: 'Open shared detail',
+                          tooltip: 'detail.openShared'.tr(),
                           icon: const Icon(Icons.open_in_new),
                           onPressed: () {
                             final backTo = GoRouterState.of(
                               context,
                             ).uri.toString();
-                            context.push(
-                              '/request/materials/${r.id}',
+                            context.pushNamed(
+                              'request::Detail',
+                              pathParameters: {
+                                'id': r.id,
+                                'requestKind': r.kind.name,
+                              },
                               extra: {'backTo': backTo},
                             );
                           },
@@ -162,15 +129,15 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
                       ),
                       const Divider(height: 24),
 
-                      if (myBid?.firstOrNull != null)
+                      if (myBid != null)
                         Card(
                           child: ListTile(
                             leading: const Icon(Icons.verified_outlined),
                             title: Text(
-                              'Your current bid: ${NumberFormat.simpleCurrency(name: myBid!.first.currency.toUpperCase(), locale: context.locale.languageCode).format(myBid.first.subunitPrice / 100)}',
+                              '${'bid.current'.tr()}: ${myBid.subunitPrice.toPrice(context, myBid.currency)}',
                             ),
                             subtitle: Text(
-                              'ETA ${dateTimeFormat.format(myBid.first.dueAt.toLocal())}',
+                              '${'bid.eta'.tr()}: ${r.requestedAt.add(myBid.deadline).toLocalFull(context)}',
                             ),
                           ),
                         ),
@@ -215,7 +182,7 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
 
                           if (price == null) {
                             if (context.mounted) {
-                              showSnackBar(context, 'Enter a valid price');
+                              showSnackBar(context, 'bid.enterValidPrice'.tr());
                             }
                             return;
                           }
@@ -224,7 +191,7 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
 
                           if (etaHours == null) {
                             if (context.mounted) {
-                              showSnackBar(context, 'Enter a valid ETA');
+                              showSnackBar(context, 'bid.enterValidEta'.tr());
                             }
                             return;
                           }
@@ -255,11 +222,11 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
                                 Icons.local_shipping_outlined,
                               ),
                               title: Text(
-                                '${NumberFormat.simpleCurrency(name: myBid!.first.currency.toUpperCase(), locale: context.locale.languageCode).format(myBid.first.subunitPrice / 100)} • ${'bid.eta'.tr()} ${dateTimeFormat.format(b.dueAt.toLocal())}',
+                                '${b.subunitPrice.toPrice(context, b.currency)} • ${'bid.eta'.tr()} ${r.requestedAt.add(b.deadline).toLocal()}',
                               ),
                               subtitle: Text(
                                 b.senderId == u.id
-                                    ? 'You'
+                                    ? 'common.you'.tr()
                                     : sender.profile.name,
                               ),
                               trailing: (r.recipientId == b.senderId)
@@ -279,12 +246,13 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
                 body: Center(child: CircularProgressIndicator()),
               ),
               error: (e, st) =>
-                  Scaffold(body: Center(child: Text('Error: $e'))),
+                  Scaffold(body: Center(child: Text('common.error'.tr()))),
             );
           },
           loading: () =>
               const Scaffold(body: Center(child: CircularProgressIndicator())),
-          error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+          error: (e, st) =>
+              Scaffold(body: Center(child: Text('common.error'.tr()))),
         );
       },
       onUnAuthenticated: () => SignInPrompt(title: 'supplier.rfq.title'.tr()),
@@ -305,17 +273,26 @@ class _RfqDetailSupplierState extends ConsumerState<RfqDetailSupplier> {
       await controller.submitBid(
         senderId: senderId,
         requestId: requestId,
+        requestKind: RequestKind.materials,
         subunitPrice: (price * 100).ceil(),
         pickupEtaHours: etaHours,
-        currency: "usd",
+        currency: 'usd',
       );
 
       if (context.mounted) {
         final backTo = GoRouterState.of(context).uri.toString();
-        context.replace('/request/materials/$requestId', extra: {'backTo': backTo});
+        context.replaceNamed(
+          'request::Detail',
+          pathParameters: {
+            'id': requestId,
+            'requestKind': RequestKind.materials.name,
+          },
+          extra: {'backTo': backTo},
+        );
       }
     } catch (e) {
-      if (context.mounted) showSnackBar(context, '$e');
+      debugPrint('$e');
+      if (context.mounted) showSnackBar(context, 'common.error'.tr());
     }
   }
 }

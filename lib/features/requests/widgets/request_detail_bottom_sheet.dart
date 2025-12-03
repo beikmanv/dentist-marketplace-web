@@ -22,20 +22,20 @@ class RequestDetailBottomSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'labs.offerPriceTitle'.tr(),
+            'action.offerPrice'.tr(),
             style: Theme.of(context).textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
           TextField(
             controller: priceCtrl,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(labelText: 'Price'),
+            decoration: InputDecoration(labelText: 'bid.price'.tr()),
           ),
           const SizedBox(height: 8),
           TextField(
             controller: etaCtrl,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'ETA (hours)'),
+            decoration: InputDecoration(labelText: 'bid.eta'.tr()),
           ),
           const SizedBox(height: 8),
           TextField(
@@ -48,12 +48,12 @@ class RequestDetailBottomSheet extends StatelessWidget {
             children: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Cancel'),
+                child: Text('common.cancel'.tr()),
               ),
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Submit'),
+                child: Text('common.submit'.tr()),
               ),
             ],
           ),

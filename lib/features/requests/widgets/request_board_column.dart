@@ -82,13 +82,10 @@ class RequestBoardColumn extends ConsumerWidget {
             id: item.id,
             status: status as MaterialsStatus,
           );
-
+        } catch (e, st) {
+          debugPrint('❌ Materials request update failed: $e\n$st');
           if (context.mounted) {
-            showSnackBar(context, 'Request updated!');
-          }
-        } catch (e) {
-          if (context.mounted) {
-            showSnackBar(context, 'Error updating request: $e');
+            showSnackBar(context, 'common.error'.tr());
           }
         }
       case RequestKind.labwork:
@@ -99,13 +96,10 @@ class RequestBoardColumn extends ConsumerWidget {
             id: item.id,
             status: status as LabworkStatus,
           );
-
+        } catch (e, st) {
+          debugPrint('❌ Labwork request update failed: $e\n$st');
           if (context.mounted) {
-            showSnackBar(context, 'Request updated!');
-          }
-        } catch (e) {
-          if (context.mounted) {
-            showSnackBar(context, 'Error updating request: $e');
+            showSnackBar(context, 'common.error'.tr());
           }
         }
     }

@@ -435,10 +435,11 @@ packages:
   firestore_odm:
     dependency: transitive
     description:
-      name: firestore_odm
-      sha256: c14d4d9e575e59748347b4761e101cb25264acf041ec7d6ea0e241b1b89445b3
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/firestore_odm"
+      ref: HEAD
+      resolved-ref: "28144da19a14716341e09f7b7a31f80468528c9d"
+      url: "https://github.com/baldwinboy/firestore_odm.git"
+    source: git
     version: "4.0.0-dev.1"
   firestore_odm_annotation:
     dependency: transitive

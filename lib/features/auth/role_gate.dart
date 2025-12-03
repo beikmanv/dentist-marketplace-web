@@ -2,6 +2,8 @@ import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_models/models/user.dart';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
+import 'package:dental_marketplace_mvp/providers/user_providers.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +14,7 @@ import 'package:go_router/go_router.dart';
 /// - If authenticated → route by Firestore-backed `Role`
 ///   dentist    → /dentist/home
 ///   supplier   → /supplier/home
-///   lab        → /laboratory/home
+///   lab        → /lab/home
 class RoleGate extends ConsumerWidget {
   const RoleGate({super.key});
 
@@ -68,7 +70,6 @@ class _AuthRoleGate extends ConsumerWidget {
       context.pushReplacement('/${u.role.name}/home');
     });
 
-
     return Scaffold(
       appBar: AppBar(
         title: Text('role.selectTitle'.tr()),
@@ -84,7 +85,7 @@ class _AuthRoleGate extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('role.welcome'.tr(args: [u.name])),
+            Text('role.welcome'.tr(namedArgs: {'name': u.name})),
             const SizedBox(height: 8),
             _RoleBadge(role: u.role),
             const SizedBox(height: 12),
@@ -105,7 +106,7 @@ class SelectorSheetChild extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AuthDependentBuilder(
-      onAuthenticated: (u) => _AuthSelectorSheetChild(),
+      onAuthenticated: (u) => _AuthSelectorSheetChild(u.id),
       onUnAuthenticated: () => _UnauthSelectorSheetChild(),
     );
   }
@@ -133,37 +134,30 @@ class _UnauthSelectorSheetChild extends StatelessWidget {
   }
 }
 
-class _AuthSelectorSheetChild extends StatelessWidget {
-  const _AuthSelectorSheetChild();
+class _AuthSelectorSheetChild extends ConsumerWidget {
+  final String uid;
+
+  const _AuthSelectorSheetChild(this.uid);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
           leading: const Icon(Icons.medical_services),
           title: Text('role.dentist'.tr()),
-          onTap: () {
-            Navigator.pop(context);
-            context.go('/dentist/home');
-          },
+          onTap: () async => await switchRole(context: context, ref: ref, role: UserRole.dentist),
         ),
         ListTile(
           leading: const Icon(Icons.local_shipping),
           title: Text('role.supplier'.tr()),
-          onTap: () {
-            Navigator.pop(context);
-            context.go('/supplier/home');
-          },
+          onTap: () async => await switchRole(context: context, ref: ref, role: UserRole.supplier),
         ),
         ListTile(
           leading: const Icon(Icons.biotech),
           title: Text('role.lab'.tr()),
-          onTap: () {
-            Navigator.pop(context);
-            context.go('/laboratory/home');
-          },
+          onTap: () async => await switchRole(context: context, ref: ref, role: UserRole.lab),
         ),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -176,6 +170,24 @@ class _AuthSelectorSheetChild extends StatelessWidget {
         const SizedBox(height: 8),
       ],
     );
+  }
+
+  Future<void> switchRole({
+    required BuildContext context,
+    required WidgetRef ref,
+    required UserRole role,
+  }) async {
+    try {
+      await ref
+          .read(userControllerProvider.notifier)
+          .switchRole(id: uid, role: role);
+
+      if (context.mounted) {
+        context.replace('/${role.name}/home');
+      }
+    } catch (e) {
+      if (context.mounted) showSnackBar(context, '$e');
+    }
   }
 }
 

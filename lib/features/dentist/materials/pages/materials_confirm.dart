@@ -1,3 +1,4 @@
+import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_models/models/user.dart';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
@@ -105,7 +106,9 @@ class _MaterialsConfirmState extends ConsumerState<MaterialsConfirm> {
                       )
                     : const Icon(Icons.send),
                 label: Text('materials.confirm.post'.tr()),
-                onPressed: submitting ? null : () async => await _handleSubmit(context, u),
+                onPressed: submitting
+                    ? null
+                    : () async => await _handleSubmit(context, u),
               ),
             ),
           ),
@@ -122,7 +125,7 @@ class _MaterialsConfirmState extends ConsumerState<MaterialsConfirm> {
 
   void reduce(String itemId, String skuId) => ref
       .read(materialOrderControllerProvider.notifier)
-      .increaseQuantity(itemId, skuId);
+      .reduceQuantity(itemId, skuId);
 
   void updateDestination(LatLng latLng) => setState(() => destination = latLng);
 
@@ -141,7 +144,7 @@ class _MaterialsConfirmState extends ConsumerState<MaterialsConfirm> {
     final controller = ref.read(materialsRequestControllerProvider.notifier);
 
     try {
-      debugPrint("Sending request for user: ${u.id}");
+      debugPrint('Sending request for user: ${u.id}');
 
       final id = await controller.requestMaterials(
         senderId: u.id,
@@ -154,14 +157,24 @@ class _MaterialsConfirmState extends ConsumerState<MaterialsConfirm> {
 
       ref.read(materialOrderControllerProvider.notifier).clearOrders();
 
-      setState(() => submitting = false);
-
       if (context.mounted) {
+        setState(() => submitting = false);
         final backTo = GoRouterState.of(context).uri.toString();
-        context.replace('/request/materials/$id', extra: {'backTo': backTo});
+        context.replaceNamed(
+          'request::Detail',
+          pathParameters: {
+            'id': id,
+            'requestKind': RequestKind.materials.name,
+          },
+          extra: {'backTo': backTo},
+        );
       }
-    } catch (e) {
-      if (context.mounted) showSnackBar(context, '$e');
+    } catch (e, st) {
+      debugPrint('requestMaterials failed: $e\n$st');
+      if (context.mounted) {
+        setState(() => submitting = false);
+        showSnackBar(context, 'common.error'.tr());
+      }
     }
   }
 }

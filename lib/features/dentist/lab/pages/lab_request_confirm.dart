@@ -1,3 +1,4 @@
+import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
@@ -19,6 +20,10 @@ class LabRequestConfirmPage extends ConsumerStatefulWidget {
 }
 
 class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
+  final noteCtrl = TextEditingController();
+  double mPickupInHours = 2.0;
+  bool submitting = false;
+
   @override
   Widget build(BuildContext context) {
     return AuthDependentBuilder(
@@ -51,10 +56,6 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
               );
             }
 
-            final noteCtrl = TextEditingController();
-            double mPickupInHours = 2.0;
-            bool submitting = false;
-
             String tOr(String key, String fallback) {
               final s = key.tr();
               return (s == key) ? fallback : s;
@@ -65,9 +66,10 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 debugPrint('⚠️ [LabConfirm] duplicate tap ignored');
                 return;
               }
+              setState(() => submitting = true);
 
               FocusScope.of(context).unfocus();
-              setState(() => submitting = true);
+
               const maxDistanceKm = 20.0; // MVP default
               final note = noteCtrl.text.trim();
               final pickupEtaHours = mPickupInHours.clamp(1.0, 72.0).round();
@@ -90,17 +92,21 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                 await Future.delayed(const Duration(seconds: 3));
 
                 if (context.mounted) {
-                  context.replace('/request/labwork/$requestId');
+                  setState(() => submitting = false);
+                  context.replaceNamed(
+                    'request::Detail',
+                    pathParameters: {
+                      'id': requestId,
+                      'requestKind': RequestKind.labwork.name,
+                    },
+                  );
                 }
               } catch (e, st) {
-                debugPrint(
-                  '❌ [LabConfirm] createDirectLabRequest failed: $e\n$st',
-                );
+                debugPrint('❌ [LabConfirm] requestLabwork failed: $e\n$st');
                 if (context.mounted) {
-                  showSnackBar(context, '$e');
+                  setState(() => submitting = false);
+                  showSnackBar(context, 'common.error'.tr());
                 }
-              } finally {
-                if (context.mounted) setState(() => submitting = false);
               }
             }
 
@@ -110,9 +116,7 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                   icon: const Icon(Icons.arrow_back),
                   onPressed: () => context.pop(),
                 ),
-                title: Text(
-                  tOr('labs.confirmTitle', 'Confirm Laboratory Request'),
-                ),
+                title: Text('labs.confirmTitle'.tr()),
                 actions: appActions(
                   context,
                   ref,
@@ -176,13 +180,16 @@ class _LabRequestConfirmPageState extends ConsumerState<LabRequestConfirmPage> {
                           ? tOr('common.pleaseWait', 'Please wait…')
                           : tOr('labs.createRequest', 'Create request'),
                     ),
-                    onPressed: () async => await handleSubmit(),
+                    onPressed: submitting
+                        ? null
+                        : () async => await handleSubmit(),
                   ),
                 ],
               ),
             );
           },
-          error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+          error: (e, st) =>
+              Scaffold(body: Center(child: Text('common.error'.tr()))),
           loading: () =>
               const Scaffold(body: Center(child: CircularProgressIndicator())),
         );

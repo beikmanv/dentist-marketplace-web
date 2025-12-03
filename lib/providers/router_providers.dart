@@ -1,7 +1,6 @@
 import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_mvp/features/auth/auth_screen.dart';
 import 'package:dental_marketplace_mvp/features/auth/role_gate.dart';
-import 'package:dental_marketplace_mvp/features/chat/chat_dialog.dart';
 import 'package:dental_marketplace_mvp/features/dentist/home/dentist_home_screen.dart';
 import 'package:dental_marketplace_mvp/features/dentist/lab/pages/lab_directory.dart';
 import 'package:dental_marketplace_mvp/features/dentist/lab/pages/lab_request_confirm.dart';
@@ -36,7 +35,7 @@ GoRouter router(Ref ref) {
     routes: [
       // Auth
       GoRoute(
-        name: "auth",
+        name: 'auth',
         path: '/auth',
         builder: (_, _) => const AuthScreen(),
       ),
@@ -44,31 +43,31 @@ GoRouter router(Ref ref) {
 
       // Dentist
       GoRoute(
-        name: "dentist::Home",
+        name: 'dentist::Home',
         path: '/dentist/home',
         builder: (_, _) => DentistHomeScreen(),
       ),
 
       // Dentist Materials (step 1 & step 2)
       GoRoute(
-        name: "dentist::Materials::New",
+        name: 'dentist::Materials::New',
         path: '/dentist/materials/new',
         builder: (_, _) => const MaterialsSelectionScreen(),
       ),
       GoRoute(
-        name: "dentist::Materials::Confirm",
+        name: 'dentist::Materials::Confirm',
         path: '/dentist/materials/new/confirm',
         builder: (_, _) => const MaterialsConfirm(),
       ),
 
       // Dentist Labs
       GoRoute(
-        name: "dentist::Labs",
+        name: 'dentist::Labs',
         path: '/dentist/labs',
         builder: (context, state) => const LabDirectoryPage(),
       ),
       GoRoute(
-        name: "dentist::Labs::Confirm",
+        name: 'dentist::Labs::Confirm',
         path: '/dentist/labs/:labId/confirm',
         builder: (context, state) =>
             LabRequestConfirmPage(labId: state.pathParameters['labId']!),
@@ -76,81 +75,73 @@ GoRouter router(Ref ref) {
 
       // Requests
       GoRoute(
-        name: "request::Detail",
+        name: 'request::Detail',
         path: '/request/:requestKind/:id',
         builder: (_, state) => RequestDetailScreen(
           requestId: state.pathParameters['id']!,
           requestKind: state.pathParameters['requestKind']!,
+          tab: state.uri.queryParameters['tab'],
         ),
       ),
       GoRoute(
-        name: "request::List",
+        name: 'request::List',
         path: '/requests',
         builder: (_, _) => const RequestsInboxScreen(),
       ),
       GoRoute(
-        name: "request::Board",
+        name: 'request::Board',
         path: '/requests/board',
         builder: (_, _) => const RequestsBoardScreen(),
       ),
-      GoRoute(
-        name: "request::Chat",
-        path: '/request/:requestKind/:requestId/chat/:recipientId',
-        builder: (_, state) => ChatDialog(
-          requestId: state.pathParameters['requestId']!,
-          recipientId: state.pathParameters['recipientId']!,
-          requestKind: state.pathParameters['requestKind']!,
-        ),
-      ),
 
       // Map
-      GoRoute(name: "Map", path: '/map', builder: (_, _) => const MapScreen()),
+      GoRoute(name: 'Map', path: '/map', builder: (_, _) => const MapScreen()),
 
       // Laboratory home
       GoRoute(
-        name: "lab::Home",
+        name: 'lab::Home',
         path: '/lab/home',
         builder: (_, _) => const LabHomeScreen(),
       ),
       GoRoute(
-        name: "lab::Profile",
+        name: 'lab::Profile',
         path: '/lab/profile',
         builder: (_, _) => const LabProfileScreen(), // current lab profile
       ),
       GoRoute(
-        name: "lab::QueriedProfile",
+        name: 'lab::QueriedProfile',
         path: '/lab/profile/:id',
         builder: (_, s) => LabProfileScreen(labId: s.pathParameters['id']),
       ),
       // Reuse shared Requests inbox for now
       GoRoute(
-        name: "lab::Inbox",
+        name: 'lab::Inbox',
         path: '/lab/inbox',
         builder: (_, _) => const RequestsInboxScreen(),
       ),
       GoRoute(
-        name: "lab::Requests",
+        name: 'lab::Requests',
         path: '/lab/requests',
         builder: (_, _) => const RequestsInboxScreen(),
       ),
 
       // Supplier home
       GoRoute(
-        name: "supplier::Home",
+        name: 'supplier::Home',
         path: '/supplier/home',
         builder: (_, _) => const SupplierHomeScreen(),
       ),
 
       // Supplier RFQ feed (open materials requests)
       GoRoute(
-        name: "supplier::Feed",
+        name: 'supplier::Feed',
         path: '/supplier/rfq',
         builder: (_, _) => const RfqFeedPage(),
       ),
 
       // Supplier RFQ detail / submit bid
       GoRoute(
-        name: "supplier::Detail",
+        name: 'supplier::Detail',
         path: '/supplier/rfq/:id',
         builder: (_, state) =>
             RfqDetailSupplier(requestId: state.pathParameters['id']!),

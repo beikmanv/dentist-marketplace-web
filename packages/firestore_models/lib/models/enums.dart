@@ -18,60 +18,60 @@ enum UserRole {
 }
 
 enum MaterialsStatus {
-  @JsonValue("requested")
+  @JsonValue('requested')
   requested,
-  @JsonValue("accepted")
+  @JsonValue('accepted')
   accepted,
-  @JsonValue("in_progress")
+  @JsonValue('in_progress')
   inProgress,
-  @JsonValue("ready")
+  @JsonValue('ready')
   ready,
-  @JsonValue("delivered")
+  @JsonValue('delivered')
   delivered,
-  @JsonValue("completed")
+  @JsonValue('completed')
   completed,
-  @JsonValue("cancelled")
+  @JsonValue('cancelled')
   cancelled,
 }
 
 enum LabworkStatus {
-  @JsonValue("requested")
+  @JsonValue('requested')
   requested,
-  @JsonValue("rejected")
+  @JsonValue('rejected')
   rejected,
-  @JsonValue("backlog")
+  @JsonValue('backlog')
   backlog,
-  @JsonValue("pickup")
+  @JsonValue('pickup')
   pickup,
-  @JsonValue("in_design")
+  @JsonValue('in_design')
   inDesign,
-  @JsonValue("ready")
+  @JsonValue('ready')
   ready,
-  @JsonValue("delivered")
+  @JsonValue('delivered')
   delivered,
 }
 
 enum BidStatus {
-  @JsonValue("pending")
+  @JsonValue('pending')
   pending,
-  @JsonValue("accepted")
+  @JsonValue('accepted')
   accepted,
-  @JsonValue("rejected")
+  @JsonValue('rejected')
   rejected,
 }
 
 enum MessageStatus {
-  @JsonValue("sent")
+  @JsonValue('sent')
   sent,
-  @JsonValue("received")
+  @JsonValue('received')
   received,
-  @JsonValue("read")
+  @JsonValue('read')
   read,
 }
 
 enum RequestKind {
-  @JsonValue("labwork")
+  @JsonValue('labwork')
   labwork,
-  @JsonValue("materials")
+  @JsonValue('materials')
   materials
 }

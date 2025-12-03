@@ -68,13 +68,13 @@ class _SkuChoice extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final orders = ref.watch(materialOrderControllerProvider);
 
-    final key = "${leaf.id}::${sku.skuId}";
+    final key = '${leaf.id}::${sku.skuId}';
     final existing = orders[key];
     final isSelected = existing != null;
     final quantity = existing?.quantity ?? 0;
 
     return FilterChip(
-      label: Text("${sku.name.tr(context)} ($quantity)"),
+      label: Text('${sku.name.tr(context)} ($quantity)'),
       selected: isSelected,
       onSelected: (_) =>
           _toggle(ref, leaf.id, leaf.name, sku.skuId, sku.name, isSelected),

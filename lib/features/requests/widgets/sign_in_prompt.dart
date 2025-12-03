@@ -16,7 +16,7 @@ class SignInPrompt extends StatelessWidget {
     return Scaffold(
         appBar: AppBar(title: title != null ? Text(title!) : null, leading: title != null ? null : IconButton(
         icon: const Icon(Icons.arrow_back),
-        tooltip: 'Back',
+        tooltip: 'common.back'.tr(),
         onPressed: () {
           final router = GoRouter.of(context);
           if (router.canPop()) {

@@ -7,18 +7,29 @@ import 'package:dental_marketplace_mvp/features/requests/widgets/request_app_bar
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_bottom_actions.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
 import 'package:dental_marketplace_mvp/providers/request_providers.dart';
+import 'package:dental_marketplace_mvp/features/requests/tabs/chat_tab.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+const tabMap = {
+  'detail': 0,
+  'bids': 1,
+  'chat': 2,
+  'files': 3
+};
+
 class RequestDetailScreen extends ConsumerWidget {
   final String requestId;
   final String requestKind;
+  final String? tab;
+
   const RequestDetailScreen({
     super.key,
     required this.requestId,
     required this.requestKind,
+    required this.tab,
   });
 
   @override
@@ -57,6 +68,8 @@ class RequestDetailScreen extends ConsumerWidget {
           );
         }
 
+        final initalIndex = tab == null ? 0 : tabMap[tab] ?? 0;
+
         switch (reqKind) {
           case RequestKind.labwork:
             final labworkReqAsync = ref.watch(
@@ -90,13 +103,20 @@ class RequestDetailScreen extends ConsumerWidget {
                 }
 
                 return DefaultTabController(
-                  length: 3,
+                  length: 4,
+                  initialIndex: initalIndex,
                   child: Scaffold(
-                    appBar: LabworkRequestAppBar(r: r, backTo: backTo),
+                    appBar: LabworkRequestAppBar(
+                      r: r,
+                      userRole: u.role,
+                      backTo: backTo,
+                    ),
                     bottomNavigationBar: LabworkRequestBottomActions(r: r),
                     body: TabBarView(
                       children: [
                         LabworkDetailTab(r: r),
+                        BidsTab(r: r, recipientId: r.recipientId),
+                        ChatTab(r: r, recipientId: r.recipientId),
                         const FilesTab(),
                       ],
                     ),
@@ -104,7 +124,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 );
               },
               error: (error, _) =>
-                  Scaffold(body: Center(child: Text('Error: $error'))),
+                  Scaffold(body: Center(child: Text('common.error'.tr()))),
               loading: () => const Scaffold(
                 body: Center(child: CircularProgressIndicator()),
               ),
@@ -141,14 +161,20 @@ class RequestDetailScreen extends ConsumerWidget {
                 }
 
                 return DefaultTabController(
-                  length: 3,
+                  length: 4,
+                  initialIndex: initalIndex,
                   child: Scaffold(
-                    appBar: MaterialsRequestAppBar(r: r, backTo: backTo),
+                    appBar: MaterialsRequestAppBar(
+                      r: r,
+                      userRole: u.role,
+                      backTo: backTo,
+                    ),
                     bottomNavigationBar: MaterialsRequestBottomActions(r: r),
                     body: TabBarView(
                       children: [
                         MaterialsDetailTab(r: r),
-                        BidsTab(r: r),
+                        BidsTab(r: r, recipientId: r.recipientId),
+                        ChatTab(r: r, recipientId: r.recipientId),
                         const FilesTab(),
                       ],
                     ),
@@ -156,7 +182,7 @@ class RequestDetailScreen extends ConsumerWidget {
                 );
               },
               error: (error, _) =>
-                  Scaffold(body: Center(child: Text('Error: $error'))),
+                  Scaffold(body: Center(child: Text('common.error'.tr()))),
               loading: () => const Scaffold(
                 body: Center(child: CircularProgressIndicator()),
               ),

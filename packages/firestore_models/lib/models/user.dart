@@ -27,8 +27,7 @@ abstract class User with _$User {
 
 Map<String, dynamic> _profileToJson(Profile profile) => profile.toJson();
 
-Profile _profileFromJson(Map<String, dynamic> json) =>
-    Profile.fromJson(json);
+Profile _profileFromJson(Map<String, dynamic> json) => Profile.fromJson(json);
 
 // Wrapper to prevent Riverpod codegen conflict
 class FirebaseUser {

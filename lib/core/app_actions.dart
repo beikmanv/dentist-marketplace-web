@@ -1,6 +1,7 @@
 import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_mvp/features/auth/role_gate.dart';
 import 'package:dental_marketplace_mvp/providers/user_providers.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,25 +11,34 @@ import 'package:firebase_auth/firebase_auth.dart';
 /// One place for our standard top-right action buttons.
 /// Includes: language, role switch, map, inbox (role-aware), chat (global hint).
 List<Widget> appActions(
-    BuildContext context,
-    WidgetRef ref, {
-      bool includeMap = true,
-      bool includeInbox = true,
-      bool includeChat = true,
-    }) {
-
+  BuildContext context,
+  WidgetRef ref, {
+  bool includeMap = true,
+  bool includeInbox = true,
+  bool includeChat = true,
+}) {
   void openInbox() {
     final controller = ref.watch(userControllerProvider);
     // Lab sees lab inbox, others see their own requests
-    final path = controller.value?.role == UserRole.lab ? '/lab/requests' : '/requests';
+    final path = controller.value?.role == UserRole.lab
+        ? '/${UserRole.lab.name}/requests'
+        : '/requests';
     context.push(path);
   }
 
   void chatHint() {
-    // Chat is per-request; show a small tip if pressed globally
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Open a request to chat.')),
-    );
+    final routeName = GoRouter.of(context).state.name;
+    if (routeName == 'request::Detail') {
+      final pParams = GoRouter.of(context).state.pathParameters;
+      final qParams = GoRouter.of(context).state.uri.queryParameters;
+      context.pushNamed(
+        routeName!,
+        pathParameters: pParams,
+        queryParameters: {...qParams, 'tab': 'chat'},
+      );
+      return;
+    }
+    showSnackBar(context, 'snack.openRequestToChat'.tr());
   }
 
   return [
@@ -44,7 +54,7 @@ List<Widget> appActions(
 
     // Switch role
     IconButton(
-      tooltip: 'Switch role',
+      tooltip: 'action.switchRole'.tr(),
       icon: const Icon(Icons.switch_account_outlined),
       onPressed: () => showRoleSelectorSheet(context, ref),
     ),
@@ -52,7 +62,7 @@ List<Widget> appActions(
     // Map
     if (includeMap)
       IconButton(
-        tooltip: 'Map',
+        tooltip: 'action.map'.tr(),
         icon: const Icon(Icons.map_outlined),
         onPressed: () => context.push('/map'),
       ),
@@ -60,7 +70,7 @@ List<Widget> appActions(
     // Inbox (role-aware)
     if (includeInbox)
       IconButton(
-        tooltip: 'Inbox',
+        tooltip: 'action.inbox'.tr(),
         icon: const Icon(Icons.inbox_outlined),
         onPressed: openInbox,
       ),
@@ -68,15 +78,15 @@ List<Widget> appActions(
     // Chat (global)
     if (includeChat)
       IconButton(
-        tooltip: 'Chat',
+        tooltip: 'action.chat'.tr(),
         icon: const Icon(Icons.chat_bubble_outline),
         onPressed: chatHint,
       ),
 
     // Sign out
     IconButton(
-    tooltip: 'Sign out',
-    icon: const Icon(Icons.logout),
+      tooltip: 'action.signOut'.tr(),
+      icon: const Icon(Icons.logout),
       onPressed: () async {
         try {
           await FirebaseAuth.instance.signOut();
@@ -86,11 +96,11 @@ List<Widget> appActions(
             context.replace('/auth');
 
             // Extra nudge for web/hot-reload edge cases
-            try { GoRouter.of(context).refresh(); } catch (_) {}
+            try {
+              GoRouter.of(context).refresh();
+            } catch (_) {}
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Signed out')),
-            );
+            showSnackBar(context, 'auth.signedOut'.tr());
           }
         }
       },

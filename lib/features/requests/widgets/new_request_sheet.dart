@@ -24,7 +24,7 @@ class NewRequestSheet extends StatelessWidget {
                   subtitle: Text('requestsInbox.materialOrderSubtitle'.tr()),
                   onTap: () {
                     Navigator.pop(context);
-                    context.push('/material/new');
+                    context.push('/materials/new');
                   },
                 ),
                 ListTile(

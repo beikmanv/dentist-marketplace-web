@@ -12,7 +12,7 @@ _Bid _$BidFromJson(Map<String, dynamic> json) => _Bid(
   senderId: json['senderId'] as String,
   subunitPrice: (json['subunitPrice'] as num).toInt(),
   currency: json['currency'] as String,
-  dueAt: DateTime.parse(json['dueAt'] as String),
+  deadline: Duration(microseconds: (json['deadline'] as num).toInt()),
   idemKey: json['idemKey'] as String,
   status: $enumDecode(_$BidStatusEnumMap, json['status']),
   createdAt: json['createdAt'] == null
@@ -30,7 +30,7 @@ Map<String, dynamic> _$BidToJson(_Bid instance) => <String, dynamic>{
   'senderId': instance.senderId,
   'subunitPrice': instance.subunitPrice,
   'currency': instance.currency,
-  'dueAt': instance.dueAt.toIso8601String(),
+  'deadline': instance.deadline.inMicroseconds,
   'idemKey': instance.idemKey,
   'status': _$BidStatusEnumMap[instance.status]!,
   'createdAt': instance.createdAt?.toIso8601String(),
@@ -83,9 +83,9 @@ class BidPatchBuilder<$$T extends Bid?>
     toJson: (value) => (value as String),
   );
 
-  /// Update dueAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> dueAt = DateTimeFieldUpdate(
-    field: path.append('dueAt'),
+  /// Update deadline field `Duration`
+  late final DurationFieldUpdate<Duration> deadline = DurationFieldUpdate(
+    field: path.append('deadline'),
   );
 
   /// Update idemKey field `String`
@@ -162,11 +162,11 @@ class BidFilterBuilder extends FilterBuilderNode {
         toJson: (value) => (value as String),
       );
 
-  /// Filter by dueAt
-  late final ComparableFilterField<DateTime> dueAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('dueAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
+  /// Filter by deadline
+  late final ComparableFilterField<Duration> deadline =
+      ComparableFilterField<Duration>(
+        field: path.append('deadline'),
+        toJson: (value) => const DurationConverter().toJson(value),
       );
 
   /// Filter by idemKey
@@ -254,9 +254,9 @@ class BidOrderByBuilder extends OrderByFieldNode {
     context: $context,
   );
 
-  /// Access nested dueAt for ordering
-  late final OrderByField<DateTime> dueAt = OrderByField<DateTime>(
-    field: path.append('dueAt'),
+  /// Access nested deadline for ordering
+  late final OrderByField<Duration> deadline = OrderByField<Duration>(
+    field: path.append('deadline'),
     context: $context,
   );
 

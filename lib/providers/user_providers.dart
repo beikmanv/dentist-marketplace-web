@@ -41,7 +41,6 @@ Stream<u.User?> currentUser(Ref ref) async* {
   );
 }
 
-
 @Riverpod(dependencies: [userRepository])
 Stream<u.User?> userById(Ref ref, String id) {
   final repo = ref.watch(userRepositoryProvider);
@@ -103,4 +102,10 @@ class UserController extends _$UserController {
     String? name,
     UserRole? role,
   }) async => await _repo.fetchUser(user, name: name, role: role);
+
+  Future<void> switchRole({required String id, required UserRole role}) async =>
+      await _repo.updateUser(
+        id: id,
+        updateWith: (u) => u.copyWith(role: role),
+      );
 }
