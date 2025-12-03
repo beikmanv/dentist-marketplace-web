@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Bid {
 
-@DocumentIdField() String get id; String get requestId; String get senderId; int get subunitPrice; String get currency; DateTime get dueAt; String get idemKey; BidStatus get status; DateTime? get createdAt; DateTime? get updatedAt; String? get note;
+@DocumentIdField() String get id; String get requestId; String get senderId; int get subunitPrice; String get currency; Duration get deadline; String get idemKey; BidStatus get status; DateTime? get createdAt; DateTime? get updatedAt; String? get note;
 /// Create a copy of Bid
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $BidCopyWith<Bid> get copyWith => _$BidCopyWithImpl<Bid>(this as Bid, _$identity
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Bid&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.subunitPrice, subunitPrice) || other.subunitPrice == subunitPrice)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Bid&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.subunitPrice, subunitPrice) || other.subunitPrice == subunitPrice)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.deadline, deadline) || other.deadline == deadline)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,requestId,senderId,subunitPrice,currency,dueAt,idemKey,status,createdAt,updatedAt,note);
+int get hashCode => Object.hash(runtimeType,id,requestId,senderId,subunitPrice,currency,deadline,idemKey,status,createdAt,updatedAt,note);
 
 @override
 String toString() {
-  return 'Bid(id: $id, requestId: $requestId, senderId: $senderId, subunitPrice: $subunitPrice, currency: $currency, dueAt: $dueAt, idemKey: $idemKey, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, note: $note)';
+  return 'Bid(id: $id, requestId: $requestId, senderId: $senderId, subunitPrice: $subunitPrice, currency: $currency, deadline: $deadline, idemKey: $idemKey, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, note: $note)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $BidCopyWith<$Res>  {
   factory $BidCopyWith(Bid value, $Res Function(Bid) _then) = _$BidCopyWithImpl;
 @useResult
 $Res call({
-@DocumentIdField() String id, String requestId, String senderId, int subunitPrice, String currency, DateTime dueAt, String idemKey, BidStatus status, DateTime? createdAt, DateTime? updatedAt, String? note
+@DocumentIdField() String id, String requestId, String senderId, int subunitPrice, String currency, Duration deadline, String idemKey, BidStatus status, DateTime? createdAt, DateTime? updatedAt, String? note
 });
 
 
@@ -65,15 +65,15 @@ class _$BidCopyWithImpl<$Res>
 
 /// Create a copy of Bid
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? subunitPrice = null,Object? currency = null,Object? dueAt = null,Object? idemKey = null,Object? status = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? note = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? subunitPrice = null,Object? currency = null,Object? deadline = null,Object? idemKey = null,Object? status = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? note = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
 as String,subunitPrice: null == subunitPrice ? _self.subunitPrice : subunitPrice // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,dueAt: null == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
-as DateTime,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
+as String,deadline: null == deadline ? _self.deadline : deadline // ignore: cast_nullable_to_non_nullable
+as Duration,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as BidStatus,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
@@ -163,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  int subunitPrice,  String currency,  DateTime dueAt,  String idemKey,  BidStatus status,  DateTime? createdAt,  DateTime? updatedAt,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  int subunitPrice,  String currency,  Duration deadline,  String idemKey,  BidStatus status,  DateTime? createdAt,  DateTime? updatedAt,  String? note)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Bid() when $default != null:
-return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that.currency,_that.dueAt,_that.idemKey,_that.status,_that.createdAt,_that.updatedAt,_that.note);case _:
+return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that.currency,_that.deadline,_that.idemKey,_that.status,_that.createdAt,_that.updatedAt,_that.note);case _:
   return orElse();
 
 }
@@ -184,10 +184,10 @@ return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  int subunitPrice,  String currency,  DateTime dueAt,  String idemKey,  BidStatus status,  DateTime? createdAt,  DateTime? updatedAt,  String? note)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DocumentIdField()  String id,  String requestId,  String senderId,  int subunitPrice,  String currency,  Duration deadline,  String idemKey,  BidStatus status,  DateTime? createdAt,  DateTime? updatedAt,  String? note)  $default,) {final _that = this;
 switch (_that) {
 case _Bid():
-return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that.currency,_that.dueAt,_that.idemKey,_that.status,_that.createdAt,_that.updatedAt,_that.note);case _:
+return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that.currency,_that.deadline,_that.idemKey,_that.status,_that.createdAt,_that.updatedAt,_that.note);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +204,10 @@ return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String requestId,  String senderId,  int subunitPrice,  String currency,  DateTime dueAt,  String idemKey,  BidStatus status,  DateTime? createdAt,  DateTime? updatedAt,  String? note)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DocumentIdField()  String id,  String requestId,  String senderId,  int subunitPrice,  String currency,  Duration deadline,  String idemKey,  BidStatus status,  DateTime? createdAt,  DateTime? updatedAt,  String? note)?  $default,) {final _that = this;
 switch (_that) {
 case _Bid() when $default != null:
-return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that.currency,_that.dueAt,_that.idemKey,_that.status,_that.createdAt,_that.updatedAt,_that.note);case _:
+return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that.currency,_that.deadline,_that.idemKey,_that.status,_that.createdAt,_that.updatedAt,_that.note);case _:
   return null;
 
 }
@@ -219,7 +219,7 @@ return $default(_that.id,_that.requestId,_that.senderId,_that.subunitPrice,_that
 @JsonSerializable()
 
 class _Bid implements Bid {
-  const _Bid({@DocumentIdField() required this.id, required this.requestId, required this.senderId, required this.subunitPrice, required this.currency, required this.dueAt, required this.idemKey, required this.status, this.createdAt, this.updatedAt, this.note});
+  const _Bid({@DocumentIdField() required this.id, required this.requestId, required this.senderId, required this.subunitPrice, required this.currency, required this.deadline, required this.idemKey, required this.status, this.createdAt, this.updatedAt, this.note});
   factory _Bid.fromJson(Map<String, dynamic> json) => _$BidFromJson(json);
 
 @override@DocumentIdField() final  String id;
@@ -227,7 +227,7 @@ class _Bid implements Bid {
 @override final  String senderId;
 @override final  int subunitPrice;
 @override final  String currency;
-@override final  DateTime dueAt;
+@override final  Duration deadline;
 @override final  String idemKey;
 @override final  BidStatus status;
 @override final  DateTime? createdAt;
@@ -247,16 +247,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Bid&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.subunitPrice, subunitPrice) || other.subunitPrice == subunitPrice)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.dueAt, dueAt) || other.dueAt == dueAt)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.note, note) || other.note == note));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Bid&&(identical(other.id, id) || other.id == id)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.subunitPrice, subunitPrice) || other.subunitPrice == subunitPrice)&&(identical(other.currency, currency) || other.currency == currency)&&(identical(other.deadline, deadline) || other.deadline == deadline)&&(identical(other.idemKey, idemKey) || other.idemKey == idemKey)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.note, note) || other.note == note));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,requestId,senderId,subunitPrice,currency,dueAt,idemKey,status,createdAt,updatedAt,note);
+int get hashCode => Object.hash(runtimeType,id,requestId,senderId,subunitPrice,currency,deadline,idemKey,status,createdAt,updatedAt,note);
 
 @override
 String toString() {
-  return 'Bid(id: $id, requestId: $requestId, senderId: $senderId, subunitPrice: $subunitPrice, currency: $currency, dueAt: $dueAt, idemKey: $idemKey, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, note: $note)';
+  return 'Bid(id: $id, requestId: $requestId, senderId: $senderId, subunitPrice: $subunitPrice, currency: $currency, deadline: $deadline, idemKey: $idemKey, status: $status, createdAt: $createdAt, updatedAt: $updatedAt, note: $note)';
 }
 
 
@@ -267,7 +267,7 @@ abstract mixin class _$BidCopyWith<$Res> implements $BidCopyWith<$Res> {
   factory _$BidCopyWith(_Bid value, $Res Function(_Bid) _then) = __$BidCopyWithImpl;
 @override @useResult
 $Res call({
-@DocumentIdField() String id, String requestId, String senderId, int subunitPrice, String currency, DateTime dueAt, String idemKey, BidStatus status, DateTime? createdAt, DateTime? updatedAt, String? note
+@DocumentIdField() String id, String requestId, String senderId, int subunitPrice, String currency, Duration deadline, String idemKey, BidStatus status, DateTime? createdAt, DateTime? updatedAt, String? note
 });
 
 
@@ -284,15 +284,15 @@ class __$BidCopyWithImpl<$Res>
 
 /// Create a copy of Bid
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? subunitPrice = null,Object? currency = null,Object? dueAt = null,Object? idemKey = null,Object? status = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? note = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? requestId = null,Object? senderId = null,Object? subunitPrice = null,Object? currency = null,Object? deadline = null,Object? idemKey = null,Object? status = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? note = freezed,}) {
   return _then(_Bid(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
 as String,subunitPrice: null == subunitPrice ? _self.subunitPrice : subunitPrice // ignore: cast_nullable_to_non_nullable
 as int,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
-as String,dueAt: null == dueAt ? _self.dueAt : dueAt // ignore: cast_nullable_to_non_nullable
-as DateTime,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
+as String,deadline: null == deadline ? _self.deadline : deadline // ignore: cast_nullable_to_non_nullable
+as Duration,idemKey: null == idemKey ? _self.idemKey : idemKey // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as BidStatus,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable

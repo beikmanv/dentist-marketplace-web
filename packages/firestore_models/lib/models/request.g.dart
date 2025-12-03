@@ -13,7 +13,7 @@ _LabworkRequest _$LabworkRequestFromJson(Map<String, dynamic> json) =>
       recipientId: json['recipientId'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
-      requiredAt: DateTime.parse(json['requiredAt'] as String),
+      deadline: Duration(microseconds: (json['deadline'] as num).toInt()),
       status: $enumDecode(_$LabworkStatusEnumMap, json['status']),
       idemKey: json['idemKey'] as String,
       note: json['note'] as String?,
@@ -26,7 +26,7 @@ Map<String, dynamic> _$LabworkRequestToJson(_LabworkRequest instance) =>
       'recipientId': instance.recipientId,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
-      'requiredAt': instance.requiredAt.toIso8601String(),
+      'deadline': instance.deadline.inMicroseconds,
       'status': _$LabworkStatusEnumMap[instance.status]!,
       'idemKey': instance.idemKey,
       'note': instance.note,
@@ -48,7 +48,7 @@ _MaterialsRequest _$MaterialsRequestFromJson(Map<String, dynamic> json) =>
       senderId: json['senderId'] as String,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
-      requiredAt: DateTime.parse(json['requiredAt'] as String),
+      deadline: Duration(microseconds: (json['deadline'] as num).toInt()),
       status: $enumDecode(_$MaterialsStatusEnumMap, json['status']),
       idemKey: json['idemKey'] as String,
       materials:
@@ -70,7 +70,7 @@ Map<String, dynamic> _$MaterialsRequestToJson(_MaterialsRequest instance) =>
       'senderId': instance.senderId,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt.toIso8601String(),
-      'requiredAt': instance.requiredAt.toIso8601String(),
+      'deadline': instance.deadline.inMicroseconds,
       'status': _$MaterialsStatusEnumMap[instance.status]!,
       'idemKey': instance.idemKey,
       'materials': instance.materials?.map((e) => e.toJson()).toList(),
@@ -128,9 +128,9 @@ class LabworkRequestPatchBuilder<$$T extends LabworkRequest?>
     field: path.append('updatedAt'),
   );
 
-  /// Update requiredAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> requiredAt = DateTimeFieldUpdate(
-    field: path.append('requiredAt'),
+  /// Update deadline field `Duration`
+  late final DurationFieldUpdate<Duration> deadline = DurationFieldUpdate(
+    field: path.append('deadline'),
   );
 
   /// Update status field `LabworkStatus`
@@ -201,11 +201,11 @@ class LabworkRequestFilterBuilder extends FilterBuilderNode {
         toJson: (value) => const DateTimeConverter().toJson(value),
       );
 
-  /// Filter by requiredAt
-  late final ComparableFilterField<DateTime> requiredAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('requiredAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
+  /// Filter by deadline
+  late final ComparableFilterField<Duration> deadline =
+      ComparableFilterField<Duration>(
+        field: path.append('deadline'),
+        toJson: (value) => const DurationConverter().toJson(value),
       );
 
   /// Filter by status
@@ -282,9 +282,9 @@ class LabworkRequestOrderByBuilder extends OrderByFieldNode {
     context: $context,
   );
 
-  /// Access nested requiredAt for ordering
-  late final OrderByField<DateTime> requiredAt = OrderByField<DateTime>(
-    field: path.append('requiredAt'),
+  /// Access nested deadline for ordering
+  late final OrderByField<Duration> deadline = OrderByField<Duration>(
+    field: path.append('deadline'),
     context: $context,
   );
 
@@ -351,9 +351,9 @@ class MaterialsRequestPatchBuilder<$$T extends MaterialsRequest?>
     field: path.append('updatedAt'),
   );
 
-  /// Update requiredAt field `DateTime`
-  late final DateTimeFieldUpdate<DateTime> requiredAt = DateTimeFieldUpdate(
-    field: path.append('requiredAt'),
+  /// Update deadline field `Duration`
+  late final DurationFieldUpdate<Duration> deadline = DurationFieldUpdate(
+    field: path.append('deadline'),
   );
 
   /// Update status field `MaterialsStatus`
@@ -446,11 +446,11 @@ class MaterialsRequestFilterBuilder extends FilterBuilderNode {
         toJson: (value) => const DateTimeConverter().toJson(value),
       );
 
-  /// Filter by requiredAt
-  late final ComparableFilterField<DateTime> requiredAt =
-      ComparableFilterField<DateTime>(
-        field: path.append('requiredAt'),
-        toJson: (value) => const DateTimeConverter().toJson(value),
+  /// Filter by deadline
+  late final ComparableFilterField<Duration> deadline =
+      ComparableFilterField<Duration>(
+        field: path.append('deadline'),
+        toJson: (value) => const DurationConverter().toJson(value),
       );
 
   /// Filter by status
@@ -562,9 +562,9 @@ class MaterialsRequestOrderByBuilder extends OrderByFieldNode {
     context: $context,
   );
 
-  /// Access nested requiredAt for ordering
-  late final OrderByField<DateTime> requiredAt = OrderByField<DateTime>(
-    field: path.append('requiredAt'),
+  /// Access nested deadline for ordering
+  late final OrderByField<Duration> deadline = OrderByField<Duration>(
+    field: path.append('deadline'),
     context: $context,
   );
 

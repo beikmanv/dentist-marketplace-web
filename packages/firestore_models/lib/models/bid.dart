@@ -14,7 +14,7 @@ abstract class Bid with _$Bid {
     required String senderId,
     required int subunitPrice,
     required String currency,
-    required DateTime dueAt,
+    required Duration deadline,
     required String idemKey,
     required BidStatus status,
     DateTime? createdAt,

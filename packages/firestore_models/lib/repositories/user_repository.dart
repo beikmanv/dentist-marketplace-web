@@ -5,7 +5,6 @@ import 'package:dental_marketplace_models/schema.dart' show db, $AppSchemaODM;
 import 'package:firebase_auth/firebase_auth.dart' as auth;
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firestore_odm/firestore_odm.dart';
-import 'package:flutter/widgets.dart';
 
 class UserRepository {
   final _auth = FirebaseAuth.instance;
@@ -58,11 +57,11 @@ class UserRepository {
         id: user.raw.uid,
         createdAt: FirestoreODM.serverTimestamp,
         updatedAt: FirestoreODM.serverTimestamp,
-        name: name ?? user.raw.displayName ?? "Anonymous user",
+        name: name ?? user.raw.displayName ?? 'Anonymous user',
         email: user.raw.email ?? '',
         role: role ?? UserRole.dentist,
         profile: Profile(
-          name: name ?? user.raw.displayName ?? "Anonymous user",
+          name: name ?? user.raw.displayName ?? 'Anonymous user',
         ),
         lastLogin: FirestoreODM.serverTimestamp,
       ));
@@ -83,11 +82,7 @@ class UserRepository {
   Future<void> updateUser({
     required String id,
     required Function(u.User) updateWith,
-  }) async {
-    final userDoc = db.users(id);
-
-    return await userDoc.modify((user) => updateWith(user));
-  }
+  }) async => await db.users(id).modify((user) => updateWith(user));
 
   Future<auth.UserCredential> signInWithEmail(
     String email,

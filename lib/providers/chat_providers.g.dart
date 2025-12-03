@@ -175,7 +175,7 @@ final class MessageControllerProvider
   }
 }
 
-String _$messageControllerHash() => r'39db9be2537f0edc3aead7538e289f8d0f2fb2df';
+String _$messageControllerHash() => r'd7a96995f900685accb1f6aa2d34f23b86a18623';
 
 abstract class _$MessageController extends $Notifier<void> {
   void build();

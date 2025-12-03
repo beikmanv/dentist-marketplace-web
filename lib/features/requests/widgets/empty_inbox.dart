@@ -52,7 +52,7 @@ class EmptyInbox extends ConsumerWidget {
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
-                    onPressed: () => context.push('/material/new'),
+                    onPressed: () => context.push('/materials/new'),
                     icon: const Icon(Icons.shopping_bag_outlined),
                     label: Text('requestsInbox.materialOrder'.tr()),
                   ),
@@ -99,16 +99,24 @@ class EmptyInbox extends ConsumerWidget {
         materials: materials,
         senderId: user.id,
         maxDistanceKm: 20.0,
-        destination: _hatay
+        destination: _hatay,
       );
 
       if (context.mounted) {
         final backTo = GoRouterState.of(context).uri.toString();
-        context.replace('/request/$id', extra: {'backTo': backTo});
+        context.replaceNamed(
+          'request::Detail',
+          pathParameters: {
+            'id': id,
+            'requestKind': RequestKind.materials.name,
+          },
+          extra: {'backTo': backTo},
+        );
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('requestMaterials failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, '$e');
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }

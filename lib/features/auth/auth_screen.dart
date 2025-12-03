@@ -3,6 +3,7 @@ import 'package:dental_marketplace_models/models/user.dart' show FirebaseUser;
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
 import 'package:dental_marketplace_mvp/providers/user_providers.dart';
 import 'package:dental_marketplace_mvp/utils/map_apis.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,8 +61,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     UserRole? role,
   }) async {
     final controller = ref.read(userControllerProvider.notifier);
-    final u = await controller.fetchUser(FirebaseUser(fbUser), name: name, role: role);
-    debugPrint("User: ${u?.toJson().prettify()}");
+    final u = await controller.fetchUser(
+      FirebaseUser(fbUser),
+      name: name,
+      role: role,
+    );
+    debugPrint('User: ${u?.toJson().prettify()}');
   }
 
   Future<UserRole?> _chooseRoleDialog() async {
@@ -148,11 +153,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     } on FirebaseAuthException catch (e) {
       final msg = e.message ?? e.code;
       debugPrint('❌ FirebaseAuth (google) error: ${e.code} — $msg');
-      if (mounted) setState(() => _error = msg);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
+        setState(() => _error = msg);
+        showSnackBar(context, msg);
       }
     } catch (e) {
       debugPrint('❌ Google sign-in error: $e');
@@ -179,9 +182,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         final msg = tr('auth.errors.enterEmailFirst');
         debugPrint('❌ Email/password missing');
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(msg)));
+          showSnackBar(context, msg);
         }
         return;
       }
@@ -191,9 +192,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           final msg = tr('auth.errors.passwordsDontMatch');
           debugPrint('❌ Passwords do not match');
           if (mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(msg)));
+            showSnackBar(context, msg);
           }
           return;
         }
@@ -217,9 +216,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         }
 
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(tr('auth.accountCreated'))));
+          showSnackBar(context, tr('auth.accountCreated'));
           // Go to role gate; router redirect will place user on the right home
           context.pushReplacement('/');
         }
@@ -246,9 +243,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       debugPrint('❌ FirebaseAuth (email) error: ${e.code} — $msg');
       if (mounted) {
         setState(() => _error = msg);
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(msg)));
+       showSnackBar(context, msg);
       }
     } catch (e, st) {
       debugPrint('❌ Other email flow error: $e\n$st');
@@ -292,7 +287,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             return Scaffold(
               appBar: AppBar(
                 title: Text(
-                  'auth.welcome'.tr(),
+                  'role.welcome'.tr(namedArgs: {'name': u.name}),
                   style: const TextStyle(fontSize: 18),
                 ),
                 actions: appActions(
@@ -430,24 +425,22 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           Row(
                             children: [
                               FilledButton(
-                                onPressed: _busy ? null : () async => _emailFlow(ref),
-                                child: _busy ? CircularProgressIndicator() : Text(
-                                  reg
-                                      ? 'auth.createAccount'.tr()
-                                      : 'auth.signIn'.tr(),
-                                ),
+                                onPressed: _busy
+                                    ? null
+                                    : () async => _emailFlow(ref),
+                                child: _busy
+                                    ? CircularProgressIndicator()
+                                    : Text(
+                                        reg
+                                            ? 'auth.createAccount'.tr()
+                                            : 'auth.signIn'.tr(),
+                                      ),
                               ),
                               const SizedBox(width: 12),
                               TextButton(
                                 onPressed: () async {
                                   if (_emailCtrl.text.isEmpty) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'auth.errors.enterEmailFirst'.tr(),
-                                        ),
-                                      ),
-                                    );
+                                    showSnackBar(context, 'auth.errors.enterEmailFirst'.tr());
                                     return;
                                   }
                                   await FirebaseAuth.instance
@@ -455,11 +448,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                         email: _emailCtrl.text.trim(),
                                       );
                                   if (context.mounted) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text('auth.resetSent'.tr()),
-                                      ),
-                                    );
+                                    showSnackBar(context, 'auth.resetSent'.tr());
                                   }
                                 },
                                 child: Text('auth.forgot'.tr()),

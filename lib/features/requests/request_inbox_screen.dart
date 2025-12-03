@@ -37,7 +37,7 @@ class RequestsInboxScreen extends ConsumerWidget {
             );
           }
           if (error != null) {
-            return Scaffold(body: Center(child: Text('Error: $error')));
+            return Scaffold(body: Center(child: Text('common.error'.tr())));
           }
 
           return Scaffold(
@@ -79,7 +79,7 @@ class RequestsInboxScreen extends ConsumerWidget {
               );
             },
             error: (error, _) =>
-                Scaffold(body: Center(child: Text('Error: $error'))),
+                Scaffold(body: Center(child: Text('common.error'.tr()))),
             loading: () => const Scaffold(
               body: Center(child: CircularProgressIndicator()),
             ),
@@ -107,7 +107,7 @@ class RequestsInboxScreen extends ConsumerWidget {
             );
           },
           error: (error, _) =>
-              Scaffold(body: Center(child: Text('Error: $error'))),
+              Scaffold(body: Center(child: Text('common.error'.tr()))),
           loading: () =>
               const Scaffold(body: Center(child: CircularProgressIndicator())),
         );

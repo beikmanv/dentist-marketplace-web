@@ -407,7 +407,7 @@ final class UserControllerProvider
   UserController create() => UserController();
 }
 
-String _$userControllerHash() => r'0058f35660343daedd0bf8507bc65c516f4e1d40';
+String _$userControllerHash() => r'3725725890e9df61906aa9bb691c7f08f09bd36b';
 
 abstract class _$UserController extends $AsyncNotifier<u.User?> {
   FutureOr<u.User?> build();

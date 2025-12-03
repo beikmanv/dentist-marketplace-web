@@ -12,11 +12,13 @@ abstract class BaseRequest {
   String get senderId;
   DateTime get createdAt;
   DateTime get updatedAt;
-  DateTime get requiredAt;
+  Duration get deadline;
   String get idemKey;
   Enum get status;
 
   RequestKind get kind;
+  DateTime get requestedAt;
+  DateTime get requiredAt;
 }
 
 @freezed
@@ -30,7 +32,7 @@ abstract class LabworkRequest with _$LabworkRequest implements BaseRequest {
     required String recipientId,
     required DateTime createdAt,
     required DateTime updatedAt,
-    required DateTime requiredAt,
+    required Duration deadline,
     required LabworkStatus status,
     required String idemKey,
     String? note,
@@ -41,6 +43,16 @@ abstract class LabworkRequest with _$LabworkRequest implements BaseRequest {
 
   @override
   RequestKind get kind => RequestKind.labwork;
+
+  @override
+  DateTime get requestedAt {
+    return createdAt;
+  }
+
+  @override
+  DateTime get requiredAt {
+    return createdAt.add(deadline);
+  }
 }
 
 @freezed
@@ -53,11 +65,10 @@ abstract class MaterialsRequest with _$MaterialsRequest implements BaseRequest {
     required String senderId,
     required DateTime createdAt,
     required DateTime updatedAt,
-    required DateTime requiredAt,
+    required Duration deadline,
     required MaterialsStatus status,
     required String idemKey,
-    @Default([])
-    List<MaterialOrder>? materials,
+    @Default([]) List<MaterialOrder>? materials,
     @Default(20.0) double catchmentAreaKm,
     @JsonKey(toJson: locationToJson, fromJson: locationFromJson)
     Location? destination,
@@ -70,4 +81,14 @@ abstract class MaterialsRequest with _$MaterialsRequest implements BaseRequest {
 
   @override
   RequestKind get kind => RequestKind.materials;
+
+  @override
+  DateTime get requestedAt {
+    return createdAt;
+  }
+
+  @override
+  DateTime get requiredAt {
+    return createdAt.add(deadline);
+  }
 }

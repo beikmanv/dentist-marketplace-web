@@ -18,7 +18,10 @@ dependencies:
   cloud_firestore: ^5.4.4
 
   # Firebase type safety
-  firestore_odm: ^4.0.0-dev.1
+  firestore_odm:
+    git:
+        url: https://github.com/baldwinboy/firestore_odm.git
+        path: packages/firestore_odm
   freezed_annotation: ^3.0.0
   json_annotation: ^4.9.0
   fast_immutable_collections: ^11.1.0

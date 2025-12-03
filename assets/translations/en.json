@@ -35,16 +35,23 @@
     "inbox": "Inbox",
     "language": "Language",
     "switchRole": "Switch Role",
+    "signOut": "Sign out",
     "accept": "Accept",
     "decline": "Decline",
     "send": "Send",
     "markCompleted": "Mark Completed",
-    "completed": "Completed"
+    "completed": "Completed",
+    "offerPrice": "Offer price"
   },
 
   "common": {
     "cancel": "Cancel",
-    "delete": "Delete"
+    "delete": "Delete",
+    "error": "Something went wrong. Refresh the page or try again later.",
+    "you": "You",
+    "pleaseWait": "Please wait...",
+    "submit": "Submit",
+    "back": "Back"
   },
 
   "inbox": {
@@ -84,6 +91,7 @@
     "deleteRequestTitle": "Delete request?",
     "deleteRequestContent": "This will permanently remove the request.",
     "materials": "Materials",
+    "lab": "Lab work",
     "by": "By"
   },
 
@@ -92,33 +100,46 @@
     "tabs": {
       "details": "Details",
       "bids": "Bids",
+      "chat": "Chat",
       "files": "Files"
     },
     "dentist": "Dentist",
+    "status": "Status",
     "radius": "Radius",
+    "type": "Type",
     "materials": "Materials",
+    "lab": "Lab work",
     "bids": "Bids",
     "accepted": "Accepted",
     "noteFromDentist": "Note from Dentist",
-    "noBidsYet": "No bids yet"
+    "noBidsYet": "No bids yet",
+    "caseProgress": "Case progress",
+    "openShared": "Open shared detail"
   },
 
   "status": {
-    "requested": "REQUESTED",
-    "accepted": "ACCEPTED",
-    "completed": "COMPLETED"
-  },
-
-  "stage": {
+    "pending": "Pending",
+    "backlog": "Backlog",
+    "rejected": "Rejected",
+    "requested": "Requested",
+    "accepted": "Accepted",
     "pickup": "Pickup",
     "inDesign": "In Design",
     "ready": "Ready",
-    "delivered": "Delivered"
+    "delivered": "Delivered",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
   },
 
   "bid": {
     "price": "Price",
-    "eta": "ETA"
+    "eta": "ETA",
+    "note": "Note (optional)",
+    "deliveredBy": "Delivered by {date}",
+    "sentAt": "Sent at {date}",
+    "current": "Your current bid",
+    "enterValidPrice": "Enter a valid price",
+    "enterValidEta": "Enter a valid ETA"
   },
 
   "snack": {
@@ -128,13 +149,13 @@
     "noImage": "No image selected",
     "imageLoaded": "Image loaded",
     "readError": "Could not read image data",
-    "pickFailed": "Image pick failed: {0}"
+    "pickFailed": "Image pick failed: {error}"
   },
 
   "materials": {
     "selectTitle": "Material Order",
     "goToCart": "Go to Cart / Confirm",
-    "loadError": "Could not load catalog: {0}",
+    "loadError": "Could not load catalog: {error}",
 
     "confirm": {
       "title": "Confirm",
@@ -158,7 +179,8 @@
     "caseNotes": "Case notes",
     "caseNotesHint": "Notes for the lab (shade, tooth #, pickup details, etc.)",
     "pickupIn": "Pickup in",
-    "createRequest": "Create Request"
+    "createRequest": "Create Request",
+    "confirmTitle": "Send request"
   },
 
   "lab": {
@@ -168,12 +190,16 @@
       "inbox": {
         "title": "Requests Inbox",
         "subtitle": "Incoming requests for your lab",
-        "empty": "No lab requests yet"
+        "empty": "No lab requests yet",
+        "oneNew": "1 new request",
+        "manyNew": "{count} new requests"
       },
       "board": {
         "title": "Job Board",
         "subtitle": "All open cases near you",
-        "empty": "No jobs yet"
+        "empty": "No jobs yet",
+        "oneActive": "1 active job",
+        "manyActive": "{count} active jobs"
       },
       "profile": {
         "title": "Profile",
@@ -208,7 +234,8 @@
         "title": "Catalog",
         "subtitle": "Manage items & prices"
       }
-    }
+    },
+    "badRole": "Sign in as a Supplier (or switch role) to see open RFQs near you."
   },
 
   "supplier.rfq.title": "RFQ Feed",
@@ -236,12 +263,13 @@
     "confirmPassword": "Confirm password",
     "signIn": "Sign in",
     "forgot": "Forgot password?",
-    "redirecting": "Redirecting"
+    "redirecting": "Redirecting",
+    "signedOut": "Signed out"
   },
 
   "role": {
     "selectTitle": "Choose your role",
-    "welcome": "Welcome {0}",
+    "welcome": "Welcome {name}",
     "dentist": "Dentist",
     "lab": "Lab",
     "supplier": "Supplier"

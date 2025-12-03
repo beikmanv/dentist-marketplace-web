@@ -1,7 +1,6 @@
 import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_models/models/request.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
-import 'package:dental_marketplace_mvp/features/chat/chat_dialog.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_detail_bottom_sheet.dart';
 import 'package:dental_marketplace_mvp/providers/bid_providers.dart';
 import 'package:dental_marketplace_mvp/providers/request_providers.dart';
@@ -9,6 +8,7 @@ import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 class LabworkRequestBottomActions extends ConsumerWidget {
   const LabworkRequestBottomActions({super.key, required this.r});
@@ -38,14 +38,12 @@ class LabworkRequestBottomActions extends ConsumerWidget {
             child: Row(
               children: [
                 FilledButton.tonal(
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (_) => ChatDialog(
-                      requestId: r.id,
-                      recipientId: r.recipientId,
-                      requestKind: r.kind.name,
+                  onPressed: () =>
+                      context.goNamed(
+                      'request::Detail',
+                      pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                      queryParameters: {'tab': 'chat'},
                     ),
-                  ),
                   child: Text('action.chat'.tr()),
                 ),
                 const Spacer(),
@@ -120,9 +118,43 @@ class LabworkRequestBottomActions extends ConsumerWidget {
       if (context.mounted) {
         showSnackBar(context, successMsg);
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('❌ Labwork request update failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, e.toString());
+        showSnackBar(context, 'common.error'.tr());
+      }
+    }
+  }
+
+  Future<void> _submitBid(
+    WidgetRef ref,
+    BuildContext context,
+    String senderId,
+    String requestId,
+    double price,
+    int etaHours,
+    String? note,
+  ) async {
+    final controller = ref.read(bidControllerProvider.notifier);
+
+    try {
+      await controller.submitBid(
+        senderId: senderId,
+        requestId: requestId,
+        requestKind: RequestKind.labwork,
+        subunitPrice: (price * 100).ceil(),
+        pickupEtaHours: etaHours,
+        currency: 'usd',
+        note: note,
+      );
+
+      if (context.mounted) {
+        showSnackBar(context, 'snack.bidSent'.tr());
+      }
+    } catch (e, st) {
+      debugPrint('❌ Submit bid failed: $e\n$st');
+      if (context.mounted) {
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }
@@ -157,24 +189,20 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
               children: [
                 if (r.recipientId != null && r.recipientId!.isNotEmpty) ...[
                   FilledButton.tonal(
-                    onPressed: () => showDialog(
-                      context: context,
-                      builder: (_) => ChatDialog(
-                        requestId: r.id,
-                        recipientId: r.recipientId!,
-                        requestKind: r.kind.name,
-                      ),
+                    onPressed: () => context.goNamed(
+                      'request::Detail',
+                      pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                      queryParameters: {'c': 1},
                     ),
                     child: Text('action.chat'.tr()),
                   ),
                   const Spacer(),
                 ],
 
-                // --- Lab bid (offer price) ---
                 if (canSupplierBid)
                   FilledButton.icon(
                     icon: const Icon(Icons.local_offer),
-                    label: Text('labs.offerPrice'.tr()),
+                    label: Text('action.offerPrice'.tr()),
                     onPressed: () async {
                       FocusScope.of(context).unfocus();
                       final priceCtrl = TextEditingController();
@@ -204,7 +232,7 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
                         }
 
                         if (context.mounted) {
-                          await _submitLabBid(
+                          await _submitBid(
                             ref,
                             context,
                             r.id,
@@ -255,14 +283,15 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
       if (context.mounted) {
         showSnackBar(context, successMsg);
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('❌ Materials request update failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, e.toString());
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }
 
-  Future<void> _submitLabBid(
+  Future<void> _submitBid(
     WidgetRef ref,
     BuildContext context,
     String senderId,
@@ -277,18 +306,20 @@ class MaterialsRequestBottomActions extends ConsumerWidget {
       await controller.submitBid(
         senderId: senderId,
         requestId: requestId,
+        requestKind: RequestKind.materials,
         subunitPrice: (price * 100).ceil(),
         pickupEtaHours: etaHours,
-        currency: "usd",
+        currency: 'usd',
         note: note,
       );
 
       if (context.mounted) {
         showSnackBar(context, 'snack.bidSent'.tr());
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('❌ Submit bid failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, 'Error submitting lab bid: $e');
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }

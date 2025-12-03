@@ -27,7 +27,7 @@ class LabDirectoryPage extends ConsumerWidget {
           ),
           body: labsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, st) => Center(child: Text('Error: $e')),
+            error: (e, st) => Center(child: Text('common.error'.tr())),
             data: (labs) {
               if (labs == null || labs.isEmpty) {
                 // optional: friendly empty — but usually there will be at least lab@gmail.com
@@ -40,7 +40,7 @@ class LabDirectoryPage extends ConsumerWidget {
                 itemBuilder: (_, i) {
                   final lab = labs[i];
                   final subtitle =
-                      '★ ${lab.profile.averageRating?.toStringAsFixed(2) ?? "0.00"}';
+                      '★ ${lab.profile.averageRating.toStringAsFixed(2)}';
                   return Card(
                     child: ListTile(
                       leading: const Icon(Icons.science_outlined),
@@ -63,7 +63,7 @@ class LabDirectoryPage extends ConsumerWidget {
       },
       loading: () =>
           const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+      error: (e, st) => Scaffold(body: Center(child: Text('common.error'.tr()))),
     );
   }
 }

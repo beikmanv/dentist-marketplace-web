@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui' as ui;
 import 'package:dental_marketplace_mvp/providers/router_providers.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -16,16 +17,18 @@ final class LogObserver extends ProviderObserver {
     Object? previousValue,
     Object? newValue,
   ) {
-    debugPrint(
-      '🟡 [Provider] ${context.provider.name ?? context.runtimeType} -> $newValue',
-    );
+    final log =
+        '🟡 [Provider] ${context.provider.name ?? context.runtimeType} -> $newValue';
+    final isTruncated = log.length > 2048;
+    debugPrint('${log.substring(0, min(log.length, 2048))}${isTruncated ? '...(truncated)' : ''}');
   }
 
   @override
   void didAddProvider(ProviderObserverContext context, Object? value) {
-    debugPrint(
-      '🟢 [Provider add] ${context.provider.name ?? context.runtimeType} -> $value',
-    );
+    final log =
+        '🟢 [Provider add] ${context.provider.name ?? context.runtimeType} -> $value';
+    final isTruncated = log.length > 2048;
+    debugPrint('${log.substring(0, min(log.length, 2048))}${isTruncated ? '...(truncated)' : ''}');
   }
 
   @override

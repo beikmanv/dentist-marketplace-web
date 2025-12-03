@@ -1,4 +1,4 @@
-library i18n;
+library;
 
 import 'package:easy_localization/easy_localization.dart';
 

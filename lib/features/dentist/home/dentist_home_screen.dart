@@ -3,6 +3,7 @@ import 'package:dental_marketplace_mvp/core/app_actions.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
 import 'package:dental_marketplace_mvp/providers/dentist_ui_providers.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,7 +83,6 @@ class DentistHomeScreen extends ConsumerWidget {
       },
       onUnAuthenticated: () => SignInPrompt(title: 'home.title'.tr()),
     );
-  
   }
 }
 
@@ -317,9 +317,7 @@ class _HeroCard extends ConsumerWidget {
           );
           if (result == null || result.files.isEmpty) {
             if (context.mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('snack.noImage'.tr())));
+              showSnackBar(context, 'snack.noImage'.tr());
             }
 
             return;
@@ -342,24 +340,21 @@ class _HeroCard extends ConsumerWidget {
             // Clear URL/asset if previously set
             heroImageController.set(value: null);
             if (context.mounted) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text('snack.imageLoaded'.tr())));
+              showSnackBar(context, 'snack.imageLoaded'.tr());
             }
           }
 
           if (context.mounted) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text('snack.readError'.tr())));
+            showSnackBar(context, 'snack.readError'.tr());
           }
           debugPrint(
             'FilePicker returned file with no bytes and no readable stream.',
           );
         } catch (e) {
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(tr('snack.pickFailed', args: ['$e']))),
+            showSnackBar(
+              context,
+              tr('snack.pickFailed', namedArgs: {'error': '$e'}),
             );
           }
           debugPrint('FilePicker error: $e');

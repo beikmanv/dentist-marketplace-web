@@ -27,21 +27,26 @@ class MessageController extends _$MessageController {
     _repo = ref.watch(messageRepositoryProvider);
   }
 
-  Future<Message> sendMessage({
+  Message createMessage({
     required String senderId,
-    required String recipientId,
+    required String senderName,
     required String requestId,
     required RequestKind requestKind,
     required String text,
     String? replyToId,
-  }) async => await _repo.sendMessage(
+  }) => _repo.createMessage(
     senderId: senderId,
-    recipientId: recipientId,
+    senderName: senderName,
     requestId: requestId,
     requestKind: requestKind,
     text: text,
     replyToId: replyToId,
   );
+
+  Future<void> sendMessage({
+    required Message m,
+    required RequestKind requestKind,
+  }) async => await _repo.sendMessage(m: m, requestKind: requestKind);
 
   Future<void> deleteMessage({
     required String id,

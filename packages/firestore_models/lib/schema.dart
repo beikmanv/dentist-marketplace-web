@@ -11,15 +11,16 @@ import 'package:firestore_odm/firestore_odm.dart';
 part 'schema.g.dart';
 
 @Schema()
-@Collection<LabService>("lab_services")
-@Collection<Material>("materials")
-@Collection<MaterialsRequest>("materials_requests")
-@Collection<Bid>("materials_requests/*/bids")
-@Collection<Message>("materials_requests/*/messages")
-@Collection<PortfolioCase>("portfolio_cases")
-@Collection<User>("users")
-@Collection<LabworkRequest>("labwork_requests")
-@Collection<Message>("labwork_requests/*/messages")
-@Collection<Rating>("ratings")
+@Collection<LabService>('lab_services')
+@Collection<Material>('materials')
+@Collection<MaterialsRequest>('materials_requests')
+@Collection<Bid>('materials_requests/*/bids')
+@Collection<Message>('materials_requests/*/messages')
+@Collection<PortfolioCase>('portfolio_cases')
+@Collection<User>('users')
+@Collection<LabworkRequest>('labwork_requests')
+@Collection<Bid>('labwork_requests/*/bids')
+@Collection<Message>('labwork_requests/*/messages')
+@Collection<Rating>('ratings')
 final appSchema = _$AppSchema;
 final db = FirestoreODM(appSchema);

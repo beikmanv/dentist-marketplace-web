@@ -35,16 +35,23 @@
     "inbox": "Gelen Kutusu",
     "language": "Dil",
     "switchRole": "Rol Değiştir",
+    "signOut": "Oturumu kapatmak",
     "accept": "Kabul Et",
     "decline": "Reddet",
     "send": "Gönder",
     "markCompleted": "Tamamlandı Olarak İşaretle",
-    "completed": "Tamamlandı"
+    "completed": "Tamamlandı",
+    "offerPrice": "Teklif fiyatı"
   },
 
   "common": {
     "cancel": "İptal",
-    "delete": "Sil"
+    "delete": "Sil",
+    "error": "Bir sorun oluştu. Sayfayı yenileyin veya daha sonra tekrar deneyin.",
+    "you": "Sen",
+    "pleaseWait": "Lütfen bekleyin...",
+    "submit": "Göndermek",
+    "back": "Geri"
   },
 
   "inbox": {
@@ -68,6 +75,7 @@
     "deleteRequestTitle": "Talep silinsin mi?",
     "deleteRequestContent": "Bu işlem talebi kalıcı olarak silecek.",
     "materials": "Malzemeler",
+    "lab": "Laboratuvar çalışması",
     "by": "Oluşturan"
   },
 
@@ -92,33 +100,46 @@
     "tabs": {
       "details": "Detaylar",
       "bids": "Teklifler",
+      "chat": "Sohbet",
       "files": "Dosyalar"
     },
     "dentist": "Diş Hekimi",
+    "status": "Durum",
     "radius": "Mesafe",
+    "type": "Tür",
     "materials": "Malzemeler",
+    "lab": "Laboratuvar çalışması",
     "bids": "Teklifler",
     "accepted": "Kabul Edildi",
     "noteFromDentist": "Diş Hekiminden Not",
-    "noBidsYet": "Henüz teklif yok"
+    "noBidsYet": "Henüz teklif yok",
+    "caseProgress": "Dava ilerlemesi",
+    "openShared": "Paylaşılan görünümü aç"
   },
 
   "status": {
-    "requested": "TALEP EDİLDİ",
-    "accepted": "KABUL EDİLDİ",
-    "completed": "TAMAMLANDI"
-  },
-
-  "stage": {
-    "pickup": "Teslim Alma",
-    "inDesign": "Tasarım Aşamasında",
+    "pending": "Beklemede",
+    "backlog": "Birikmiş iş",
+    "rejected": "Reddedildi",
+    "requested": "Talep edildi",
+    "accepted": "Kabul edildi",
+    "pickup": "Teslim al",
+    "inDesign": "Tasarımda",
     "ready": "Hazır",
-    "delivered": "Teslim Edildi"
+    "delivered": "Teslim edildi",
+    "completed": "Tamamlandı",
+    "cancelled": "İptal edildi"
   },
 
   "bid": {
     "price": "Fiyat",
-    "eta": "Tahmini Süre"
+    "eta": "Tahmini Süre",
+    "note": "Not (isteğe bağlı)",
+    "deliveredBy": "{date}'te teslim edilecek",
+    "sentAt": "{date}'te gönderildi",
+    "current": "Mevcut teklifiniz",
+    "enterValidPrice": "Geçerli bir fiyat girin",
+    "enterValidEta": "Geçerli bir tahmini varış saati girin"
   },
 
   "snack": {
@@ -128,13 +149,14 @@
     "noImage": "Görsel seçilmedi",
     "imageLoaded": "Görsel yüklendi",
     "readError": "Görsel verisi okunamadı",
-    "pickFailed": "Görsel seçimi başarısız: {0}"
+    "pickFailed": "Görsel seçimi başarısız: {error}",
+    "error": "Bir sorun oluştu. Sayfayı yenileyin veya daha sonra tekrar deneyin."
   },
 
   "materials": {
     "selectTitle": "Malzeme Siparişi",
     "goToCart": "Sepete Git / Onayla",
-    "loadError": "Katalog yüklenemedi: {0}",
+    "loadError": "Katalog yüklenemedi: {error}",
 
     "confirm": {
       "title": "Onayla",
@@ -157,7 +179,8 @@
     "caseNotes": "Vaka notları",
     "caseNotesHint": "Laboratuvar için notlar (renk tonu, diş no, teslimat detayları vb.)",
     "pickupIn": "Teslim süresi",
-    "createRequest": "Talep Oluştur"
+    "createRequest": "Talep Oluştur",
+    "confirmTitle": "İstek gönder"
   },
 
   "lab": {
@@ -167,12 +190,16 @@
       "inbox": {
         "title": "Talepler Gelen Kutusu",
         "subtitle": "Laboratuvarınıza gelen talepler",
-        "empty": "Henüz laboratuvar talebi yok"
+        "empty": "Henüz laboratuvar talebi yok",
+        "oneNew": "1 yeni istek",
+        "manyNew": "{count} yeni istek"
       },
       "board": {
         "title": "İş Panosu",
         "subtitle": "Yakınınızdaki tüm açık vakalar",
-        "empty": "Henüz iş yok"
+        "empty": "Henüz iş yok",
+        "oneActive": "1 aktif iş",
+        "manyActive": "{count} aktif iş"
       },
       "profile": {
         "title": "Profil",
@@ -207,7 +234,8 @@
         "title": "Katalog",
         "subtitle": "Ürünleri ve fiyatları yönetin"
       }
-    }
+    },
+    "badRole": "Yakınınızdaki açık RFQ'ları görmek için Tedarikçi olarak oturum açın (veya rol değiştirin)."
   },
 
   "supplier.rfq.title": "Teklif Akışı (RFQ)",
@@ -235,12 +263,13 @@
     "confirmPassword": "Şifreyi onayla",
     "signIn": "Giriş Yap",
     "forgot": "Şifremi unuttum",
-    "redirecting": "Yönlendiriliyor"
+    "redirecting": "Yönlendiriliyor",
+    "signedOut": "Oturumu kapattım"
   },
 
   "role": {
     "selectTitle": "Rolünüzü seçin",
-    "welcome": "Hoş geldiniz {0}",
+    "welcome": "Hoş geldiniz {name}",
     "dentist": "Diş Hekimi",
     "lab": "Laboratuvar",
     "supplier": "Tedarikçi"

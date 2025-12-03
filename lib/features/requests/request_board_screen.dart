@@ -33,7 +33,7 @@ class RequestsBoardScreen extends ConsumerWidget {
         }
 
         if (error != null) {
-          return Scaffold(body: Center(child: Text('Error: $error')));
+          return Scaffold(body: Center(child: Text('common.error'.tr())));
         }
 
         final columns = r?.entries.toList();

@@ -39,7 +39,7 @@ class LabworkDetailTab extends ConsumerWidget {
                   InfoBadge(
                     icon: Icons.category,
                     label: t('detail.type'),
-                    value: 'Labwork',
+                    value: t('detail.labwork'),
                   ),
                 ],
               ),
@@ -68,7 +68,7 @@ class LabworkDetailTab extends ConsumerWidget {
                   r.recipientId == u.id) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'Case progress',
+                 t('detail.caseProgress'),
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
                 const SizedBox(height: 6),
@@ -117,7 +117,7 @@ class MaterialsDetailTab extends ConsumerWidget {
                   InfoBadge(
                     icon: Icons.category,
                     label: t('detail.type'),
-                    value: 'Materials',
+                    value: t('detail.materials'),
                   ),
                 ],
               ),
@@ -158,7 +158,7 @@ class MaterialsDetailTab extends ConsumerWidget {
                   r.recipientId == u.id) ...[
                 const SizedBox(height: 16),
                 Text(
-                  'Case progress',
+                  t('detail.caseProgress'),
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
                 const SizedBox(height: 6),

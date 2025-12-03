@@ -58,7 +58,7 @@ final class BidByIdProvider
     with $FutureModifier<Bid?>, $StreamProvider<Bid?> {
   const BidByIdProvider._({
     required BidByIdFamily super.from,
-    required (String, String) super.argument,
+    required (String, String, RequestKind) super.argument,
   }) : super(
          retry: null,
          name: r'bidByIdProvider',
@@ -86,8 +86,8 @@ final class BidByIdProvider
 
   @override
   Stream<Bid?> create(Ref ref) {
-    final argument = this.argument as (String, String);
-    return bidById(ref, argument.$1, argument.$2);
+    final argument = this.argument as (String, String, RequestKind);
+    return bidById(ref, argument.$1, argument.$2, argument.$3);
   }
 
   @override
@@ -101,10 +101,11 @@ final class BidByIdProvider
   }
 }
 
-String _$bidByIdHash() => r'9f7799b53e6327ac09cc1f63bfca56b5c766a2f3';
+String _$bidByIdHash() => r'6674da52bc4829b233fab906736b7874474d4a86';
 
 final class BidByIdFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<Bid?>, (String, String)> {
+    with
+        $FunctionalFamilyOverride<Stream<Bid?>, (String, String, RequestKind)> {
   const BidByIdFamily._()
     : super(
         retry: null,
@@ -116,17 +117,17 @@ final class BidByIdFamily extends $Family
         isAutoDispose: true,
       );
 
-  BidByIdProvider call(String id, String requestId) =>
-      BidByIdProvider._(argument: (id, requestId), from: this);
+  BidByIdProvider call(String id, String requestId, RequestKind requestKind) =>
+      BidByIdProvider._(argument: (id, requestId, requestKind), from: this);
 
   @override
   String toString() => r'bidByIdProvider';
 }
 
-@ProviderFor(bidForMaterialsRequest)
-const bidForMaterialsRequestProvider = BidForMaterialsRequestFamily._();
+@ProviderFor(bidForRequest)
+const bidForRequestProvider = BidForRequestFamily._();
 
-final class BidForMaterialsRequestProvider
+final class BidForRequestProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<Bid>?>,
@@ -134,12 +135,12 @@ final class BidForMaterialsRequestProvider
           Stream<List<Bid>?>
         >
     with $FutureModifier<List<Bid>?>, $StreamProvider<List<Bid>?> {
-  const BidForMaterialsRequestProvider._({
-    required BidForMaterialsRequestFamily super.from,
-    required String super.argument,
+  const BidForRequestProvider._({
+    required BidForRequestFamily super.from,
+    required (String, RequestKind) super.argument,
   }) : super(
          retry: null,
-         name: r'bidForMaterialsRequestProvider',
+         name: r'bidForRequestProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
@@ -148,13 +149,13 @@ final class BidForMaterialsRequestProvider
   static const $allTransitiveDependencies0 = bidRepositoryProvider;
 
   @override
-  String debugGetCreateSourceHash() => _$bidForMaterialsRequestHash();
+  String debugGetCreateSourceHash() => _$bidForRequestHash();
 
   @override
   String toString() {
-    return r'bidForMaterialsRequestProvider'
+    return r'bidForRequestProvider'
         ''
-        '($argument)';
+        '$argument';
   }
 
   @$internal
@@ -164,14 +165,13 @@ final class BidForMaterialsRequestProvider
 
   @override
   Stream<List<Bid>?> create(Ref ref) {
-    final argument = this.argument as String;
-    return bidForMaterialsRequest(ref, argument);
+    final argument = this.argument as (String, RequestKind);
+    return bidForRequest(ref, argument.$1, argument.$2);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is BidForMaterialsRequestProvider &&
-        other.argument == argument;
+    return other is BidForRequestProvider && other.argument == argument;
   }
 
   @override
@@ -180,27 +180,26 @@ final class BidForMaterialsRequestProvider
   }
 }
 
-String _$bidForMaterialsRequestHash() =>
-    r'1fcb9be0f9ce3b95d526960cc7ea25ea3cd71503';
+String _$bidForRequestHash() => r'7c3389d638bdabdaf6d20bd27d7663cb5ea87f53';
 
-final class BidForMaterialsRequestFamily extends $Family
-    with $FunctionalFamilyOverride<Stream<List<Bid>?>, String> {
-  const BidForMaterialsRequestFamily._()
+final class BidForRequestFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<List<Bid>?>, (String, RequestKind)> {
+  const BidForRequestFamily._()
     : super(
         retry: null,
-        name: r'bidForMaterialsRequestProvider',
+        name: r'bidForRequestProvider',
         dependencies: const <ProviderOrFamily>[bidRepositoryProvider],
         $allTransitiveDependencies: const <ProviderOrFamily>[
-          BidForMaterialsRequestProvider.$allTransitiveDependencies0,
+          BidForRequestProvider.$allTransitiveDependencies0,
         ],
         isAutoDispose: true,
       );
 
-  BidForMaterialsRequestProvider call(String requestId) =>
-      BidForMaterialsRequestProvider._(argument: requestId, from: this);
+  BidForRequestProvider call(String requestId, RequestKind requestKind) =>
+      BidForRequestProvider._(argument: (requestId, requestKind), from: this);
 
   @override
-  String toString() => r'bidForMaterialsRequestProvider';
+  String toString() => r'bidForRequestProvider';
 }
 
 @ProviderFor(BidController)
@@ -235,7 +234,7 @@ final class BidControllerProvider
   }
 }
 
-String _$bidControllerHash() => r'e04601ed51eca3fdbdd16cc568c25b4523e5d435';
+String _$bidControllerHash() => r'778738dbcf5d30208232f0033290c057c4fab107';
 
 abstract class _$BidController extends $Notifier<void> {
   void build();

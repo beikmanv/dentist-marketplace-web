@@ -3,6 +3,7 @@ import 'package:dental_marketplace_models/models/request.dart';
 import 'package:dental_marketplace_models/models/user.dart';
 import 'package:dental_marketplace_mvp/features/auth/widgets/user_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/providers/request_providers.dart';
+import 'package:dental_marketplace_mvp/utils/date_time_apis.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -26,10 +27,9 @@ class LabworkRequestInboxItem extends ConsumerWidget {
       onUserFound: (sender) {
         final canDismiss =
             user.role == UserRole.dentist && r.senderId == user.id;
-        final title = 'requestsInbox.lab'.tr();
-        DateFormat dateTimeFormat = DateFormat.yMMMMEEEEd(
-          Localizations.localeOf(context).toString(),
-        ).add_Hm();
+        final title = r.kind == RequestKind.labwork
+            ? 'requestsInbox.lab'.tr()
+            : 'requestsInbox.materials'.tr();
 
         if (canDismiss) {
           return Dismissible(
@@ -75,7 +75,7 @@ class LabworkRequestInboxItem extends ConsumerWidget {
                 leading: const Icon(Icons.inventory_2_outlined),
                 title: Text(title),
                 subtitle: Text(
-                  '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${dateTimeFormat.format(r.createdAt.toLocal())}',
+                  '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${r.requestedAt.toLocalFull(context)}',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -116,7 +116,11 @@ class LabworkRequestInboxItem extends ConsumerWidget {
                 ),
                 onTap: () {
                   final backTo = GoRouterState.of(context).uri.toString();
-                  context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
+                  context.pushNamed(
+                    'request::Detail',
+                    pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                    extra: {'backTo': backTo},
+                  );
                 },
               ),
             ),
@@ -144,7 +148,7 @@ class LabworkRequestInboxItem extends ConsumerWidget {
               leading: const Icon(Icons.inventory_2_outlined),
               title: Text(title),
               subtitle: Text(
-                '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${dateTimeFormat.format(r.createdAt.toLocal())}',
+                '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${r.requestedAt.toLocalFull(context)}',
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -152,7 +156,11 @@ class LabworkRequestInboxItem extends ConsumerWidget {
               ),
               onTap: () {
                 final backTo = GoRouterState.of(context).uri.toString();
-                context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
+                context.pushNamed(
+                  'request::Detail',
+                  pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                  extra: {'backTo': backTo},
+                );
               },
             ),
           ),
@@ -174,9 +182,10 @@ class LabworkRequestInboxItem extends ConsumerWidget {
       if (context.mounted) {
         showSnackBar(context, 'requestsInbox.requestDeleted'.tr());
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('❌ Deletion failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, '$e');
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }
@@ -199,10 +208,7 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
       onUserFound: (sender) {
         final canDismiss =
             user.role == UserRole.dentist && r.senderId == user.id;
-        final title = 'requestsInbox.lab'.tr();
-        DateFormat dateTimeFormat = DateFormat.yMMMMEEEEd(
-          Localizations.localeOf(context).toString(),
-        ).add_Hm();
+        final title = 'requestsInbox.materials'.tr();
 
         if (canDismiss) {
           return Dismissible(
@@ -248,7 +254,7 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
                 leading: const Icon(Icons.inventory_2_outlined),
                 title: Text(title),
                 subtitle: Text(
-                  '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${dateTimeFormat.format(r.createdAt.toLocal())}',
+                  '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${r.requestedAt.toLocalFull(context)}',
                 ),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -289,7 +295,11 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
                 ),
                 onTap: () {
                   final backTo = GoRouterState.of(context).uri.toString();
-                  context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
+                  context.pushNamed(
+                    'request::Detail',
+                    pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                    extra: {'backTo': backTo},
+                  );
                 },
               ),
             ),
@@ -317,7 +327,7 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
               leading: const Icon(Icons.inventory_2_outlined),
               title: Text(title),
               subtitle: Text(
-                '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${dateTimeFormat.format(r.createdAt.toLocal())}',
+                '${r.id} ${'requestsInbox.by'.tr()} ${sender.profile.name} • ${r.status.name.toUpperCase()} • ${r.requestedAt.toLocalFull(context)}',
               ),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -325,7 +335,11 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
               ),
               onTap: () {
                 final backTo = GoRouterState.of(context).uri.toString();
-                context.push('/request/${r.kind.name}/${r.id}', extra: {'backTo': backTo});
+                context.pushNamed(
+                  'request::Detail',
+                  pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                  extra: {'backTo': backTo},
+                );
               },
             ),
           ),
@@ -347,9 +361,10 @@ class MaterialsRequestInboxItem extends ConsumerWidget {
       if (context.mounted) {
         showSnackBar(context, 'requestsInbox.requestDeleted'.tr());
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('❌ Deletion failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, '$e');
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }

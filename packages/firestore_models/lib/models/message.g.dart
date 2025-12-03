@@ -10,14 +10,17 @@ _Message _$MessageFromJson(Map<String, dynamic> json) => _Message(
   id: json['id'] as String,
   requestId: json['requestId'] as String,
   senderId: json['senderId'] as String,
+  senderName: json['senderName'] as String,
   status: $enumDecode(_$MessageStatusEnumMap, json['status']),
   text: json['text'] as String,
-  createdAt: json['createdAt'] == null
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  updatedAt: DateTime.parse(json['updatedAt'] as String),
+  receivedAt: json['receivedAt'] == null
       ? null
-      : DateTime.parse(json['createdAt'] as String),
-  updatedAt: json['updatedAt'] == null
+      : DateTime.parse(json['receivedAt'] as String),
+  readAt: json['readAt'] == null
       ? null
-      : DateTime.parse(json['updatedAt'] as String),
+      : DateTime.parse(json['readAt'] as String),
   replyToId: json['replyToId'] as String?,
 );
 
@@ -25,10 +28,13 @@ Map<String, dynamic> _$MessageToJson(_Message instance) => <String, dynamic>{
   'id': instance.id,
   'requestId': instance.requestId,
   'senderId': instance.senderId,
+  'senderName': instance.senderName,
   'status': _$MessageStatusEnumMap[instance.status]!,
   'text': instance.text,
-  'createdAt': instance.createdAt?.toIso8601String(),
-  'updatedAt': instance.updatedAt?.toIso8601String(),
+  'createdAt': instance.createdAt.toIso8601String(),
+  'updatedAt': instance.updatedAt.toIso8601String(),
+  'receivedAt': instance.receivedAt?.toIso8601String(),
+  'readAt': instance.readAt?.toIso8601String(),
   'replyToId': instance.replyToId,
 };
 
@@ -66,6 +72,12 @@ class MessagePatchBuilder<$$T extends Message?>
     toJson: (value) => (value as String),
   );
 
+  /// Update senderName field `String`
+  late final PatchBuilder<String, String> senderName = PatchBuilder(
+    field: path.append('senderName'),
+    toJson: (value) => (value as String),
+  );
+
   /// Update status field `MessageStatus`
   late final PatchBuilder<MessageStatus, String> status = PatchBuilder(
     field: path.append('status'),
@@ -84,14 +96,24 @@ class MessagePatchBuilder<$$T extends Message?>
     toJson: (value) => (value as String),
   );
 
-  /// Update createdAt field `DateTime?`
-  late final DateTimeFieldUpdate<DateTime?> createdAt = DateTimeFieldUpdate(
+  /// Update createdAt field `DateTime`
+  late final DateTimeFieldUpdate<DateTime> createdAt = DateTimeFieldUpdate(
     field: path.append('createdAt'),
   );
 
-  /// Update updatedAt field `DateTime?`
-  late final DateTimeFieldUpdate<DateTime?> updatedAt = DateTimeFieldUpdate(
+  /// Update updatedAt field `DateTime`
+  late final DateTimeFieldUpdate<DateTime> updatedAt = DateTimeFieldUpdate(
     field: path.append('updatedAt'),
+  );
+
+  /// Update receivedAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> receivedAt = DateTimeFieldUpdate(
+    field: path.append('receivedAt'),
+  );
+
+  /// Update readAt field `DateTime?`
+  late final DateTimeFieldUpdate<DateTime?> readAt = DateTimeFieldUpdate(
+    field: path.append('readAt'),
   );
 
   /// Update replyToId field `String?`
@@ -126,6 +148,13 @@ class MessageFilterBuilder extends FilterBuilderNode {
         toJson: (value) => (value as String),
       );
 
+  /// Filter by senderName
+  late final ComparableFilterField<String> senderName =
+      ComparableFilterField<String>(
+        field: path.append('senderName'),
+        toJson: (value) => (value as String),
+      );
+
   /// Filter by status
   late final ComparableFilterField<MessageStatus> status =
       ComparableFilterField<MessageStatus>(
@@ -146,17 +175,31 @@ class MessageFilterBuilder extends FilterBuilderNode {
   );
 
   /// Filter by createdAt
-  late final ComparableFilterField<DateTime?> createdAt =
-      ComparableFilterField<DateTime?>(
+  late final ComparableFilterField<DateTime> createdAt =
+      ComparableFilterField<DateTime>(
         field: path.append('createdAt'),
+        toJson: (value) => const DateTimeConverter().toJson(value),
+      );
+
+  /// Filter by updatedAt
+  late final ComparableFilterField<DateTime> updatedAt =
+      ComparableFilterField<DateTime>(
+        field: path.append('updatedAt'),
+        toJson: (value) => const DateTimeConverter().toJson(value),
+      );
+
+  /// Filter by receivedAt
+  late final ComparableFilterField<DateTime?> receivedAt =
+      ComparableFilterField<DateTime?>(
+        field: path.append('receivedAt'),
         toJson: (value) =>
             value == null ? null : const DateTimeConverter().toJson(value!),
       );
 
-  /// Filter by updatedAt
-  late final ComparableFilterField<DateTime?> updatedAt =
+  /// Filter by readAt
+  late final ComparableFilterField<DateTime?> readAt =
       ComparableFilterField<DateTime?>(
-        field: path.append('updatedAt'),
+        field: path.append('readAt'),
         toJson: (value) =>
             value == null ? null : const DateTimeConverter().toJson(value!),
       );
@@ -199,6 +242,12 @@ class MessageOrderByBuilder extends OrderByFieldNode {
     context: $context,
   );
 
+  /// Access nested senderName for ordering
+  late final OrderByField<String> senderName = OrderByField<String>(
+    field: path.append('senderName'),
+    context: $context,
+  );
+
   /// Access nested status for ordering
   late final OrderByField<MessageStatus> status = OrderByField<MessageStatus>(
     field: path.append('status'),
@@ -213,14 +262,26 @@ class MessageOrderByBuilder extends OrderByFieldNode {
   );
 
   /// Access nested createdAt for ordering
-  late final OrderByField<DateTime?> createdAt = OrderByField<DateTime?>(
+  late final OrderByField<DateTime> createdAt = OrderByField<DateTime>(
     field: path.append('createdAt'),
     context: $context,
   );
 
   /// Access nested updatedAt for ordering
-  late final OrderByField<DateTime?> updatedAt = OrderByField<DateTime?>(
+  late final OrderByField<DateTime> updatedAt = OrderByField<DateTime>(
     field: path.append('updatedAt'),
+    context: $context,
+  );
+
+  /// Access nested receivedAt for ordering
+  late final OrderByField<DateTime?> receivedAt = OrderByField<DateTime?>(
+    field: path.append('receivedAt'),
+    context: $context,
+  );
+
+  /// Access nested readAt for ordering
+  late final OrderByField<DateTime?> readAt = OrderByField<DateTime?>(
+    field: path.append('readAt'),
     context: $context,
   );
 

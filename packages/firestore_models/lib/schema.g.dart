@@ -472,6 +472,31 @@ extension $AppSchemaLabwork_requestsTransactionDocument
           (_$Labwork_requestsCollection,),
           LabworkRequestPatchBuilder<LabworkRequest>
         > {
+  /// Access bids subcollection
+  @pragma('vm:prefer-inline')
+  TransactionCollection<
+    AppSchema,
+    Bid,
+    (_$Labwork_requestsCollection, _$BidsCollection),
+    BidPatchBuilder<Bid>
+  >
+  get bids =>
+      TransactionCollection<
+        AppSchema,
+        Bid,
+        (_$Labwork_requestsCollection, _$BidsCollection),
+        BidPatchBuilder<Bid>
+      >(
+        query: ref.collection('bids'),
+        context: context,
+        toJson: (value) => (value.toJson() as Map<String, dynamic>),
+        fromJson: (value) => Bid.fromJson((value as Map<String, dynamic>)),
+        documentIdField: 'id',
+        patchBuilder: BidPatchBuilder<Bid>(
+          toJson: (value) => (value.toJson() as Map<String, dynamic>),
+        ),
+      );
+
   /// Access messages subcollection
   @pragma('vm:prefer-inline')
   TransactionCollection<
@@ -565,6 +590,30 @@ extension $AppSchemaLabwork_requestsDocument
           (_$Labwork_requestsCollection,),
           LabworkRequestPatchBuilder<LabworkRequest>
         > {
+  /// Access bids subcollection
+  FirestoreCollection<
+    AppSchema,
+    Bid,
+    (_$Labwork_requestsCollection, _$BidsCollection),
+    BidPatchBuilder<Bid>,
+    BidFilterBuilderRoot,
+    BidOrderByBuilder,
+    BidAggregateBuilderRoot
+  >
+  get bids => FirestoreCollection(
+    query: ref.collection('bids'),
+    toJson: (value) => (value.toJson() as Map<String, dynamic>),
+    fromJson: (value) => Bid.fromJson((value as Map<String, dynamic>)),
+    documentIdField: 'id',
+    patchBuilder: BidPatchBuilder<Bid>(
+      toJson: (value) => (value.toJson() as Map<String, dynamic>),
+    ),
+    filterBuilder: BidFilterBuilderRoot(),
+    orderByBuilderFunc: (context) => BidOrderByBuilder(context: context),
+    aggregateBuilderFunc: (context) =>
+        BidAggregateBuilderRoot(context: context),
+  );
+
   /// Access messages subcollection
   FirestoreCollection<
     AppSchema,
@@ -774,6 +823,25 @@ extension $AppSchemaLabwork_requestsBatchDocument
           (_$Labwork_requestsCollection,),
           LabworkRequestPatchBuilder<LabworkRequest>
         > {
+  /// Access bids subcollection
+  @pragma('vm:prefer-inline')
+  BatchCollection<
+    AppSchema,
+    Bid,
+    (_$Labwork_requestsCollection, _$BidsCollection),
+    BidPatchBuilder<Bid>
+  >
+  get bids => getBatchCollection(
+    parent: this,
+    name: 'bids',
+    toJson: (value) => (value.toJson() as Map<String, dynamic>),
+    fromJson: (value) => Bid.fromJson((value as Map<String, dynamic>)),
+    documentIdField: 'id',
+    patchBuilder: BidPatchBuilder<Bid>(
+      toJson: (value) => (value.toJson() as Map<String, dynamic>),
+    ),
+  );
+
   /// Access messages subcollection
   @pragma('vm:prefer-inline')
   BatchCollection<

@@ -34,7 +34,7 @@ class SupplierHomeScreen extends ConsumerWidget {
             icon: Icons.inbox_outlined,
             title: 'inbox.title'.tr(),
             subtitle: 'supplier.inbox.subtitle'.tr(),
-            onTap: () => context.push('/requests?mine=1'),
+            onTap: () => context.push('/requests'),
           ),
           const SizedBox(height: 12),
           // TODO: Custom supplies
