@@ -1,11 +1,12 @@
 import 'dart:math';
 
-import 'package:dental_marketplace_mvp/data/enums.dart';
-import 'package:dental_marketplace_mvp/data/models/app_user.dart';
-import 'package:dental_marketplace_mvp/data/models/request_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_models/models/enums.dart';
+import 'package:dental_marketplace_models/models/request.dart';
+import 'package:dental_marketplace_models/models/user.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_board_item.dart';
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,16 +18,16 @@ class RequestBoardColumn extends ConsumerWidget {
     required this.currentUser,
   });
 
-  final LabCaseStage status;
-  final List<RequestItem> items;
-  final AppUser currentUser;
+  final Enum status;
+  final List<BaseRequest> items;
+  final User currentUser;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final double screenWidth = min(MediaQuery.sizeOf(context).width, 1280);
     final double columnWidth = max(screenWidth / 5, 386);
 
-    return DragTarget<RequestItem>(
+    return DragTarget<BaseRequest>(
       builder: (context, candidateItems, rejectedItems) {
         final bool highlighted = candidateItems.isNotEmpty;
 
@@ -37,7 +38,7 @@ class RequestBoardColumn extends ConsumerWidget {
           decoration: BoxDecoration(
             color: highlighted
                 ? Colors.blueAccent.shade100.withAlpha(128)
-                : Colors.grey.shade200, 
+                : Colors.grey.shade200,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: highlighted
@@ -65,24 +66,42 @@ class RequestBoardColumn extends ConsumerWidget {
   Future<void> _handleItemDrop(
     WidgetRef ref,
     BuildContext context,
-    RequestItem item,
+    BaseRequest item,
   ) async {
-    if (item.labStage == status) {
+    if (item.status == status) {
       return;
     }
+    switch (item.kind) {
+      case RequestKind.materials:
+        final controller = ref.read(
+          materialsRequestControllerProvider.notifier,
+        );
 
-    final controller = ref.read(requestItemControllerProvider.notifier);
+        try {
+          await controller.updateMaterialsStatus(
+            id: item.id,
+            status: status as MaterialsStatus,
+          );
+        } catch (e, st) {
+          debugPrint('❌ Materials request update failed: $e\n$st');
+          if (context.mounted) {
+            showSnackBar(context, 'common.error'.tr());
+          }
+        }
+      case RequestKind.labwork:
+        final controller = ref.read(labworkRequestControllerProvider.notifier);
 
-    try {
-      await controller.updateItemLabStage(item, status);
-
-      if (context.mounted) {
-        showSnackBar(context, 'Request updated!');
-      }
-    } catch (e) {
-      if (context.mounted) {
-        showSnackBar(context, 'Error updating request: $e');
-      }
+        try {
+          await controller.updateLabworkStatus(
+            id: item.id,
+            status: status as LabworkStatus,
+          );
+        } catch (e, st) {
+          debugPrint('❌ Labwork request update failed: $e\n$st');
+          if (context.mounted) {
+            showSnackBar(context, 'common.error'.tr());
+          }
+        }
     }
   }
 }
@@ -90,12 +109,12 @@ class RequestBoardColumn extends ConsumerWidget {
 class _RequestBoardColumnHeader extends StatelessWidget {
   const _RequestBoardColumnHeader({required this.status});
 
-  final LabCaseStage status;
+  final Enum status;
 
   @override
   Widget build(BuildContext context) {
     return Text(
-      status.name.toUpperCase(),
+      'status.${status.name}'.tr().toUpperCase(),
       style: DefaultTextStyle.of(context).style.apply(fontSizeFactor: 2.0),
     );
   }
@@ -104,13 +123,13 @@ class _RequestBoardColumnHeader extends StatelessWidget {
 class _RequestBoardList extends StatelessWidget {
   const _RequestBoardList({required this.items});
 
-  final List<RequestItem> items;
+  final List<BaseRequest> items;
 
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
       itemCount: items.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (context, i) => RequestBoardItem(item: items[i]),
     );
   }

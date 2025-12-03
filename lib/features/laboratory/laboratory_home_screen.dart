@@ -1,8 +1,8 @@
+import 'package:dental_marketplace_models/models/enums.dart';
 import 'package:dental_marketplace_mvp/core/app_actions.dart';
-import 'package:dental_marketplace_mvp/data/enums.dart';
-import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/sign_in_prompt.dart';
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -13,25 +13,31 @@ class LabHomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
-
-    return authUserAsync.when(
-      data: (currentUser) {
-        if (currentUser == null) {
-          return SignInPrompt(title: 'lab.home.title'.tr());
-        }
-
-        // Watch grouped requests for the current user
-        final itemsAsync = ref.watch(requestItemsProvider);
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final itemsAsync = ref.watch(receivedLabworkRequestsProvider);
 
         return itemsAsync.when(
           data: (items) {
-            final pendingCount = items
-                .where((r) => r.status == RequestStatus.requested)
-                .length;
-            final activeCount = items
-                .where((r) => r.status == RequestStatus.accepted)
-                .length;
+            final pendingCount =
+                items
+                    ?.where(
+                      (r) => r.status.name == LabworkStatus.requested.name,
+                    )
+                    .length ??
+                0;
+            final activeCount =
+                items
+                    ?.where(
+                      (r) => ![
+                        LabworkStatus.rejected.name,
+                        LabworkStatus.requested.name,
+                        LabworkStatus.delivered.name,
+                      ].contains(r.status.name),
+                    )
+                    .length ??
+                0;
+
             return Scaffold(
               appBar: AppBar(
                 title: Text('lab.home.title'.tr()),
@@ -53,9 +59,7 @@ class LabHomeScreen extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'lab.home.welcome'.tr(
-                            namedArgs: {'name': currentUser.name},
-                          ),
+                          'role.welcome'.tr(namedArgs: {'name': u.name}),
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
@@ -65,11 +69,14 @@ class LabHomeScreen extends ConsumerWidget {
                           icon: Icons.inbox_outlined,
                           title: 'lab.home.inbox.title'.tr(),
                           subtitle: pendingCount > 0
-                              ? 'lab.home.inbox.new'.tr(
-                                  namedArgs: {'count': pendingCount.toString()},
-                                )
+                              ? pendingCount == 1
+                                    ? 'lab.home.inbox.oneNew'.tr()
+                                    : 'lab.home.inbox.manyNew'.tr(
+                                        namedArgs: {'count': pendingCount.toString()},
+                                      )
                               : 'lab.home.inbox.empty'.tr(),
-                          onTap: () => context.push('/requests?lab=1'),
+                          onTap: () =>
+                              context.push('/${UserRole.lab.name}/requests'),
                         ),
                         const SizedBox(height: 12),
 
@@ -77,9 +84,11 @@ class LabHomeScreen extends ConsumerWidget {
                           icon: Icons.view_kanban,
                           title: 'lab.home.board.title'.tr(),
                           subtitle: activeCount > 0
-                              ? 'lab.home.board.active'.tr(
-                                  namedArgs: {'count': activeCount.toString()},
-                                )
+                              ? activeCount == 1
+                                    ? 'lab.home.board.oneActive'.tr()
+                                    : 'lab.home.board.manyActive'.tr(
+                                        namedArgs: {'count': activeCount.toString()},
+                                      )
                               : 'lab.home.board.empty'.tr(),
                           onTap: () => context.push('/requests/board'),
                         ),
@@ -89,7 +98,8 @@ class LabHomeScreen extends ConsumerWidget {
                           icon: Icons.person_outline,
                           title: 'lab.home.profile.title'.tr(),
                           subtitle: 'lab.home.profile.subtitle'.tr(),
-                          onTap: () => context.push('/laboratory/profile'),
+                          onTap: () =>
+                              context.push('/${UserRole.lab.name}/profile'),
                         ),
                       ],
                     ),
@@ -100,12 +110,10 @@ class LabHomeScreen extends ConsumerWidget {
           },
           loading: () =>
               const Scaffold(body: Center(child: CircularProgressIndicator())),
-          error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+          error: (e, st) => Scaffold(body: Center(child: Text('common.error'.tr()))),
         );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+      onUnAuthenticated: () => SignInPrompt(title: 'lab.home.title'.tr()),
     );
   }
 }

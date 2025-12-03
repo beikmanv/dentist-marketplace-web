@@ -1,0 +1,50 @@
+name: dental_marketplace_models
+description: Firebase models for dentists, suppliers, and laboratories
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.9.2 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Auth
+  firebase_core: ^3.6.0
+  cloud_firestore: ^5.4.4
+
+  # Firebase type safety
+  firestore_odm:
+    git:
+        url: https://github.com/baldwinboy/firestore_odm.git
+        path: packages/firestore_odm
+  freezed_annotation: ^3.0.0
+  json_annotation: ^4.9.0
+  fast_immutable_collections: ^11.1.0
+  firestore_odm_annotation: ^4.0.0-dev.1
+
+  latlong2: 0.9.1
+  flutter_hooks: ^0.21.3+1
+  firebase_auth: ^5.7.0
+  uuid: ^4.5.2
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.5.4
+  custom_lint: ^0.8.0
+  json_serializable: ^6.9.5
+  lints: ^6.0.0
+  leak_tracker: ^11.0.2
+  firestore_odm_builder: ^4.0.0-dev.1
+  freezed: ^3.0.6
+
+
+flutter:
+  uses-material-design: true

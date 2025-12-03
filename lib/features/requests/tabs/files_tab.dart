@@ -1,4 +1,5 @@
 import 'package:dental_marketplace_mvp/core/i18n.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:flutter/material.dart';
 
 class FilesTab extends StatelessWidget {
@@ -16,7 +17,7 @@ class FilesTab extends StatelessWidget {
             title: const Text('Dosya yükleme (Upload) — Demo'),
             subtitle: const Text('Full: STL/PLY/DICOM upload, preview, versioning'),
             trailing: FilledButton.tonal(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Upload disabled (demo)'))),
+              onPressed: () => showSnackBar(context, 'Upload disabled (demo)'),
               child: const Text('Upload'),
             ),
           ),

@@ -1,117 +1,173 @@
+import 'package:dental_marketplace_models/models/enums.dart';
+import 'package:dental_marketplace_models/models/request.dart';
 import 'package:dental_marketplace_mvp/core/i18n.dart';
-import 'package:dental_marketplace_mvp/data/enums.dart';
-import 'package:dental_marketplace_mvp/data/models/request_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/user_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/info_badge.dart';
-import 'package:dental_marketplace_mvp/features/requests/widgets/lab_progress_row.dart';
+import 'package:dental_marketplace_mvp/features/requests/widgets/progress_row.dart';
+import 'package:dental_marketplace_mvp/utils/map_apis.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-String statusLabel(RequestStatus s) => switch (s) {
-  RequestStatus.requested => t('status.requested'),
-  RequestStatus.accepted => t('status.accepted'),
-  RequestStatus.inProgress => t('status.inProgress'),
-  RequestStatus.ready => t('status.ready'),
-  RequestStatus.delivered => t('status.delivered'),
-  RequestStatus.completed => t('status.completed'),
-  RequestStatus.cancelled => t('status.cancelled'),
-};
-
-class DetailsTab extends ConsumerWidget {
-  const DetailsTab({super.key, required this.r});
-  final RequestItem r;
+class LabworkDetailTab extends ConsumerWidget {
+  const LabworkDetailTab({super.key, required this.r});
+  final LabworkRequest r;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
-
-    return authUserAsync.when(
-      data: (currentUser) {
-        if (currentUser == null) {
-          return const SizedBox.shrink();
-        }
-
-        final isLab = currentUser.role == Role.lab;
-
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                InfoBadge(
-                  icon: Icons.person,
-                  label: t('detail.dentist'),
-                  value: r.dentist.name,
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        return UserDependentBuilder(
+          userId: r.senderId,
+          onUserFound: (sender) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  InfoBadge(
+                    icon: Icons.person,
+                    label: t('detail.dentist'),
+                    value: sender.profile.name,
+                  ),
+                  InfoBadge(
+                    icon: Icons.flag,
+                    label: t('detail.status'),
+                    value: t('status.${r.status.name}'),
+                  ),
+                  InfoBadge(
+                    icon: Icons.category,
+                    label: t('detail.type'),
+                    value: t('detail.labwork'),
+                  ),
+                ],
+              ),
+              if (r.note?.trim().isNotEmpty == true) ...[
+                const SizedBox(height: 12),
+                Text(
+                  t('detail.noteFromDentist'),
+                  style: Theme.of(context).textTheme.labelMedium,
                 ),
-                InfoBadge(
-                  icon: Icons.flag,
-                  label: t('detail.status'),
-                  value: statusLabel(r.status),
-                ),
-                InfoBadge(
-                  icon: Icons.place,
-                  label: t('detail.radius'),
-                  value: '${r.maxDistanceKm.toStringAsFixed(0)} km',
-                ),
-                InfoBadge(
-                  icon: Icons.category,
-                  label: t('detail.type'),
-                  value: r.type == RequestType.materials
-                      ? 'Materials'
-                      : 'Labwork',
+                const SizedBox(height: 4),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    r.note!,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
               ],
-            ),
-            if (r.note?.trim().isNotEmpty == true) ...[
               const SizedBox(height: 12),
-              Text(
-                t('detail.noteFromDentist'),
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-              const SizedBox(height: 4),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceVariant,
-                  borderRadius: BorderRadius.circular(8),
+              if (u.role == UserRole.lab &&
+                  r.recipientId == u.id) ...[
+                const SizedBox(height: 16),
+                Text(
+                 t('detail.caseProgress'),
+                  style: Theme.of(context).textTheme.labelMedium,
                 ),
-                child: Text(
-                  r.note!,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-              ),
+                const SizedBox(height: 6),
+                LabworkProgressRow(requestId: r.id),
+              ],
             ],
-            const SizedBox(height: 12),
-            Text(
-              t('detail.materials'),
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              children: r.items.map((e) => Chip(label: Text(e.name))).toList(),
-            ),
-            if (isLab &&
-                r.type == RequestType.labwork &&
-                r.status == RequestStatus.accepted &&
-                r.acceptedSupplier?.id == currentUser.id) ...[
-              const SizedBox(height: 16),
-              Text(
-                'Case progress',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-              const SizedBox(height: 6),
-              LabProgressRow(requestId: r.id),
-            ],
-          ],
+          ),
         );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
+    );
+  }
+}
+
+class MaterialsDetailTab extends ConsumerWidget {
+  const MaterialsDetailTab({super.key, required this.r});
+  final MaterialsRequest r;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        return UserDependentBuilder(
+          userId: r.senderId,
+          onUserFound: (sender) => ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  InfoBadge(
+                    icon: Icons.person,
+                    label: t('detail.dentist'),
+                    value: sender.profile.name,
+                  ),
+                  InfoBadge(
+                    icon: Icons.flag,
+                    label: t('detail.status'),
+                    value: t('status.${r.status.name}'),
+                  ),
+                  InfoBadge(
+                    icon: Icons.place,
+                    label: t('detail.radius'),
+                    value: '${r.catchmentAreaKm.toStringAsFixed(2)} km',
+                  ),
+                  InfoBadge(
+                    icon: Icons.category,
+                    label: t('detail.type'),
+                    value: t('detail.materials'),
+                  ),
+                ],
+              ),
+              if (r.note?.trim().isNotEmpty == true) ...[
+                const SizedBox(height: 12),
+                Text(
+                  t('detail.noteFromDentist'),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    r.note!,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Text(
+                t('detail.materials'),
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: r.materials
+                    !.map((e) => Chip(label: Text('${e.itemName.tr(context)} - ${e.skuName.tr(context)} (${e.quantity})')))
+                    .toList(),
+              ),
+              if (u.role == UserRole.supplier &&
+                  r.status == MaterialsStatus.accepted &&
+                  r.recipientId == u.id) ...[
+                const SizedBox(height: 16),
+                Text(
+                  t('detail.caseProgress'),
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                const SizedBox(height: 6),
+                MaterialsProgressRow(requestId: r.id),
+              ],
+            ],
+          ),
+        );
+      },
     );
   }
 }

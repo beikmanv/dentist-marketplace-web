@@ -1,11 +1,11 @@
+import 'package:dental_marketplace_mvp/core/app_actions.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
+import 'package:dental_marketplace_mvp/providers/user_providers.dart';
+import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:easy_localization/easy_localization.dart';
-import '../../../core/app_actions.dart';
-import '../../../data/models.dart';
 
 // Expected i18n keys (en.json/tr.json):
 // lab.profile.title, lab.profile.editTip, lab.profile.editSoon,
@@ -19,123 +19,248 @@ class LabProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final repo = ref.watch(repoProvider);
-    final me = ref.watch(currentUserProvider);
-    AppUser? _lab;
-    if (labId == null) {
-      _lab = me;
-    } else {
-      final matches = repo.users.where((u) => u.id == labId && u.role == Role.lab);
-      _lab = matches.isEmpty ? null : matches.first;
-    }
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        if (labId == null) {
+          final lab = u;
 
-    if (_lab == null) {
-      return Scaffold(
-        appBar: AppBar(title: Text('lab.profile.title'.tr())),
-        body: Center(child: Text('lab.profile.notFound'.tr())),
-      );
-    }
-
-    // Promote to non-null for the rest of the build method (safe due to early return)
-    final AppUser lab = _lab;
-    final isMine = (me?.id == lab.id);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('lab.profile.title'.tr()),
-        actions: [
-          ...appActions(context, ref, includeInbox: true, includeMap: true, includeChat: true),
-          if (isMine)
-            IconButton(
-              tooltip: 'lab.profile.editTip'.tr(),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('lab.profile.editSoon'.tr())),
-                );
-              },
-              icon: const Icon(Icons.edit_outlined),
-            ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          // Header
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 28,
-                child: Text(
-                  lab.name.isNotEmpty ? lab.name[0].toUpperCase() : 'L',
-                  style: const TextStyle(fontSize: 22),
+          return Scaffold(
+            appBar: AppBar(
+              title: Text('lab.profile.title'.tr()),
+              actions: [
+                ...appActions(
+                  context,
+                  ref,
+                  includeInbox: true,
+                  includeMap: true,
+                  includeChat: true,
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                IconButton(
+                  tooltip: 'lab.profile.editTip'.tr(),
+                  onPressed: () {
+                    showSnackBar(context, 'lab.profile.editSoon'.tr());
+                  },
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+              ],
+            ),
+            body: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                // Header
+                Row(
                   children: [
-                    Text(lab.name, style: Theme.of(context).textTheme.titleLarge),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(Icons.star_rate_rounded, size: 18),
-                        const SizedBox(width: 4),
-                        Text(lab.rating != null ? lab.rating!.toStringAsFixed(1) : '—'),
-                      ],
+                    CircleAvatar(
+                      radius: 28,
+                      child: Text(
+                        lab.name.isNotEmpty ? lab.name[0].toUpperCase() : 'L',
+                        style: const TextStyle(fontSize: 22),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            lab.name,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Icon(Icons.star_rate_rounded, size: 18),
+                              const SizedBox(width: 4),
+                              Text(
+                                lab.profile.averageRating.toStringAsFixed(2),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
+                const SizedBox(height: 16),
+                // About
+                if (lab.profile.about.isNotEmpty) ...[
+                  Text(
+                    'lab.profile.about'.tr(),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(lab.profile.about),
+                  const SizedBox(height: 16),
+                ],
 
-          // About
-          Text('lab.profile.about'.tr(), style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Text(lab.about?.isNotEmpty == true ? lab.about! : 'lab.profile.noAbout'.tr()),
-          const SizedBox(height: 16),
-
-          // Services / price list (demo)
-          Text('lab.profile.priceList'.tr(), style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          _PriceRow('lab.profile.price.zirconia'.tr(), '£120–£180'),
-          _PriceRow('lab.profile.price.emax'.tr(), '£160–£220'),
-          _PriceRow('lab.profile.price.nightGuard'.tr(), '£70–£100'),
-          const SizedBox(height: 16),
-
-          // Gallery (demo)
-          Text('lab.profile.gallery'.tr(), style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: List.generate(
-              4,
-                  (i) => Container(
-                width: 140,
-                height: 90,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: Theme.of(context).colorScheme.surfaceVariant,
+                // Services / price list (demo)
+                Text(
+                  'lab.profile.priceList'.tr(),
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
-                child: const Icon(Icons.image, size: 32),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
+                const SizedBox(height: 8),
+                _PriceRow('lab.profile.price.zirconia'.tr(), '£120–£180'),
+                _PriceRow('lab.profile.price.emax'.tr(), '£160–£220'),
+                _PriceRow('lab.profile.price.nightGuard'.tr(), '£70–£100'),
+                const SizedBox(height: 16),
 
-          if (!isMine)
-            FilledButton.icon(
-              onPressed: () {
-                context.push('/labs/${lab.id}/confirm');
-              },
-              icon: const Icon(Icons.biotech_outlined),
-              label: Text('lab.profile.requestThisLab'.tr()),
+                // Gallery (demo)
+                Text(
+                  'lab.profile.gallery'.tr(),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: List.generate(
+                    4,
+                    (i) => Container(
+                      width: 140,
+                      height: 90,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
+                      ),
+                      child: const Icon(Icons.image, size: 32),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
             ),
-        ],
-      ),
+          );
+        }
+
+        final labUserAsync = ref.watch(userByIdProvider(labId!));
+
+        return labUserAsync.when(
+          data: (lab) {
+            if (lab == null) {
+              return Scaffold(
+                appBar: AppBar(title: Text('lab.profile.title'.tr())),
+                body: Center(child: Text('lab.profile.notFound'.tr())),
+              );
+            }
+
+            return Scaffold(
+              appBar: AppBar(
+                title: Text('lab.profile.title'.tr()),
+                actions: [
+                  ...appActions(
+                    context,
+                    ref,
+                    includeInbox: true,
+                    includeMap: true,
+                    includeChat: true,
+                  ),
+                ],
+              ),
+              body: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  // Header
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 28,
+                        child: Text(
+                          lab.name.isNotEmpty ? lab.name[0].toUpperCase() : 'L',
+                          style: const TextStyle(fontSize: 22),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              lab.name,
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Icon(Icons.star_rate_rounded, size: 18),
+                                const SizedBox(width: 4),
+                                Text(
+                                  lab.profile.averageRating.toStringAsFixed(2),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+
+                  // About
+                  if (lab.profile.about.isNotEmpty) ...[
+                    Text(
+                      'lab.profile.about'.tr(),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(lab.profile.about),
+                    const SizedBox(height: 16),
+                  ],
+
+                  // Services / price list (demo)
+                  Text(
+                    'lab.profile.priceList'.tr(),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  _PriceRow('lab.profile.price.zirconia'.tr(), '£120–£180'),
+                  _PriceRow('lab.profile.price.emax'.tr(), '£160–£220'),
+                  _PriceRow('lab.profile.price.nightGuard'.tr(), '£70–£100'),
+                  const SizedBox(height: 16),
+
+                  // Gallery (demo)
+                  Text(
+                    'lab.profile.gallery'.tr(),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: List.generate(
+                      4,
+                      (i) => Container(
+                        width: 140,
+                        height: 90,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerHighest,
+                        ),
+                        child: const Icon(Icons.image, size: 32),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  FilledButton.icon(
+                    onPressed: () {
+                      context.push('/labs/${lab.id}/confirm');
+                    },
+                    icon: const Icon(Icons.biotech_outlined),
+                    label: Text('lab.profile.requestThisLab'.tr()),
+                  ),
+                ],
+              ),
+            );
+          },
+          error: (e, st) => Scaffold(body: Center(child: Text('common.error'.tr()))),
+          loading: () =>
+              const Scaffold(body: Center(child: CircularProgressIndicator())),
+        );
+      },
     );
   }
 }
@@ -152,7 +277,10 @@ class _PriceRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: const Icon(Icons.payments_outlined),
       title: Text(name),
-      trailing: Text(price, style: const TextStyle(fontWeight: FontWeight.w600)),
+      trailing: Text(
+        price,
+        style: const TextStyle(fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

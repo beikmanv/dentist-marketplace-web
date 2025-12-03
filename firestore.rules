@@ -1,24 +1,30 @@
-// Minimal MVP rules
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{db}/documents {
-    function authed() { return request.auth != null; }
-    function isSelf(uid) { return authed() && request.auth.uid == uid; }
-
-    match /users/{uid} {
-      allow read: if authed();
-      allow create, update: if isSelf(uid);
-      allow delete: if false;
+  match /databases/{database}/documents {
+    // Utility
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    match /locations/{uid} {
-      allow read: if authed();
-      allow create, update: if isSelf(uid);
-      allow delete: if false;
+    function uid() {
+      return request.auth.uid;
     }
 
+    // Users collection
+    match /users/{userId} {
+      allow read, create: if true;
+
+      // user updating their own account
+      allow update: if isSignedIn()
+        && uid() == userId && request.resource.data.id == uid();
+
+      allow delete: if isSignedIn() && uid() == userId;
+    }
+
+    // Deny everything else
     match /{document=**} {
-      allow read, write: if false;
+      allow read, write: if isSignedIn();
     }
+
   }
 }

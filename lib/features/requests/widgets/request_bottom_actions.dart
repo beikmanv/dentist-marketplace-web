@@ -1,48 +1,36 @@
-import 'package:dental_marketplace_mvp/data/enums.dart';
-import 'package:dental_marketplace_mvp/data/models/app_user.dart';
-import 'package:dental_marketplace_mvp/data/models/request_item.dart';
-import 'package:dental_marketplace_mvp/data/providers/auth_providers.dart';
-import 'package:dental_marketplace_mvp/data/providers/request_item_providers.dart';
-import 'package:dental_marketplace_mvp/features/chat/chat_dialog.dart';
+import 'package:dental_marketplace_models/models/enums.dart';
+import 'package:dental_marketplace_models/models/request.dart';
+import 'package:dental_marketplace_mvp/features/auth/widgets/auth_dependent_builder.dart';
 import 'package:dental_marketplace_mvp/features/requests/widgets/request_detail_bottom_sheet.dart';
+import 'package:dental_marketplace_mvp/providers/bid_providers.dart';
+import 'package:dental_marketplace_mvp/providers/request_providers.dart';
 import 'package:dental_marketplace_mvp/utils/show_snack_bar.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class RequestBottomActions extends ConsumerWidget {
-  const RequestBottomActions({super.key, required this.r});
-  final RequestItem r;
+class LabworkRequestBottomActions extends ConsumerWidget {
+  const LabworkRequestBottomActions({super.key, required this.r});
+  final LabworkRequest r;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authUserAsync = ref.watch(authControllerProvider);
-
-    return authUserAsync.when(
-      data: (currentUser) {
-        if (currentUser == null) return const SizedBox.shrink();
-
-        final isDentist = currentUser.role == Role.dentist;
-        final isLab = currentUser.role == Role.lab;
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final isDentist = u.role == UserRole.dentist;
+        final isLab = u.role == UserRole.lab;
 
         final bool canMarkCompleted =
-            isDentist &&
-            r.dentist.id == currentUser.id &&
-            r.status == RequestStatus.delivered;
+            (isDentist || isLab) &&
+            r.senderId == u.id &&
+            r.status == LabworkStatus.ready;
 
         // Lab can Accept/Decline if this request directly targets this lab
         final bool canLabDecide =
             isLab &&
-            r.type == RequestType.labwork &&
-            r.status == RequestStatus.requested &&
-            r.target?.id == currentUser.id;
-
-        // Lab can Bid (offer price) when it's an open labwork request (no specific lab targeted)
-        final bool canLabBid =
-            isLab &&
-            r.type == RequestType.labwork &&
-            r.status == RequestStatus.requested &&
-            (r.target?.id == null || r.target!.id.isEmpty);
+            r.status == LabworkStatus.requested &&
+            r.recipientId == u.id;
 
         return BottomAppBar(
           child: Padding(
@@ -50,19 +38,171 @@ class RequestBottomActions extends ConsumerWidget {
             child: Row(
               children: [
                 FilledButton.tonal(
-                  onPressed: () => showDialog(
-                    context: context,
-                    builder: (_) => ChatDialog(requestId: r.id),
-                  ),
+                  onPressed: () =>
+                      context.goNamed(
+                      'request::Detail',
+                      pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                      queryParameters: {'tab': 'chat'},
+                    ),
                   child: Text('action.chat'.tr()),
                 ),
                 const Spacer(),
 
-                // --- Lab bid (offer price) ---
-                if (canLabBid)
+                // --- Dentist mark completed ---
+                if (canMarkCompleted)
+                  FilledButton(
+                    onPressed: () async {
+                      await _updateRequest(
+                        ref,
+                        context,
+                        r.id,
+                        LabworkStatus.delivered,
+                        'action.completed'.tr(),
+                      );
+                    },
+                    child: Text('action.markCompleted'.tr()),
+                  ),
+
+                // --- Lab accept/decline for direct-targeted requests ---
+                if (canLabDecide)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FilledButton(
+                        onPressed: () async {
+                          await _updateRequest(
+                            ref,
+                            context,
+                            r.id,
+                            LabworkStatus.backlog,
+                            'action.accept'.tr(),
+                          );
+                        },
+                        child: Text('action.accept'.tr()),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton.tonal(
+                        onPressed: () async {
+                          await _updateRequest(
+                            ref,
+                            context,
+                            r.id,
+                            LabworkStatus.rejected,
+                            'action.decline'.tr(),
+                          );
+                        },
+                        child: Text('action.decline'.tr()),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _updateRequest(
+    WidgetRef ref,
+    BuildContext context,
+    String requestId,
+    LabworkStatus status,
+    String successMsg,
+  ) async {
+    final controller = ref.read(labworkRequestControllerProvider.notifier);
+
+    try {
+      await controller.updateLabworkStatus(id: requestId, status: status);
+
+      if (context.mounted) {
+        showSnackBar(context, successMsg);
+      }
+    } catch (e, st) {
+      debugPrint('❌ Labwork request update failed: $e\n$st');
+      if (context.mounted) {
+        showSnackBar(context, 'common.error'.tr());
+      }
+    }
+  }
+
+  Future<void> _submitBid(
+    WidgetRef ref,
+    BuildContext context,
+    String senderId,
+    String requestId,
+    double price,
+    int etaHours,
+    String? note,
+  ) async {
+    final controller = ref.read(bidControllerProvider.notifier);
+
+    try {
+      await controller.submitBid(
+        senderId: senderId,
+        requestId: requestId,
+        requestKind: RequestKind.labwork,
+        subunitPrice: (price * 100).ceil(),
+        pickupEtaHours: etaHours,
+        currency: 'usd',
+        note: note,
+      );
+
+      if (context.mounted) {
+        showSnackBar(context, 'snack.bidSent'.tr());
+      }
+    } catch (e, st) {
+      debugPrint('❌ Submit bid failed: $e\n$st');
+      if (context.mounted) {
+        showSnackBar(context, 'common.error'.tr());
+      }
+    }
+  }
+}
+
+class MaterialsRequestBottomActions extends ConsumerWidget {
+  const MaterialsRequestBottomActions({super.key, required this.r});
+  final MaterialsRequest r;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return AuthDependentBuilder(
+      onAuthenticated: (u) {
+        final isDentist = u.role == UserRole.dentist;
+        final isSupplier = u.role == UserRole.supplier;
+
+        final bool canMarkCompleted =
+            isDentist &&
+            r.senderId == u.id &&
+            r.status == MaterialsStatus.delivered;
+
+        // Supplier can Bid (offer price) when it's an open labwork request (no specific lab targeted)
+        final bool canSupplierBid =
+            isSupplier &&
+            r.status == MaterialsStatus.requested &&
+            (r.recipientId == null || r.recipientId!.isEmpty);
+
+        return BottomAppBar(
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              children: [
+                if (r.recipientId != null && r.recipientId!.isNotEmpty) ...[
+                  FilledButton.tonal(
+                    onPressed: () => context.goNamed(
+                      'request::Detail',
+                      pathParameters: {'id': r.id, 'requestKind': r.kind.name},
+                      queryParameters: {'c': 1},
+                    ),
+                    child: Text('action.chat'.tr()),
+                  ),
+                  const Spacer(),
+                ],
+
+                if (canSupplierBid)
                   FilledButton.icon(
                     icon: const Icon(Icons.local_offer),
-                    label: Text('labs.offerPrice'.tr()),
+                    label: Text('action.offerPrice'.tr()),
                     onPressed: () async {
                       FocusScope.of(context).unfocus();
                       final priceCtrl = TextEditingController();
@@ -92,11 +232,11 @@ class RequestBottomActions extends ConsumerWidget {
                         }
 
                         if (context.mounted) {
-                          await _submitLabBid(
+                          await _submitBid(
                             ref,
                             context,
-                            r,
-                            currentUser,
+                            r.id,
+                            u.id,
                             price,
                             eta,
                             note,
@@ -110,96 +250,76 @@ class RequestBottomActions extends ConsumerWidget {
                 if (canMarkCompleted)
                   FilledButton(
                     onPressed: () async {
-                      await _updateRequest(ref, context, r, currentUser, RequestStatus.completed, 'action.completed'.tr());
+                      await _updateRequest(
+                        ref,
+                        context,
+                        r.id,
+                        MaterialsStatus.completed,
+                        'action.completed'.tr(),
+                      );
                     },
                     child: Text('action.markCompleted'.tr()),
-                  ),
-
-                // --- Lab accept/decline for direct-targeted requests ---
-                if (canLabDecide)
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FilledButton(
-                        onPressed: () async {
-                          await _updateRequest(ref, context, r, currentUser, RequestStatus.accepted, 'action.accept'.tr());
-                        },
-                        child: Text('action.accept'.tr()),
-                      ),
-                      const SizedBox(width: 8),
-                      FilledButton.tonal(
-                        onPressed: () async {
-                          await _updateRequest(ref, context, r, currentUser, RequestStatus.cancelled, 'action.decline'.tr());
-                        },
-                        child: Text('action.decline'.tr()),
-                      ),
-                    ],
                   ),
               ],
             ),
           ),
         );
       },
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (e, st) => Scaffold(body: Center(child: Text('Error: $e'))),
     );
   }
-
 
   Future<void> _updateRequest(
     WidgetRef ref,
     BuildContext context,
-    RequestItem item,
-    AppUser currentUser,
-    RequestStatus status,
-    String successMsg
+    String requestId,
+    MaterialsStatus status,
+    String successMsg,
   ) async {
-    final controller = ref.read(requestItemControllerProvider.notifier);
+    final controller = ref.read(materialsRequestControllerProvider.notifier);
 
     try {
-      await controller.updateItemStatus(
-        item,
-        status,
-        currentUser,
-      );
+      await controller.updateMaterialsStatus(id: requestId, status: status);
 
       if (context.mounted) {
         showSnackBar(context, successMsg);
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('❌ Materials request update failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, e.toString());
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }
 
-  Future<void> _submitLabBid(
+  Future<void> _submitBid(
     WidgetRef ref,
     BuildContext context,
-    RequestItem item,
-    AppUser labUser,
+    String senderId,
+    String requestId,
     double price,
     int etaHours,
     String? note,
   ) async {
-    final controller = ref.read(requestItemControllerProvider.notifier);
+    final controller = ref.read(bidControllerProvider.notifier);
 
     try {
-      await controller.submitLabBid(
-        item: item,
-        labUser: labUser,
-        price: price,
-        etaHours: etaHours,
+      await controller.submitBid(
+        senderId: senderId,
+        requestId: requestId,
+        requestKind: RequestKind.materials,
+        subunitPrice: (price * 100).ceil(),
+        pickupEtaHours: etaHours,
+        currency: 'usd',
         note: note,
       );
 
       if (context.mounted) {
         showSnackBar(context, 'snack.bidSent'.tr());
       }
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('❌ Submit bid failed: $e\n$st');
       if (context.mounted) {
-        showSnackBar(context, 'Error submitting lab bid: $e');
+        showSnackBar(context, 'common.error'.tr());
       }
     }
   }
